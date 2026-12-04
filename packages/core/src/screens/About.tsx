@@ -90,8 +90,12 @@ const About: React.FC = () => {
         </Text>
 
         <Text style={styles.body}>
-          Built with React Native for iOS and Android, OpenVTI Client is Apache 2.0 licensed open source software. It
-          began at the{' '}
+          Built with React Native for iOS and Android, OpenVTI Client is Apache 2.0 licensed open source software. It is
+          a fork of the{' '}
+          <Text style={styles.link} onPress={() => openLink('https://github.com/berkmancenter/keyring-wallet')}>
+            original project
+          </Text>
+          , which began at the{' '}
           <Text style={styles.link} onPress={() => openLink('https://asml.cyber.harvard.edu/')}>
             Applied Social Media Lab
           </Text>{' '}
