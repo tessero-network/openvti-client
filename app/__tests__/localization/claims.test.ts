@@ -2,6 +2,7 @@
  * The claims the app makes about privacy must stay true (docs/legal/data-map-and-retention.md): the relay servers see
  * technical data, so a sentence that says nothing is recorded, or that data never leaves the phone, is wrong.
  */
+import { autoDisableRemoteLoggingIntervalInMinutes } from '../../src/constants'
 import en from '../../src/localization/en'
 import fr from '../../src/localization/fr'
 import ptBr from '../../src/localization/pt-br'
@@ -17,6 +18,18 @@ const FORBIDDEN = [
   /applied social media lab doesn't/i,
   /your data never leaves your device/i,
   /never leaves your device/i,
+  // The relay and its operator see technical data, and a relay is a middleman.
+  /untraceable/i,
+  /no middleman/i,
+  /nowhere else/i,
+  // Remote troubleshooting: what the app cannot promise about the endpoint (docs/legal/data-map-and-retention.md, section 6).
+  /collected is deleted after 3 days/i,
+  /solely for the purpose of customer support/i,
+  /contacted the support line/i,
+  // The app has no video calls (the legacy BC Wallet flows are removed).
+  /video call/i,
+  /Service BC/i,
+  /FIPPA/i,
 ]
 
 describe.each([
@@ -50,5 +63,15 @@ describe('no BC Wallet privacy-notice labels remain on the Settings entries', ()
   test('the Settings menu names the Terms of Use and the Privacy Notice', () => {
     expect(en.Settings.TermsOfUse).toBe('Terms of Use')
     expect(en.Settings.PrivacyStatement).toBe('Privacy Notice')
+  })
+})
+
+describe('remote troubleshooting says only what the code does', () => {
+  test('turns itself off after an hour (constants.ts) and promises nothing about retention or purpose', () => {
+    expect(autoDisableRemoteLoggingIntervalInMinutes).toBe(60)
+    const text = en.RemoteLogging.CollectionNoticePart2
+    expect(text).toContain('turns itself off after 1 hour')
+    expect(text).toContain('cannot delete them')
+    expect(text).not.toMatch(/deleted after|solely/i)
   })
 })

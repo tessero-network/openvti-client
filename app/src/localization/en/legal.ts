@@ -97,11 +97,11 @@ const legal = {
     },
     "NotCollect": {
       "Heading": "5. What we do not collect",
-      "Body": "No name, phone number or email address is needed to use the app. The app does not include an analytics service [to verify at publication; plan 7.2]. We do not sell data and do not use it for advertising.",
+      "Body": "No name, phone number or email address is needed to use the app. The app does not include an analytics service [to verify at publication; plan 7.2], and does not use your location or record audio. We do not sell data and do not use it for advertising.",
     },
     "RemoteLogs": {
       "Heading": "6. Optional remote logging",
-      "Body": "If you switch it on, detailed logs go to {{loggingEndpoint}} and switch off automatically after a time you choose. Error reports may also be sent from the app when an endpoint is configured [to verify: current behaviour sends without opt-in; plan step F changes this].",
+      "Body": "If you switch it on (Settings, Developer), detailed logs go to {{loggingEndpoint}} and the app switches it off again after 1 hour. Before sending, the app removes the addresses (DIDs), keys and tokens it recognises, but other details, such as timings and your IP address as seen by the endpoint, remain. Error reports are sent to the same endpoint only while remote logging is on. How long the endpoint keeps the logs, who runs it and what else it is used for: [confirm with the log endpoint operator]; until then we make no promise about deletion.",
     },
     "Bases": {
       "Heading": "7. Why we may use it (legal bases) [for counsel]",
@@ -109,7 +109,7 @@ const legal = {
     },
     "Recipients": {
       "Heading": "8. Who receives data",
-      "Body": "Apple (APNs) and Google (FCM) for push; our hosting provider {{hostingProvider}} as a processor; the people you message. We disclose to authorities only under our law-enforcement requests policy, and can produce very little.",
+      "Body": "Apple (APNs) and Google (FCM) for push; our hosting provider {{hostingProvider}} as a processor; the people you message. If you turn on hardware attestation, each relationship credential you issue also carries a block of evidence that the people you exchange credentials with (and a witness, in a witnessed exchange) keep: your phone's platform (iOS or Android); whether you approved with a biometric (and which) or the device passcode; the public key of a signing key held in your phone's secure hardware; and the certificate chain Apple or Google issued for that key, which on Android can include app, operating-system and security-patch details. The same key is used for every relationship, so people you exchange credentials with can tell they dealt with the same phone. The key is deleted when you wipe the app; we cannot recall evidence others already hold. We disclose to authorities only under our law-enforcement requests policy, and can produce very little.",
     },
     "Transfers": {
       "Heading": "9. Transfers",
