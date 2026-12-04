@@ -19,6 +19,7 @@ function deps(overrides: Partial<PushConfigDeps> = {}) {
     requestPermission: jest.fn(async () => 'granted' as const),
     enableWake: jest.fn(async () => ({ status: 'off' as const })),
     clearWake: jest.fn(async () => ({ pushCapable: false })),
+    unregister: jest.fn(async () => undefined),
     stopPlatformPush: jest.fn(async () => undefined),
     log: jest.fn(),
     ...overrides,
@@ -141,5 +142,59 @@ describe('a wake-up arriving', () => {
 
   it('reads no hints from a message without data', () => {
     expect(wakeHints({})).toEqual({})
+  })
+})
+
+describe('turning notifications off asks the gateway to forget the phone', () => {
+  it('unregisters after the agent clear and before the platform token is withdrawn', async () => {
+    const order: string[] = []
+    const d = deps({
+      clearWake: jest.fn(async () => (order.push('clearWake'), { pushCapable: false })),
+      unregister: jest.fn(async () => void order.push('unregister')),
+      stopPlatformPush: jest.fn(async () => void order.push('stopPlatformPush')),
+    })
+    await pushNotificationsConfig(d)!.toggle(false, agent)
+    expect(order).toEqual(['clearWake', 'unregister', 'stopPlatformPush'])
+  })
+
+  it('still unregisters when the agent cannot be reached, and a failing unregister never blocks or throws', async () => {
+    const d = deps({
+      clearWake: jest.fn(async () => {
+        throw new Error('offline')
+      }),
+      unregister: jest.fn(async () => {
+        throw new Error('gateway down')
+      }),
+    })
+    await expect(pushNotificationsConfig(d)!.toggle(false, agent)).resolves.toBeUndefined()
+    expect(d.unregister).toHaveBeenCalledTimes(1)
+    expect(d.stopPlatformPush).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not unregister when an approval rule held the change (the switch goes back on)', async () => {
+    const d = deps({
+      clearWake: jest.fn(async () => {
+        throw Object.assign(new Error('held'), { reason: 'awaitingApproval' })
+      }),
+    })
+    await pushNotificationsConfig(d)!.toggle(false, agent)
+    expect(d.unregister).not.toHaveBeenCalled()
+  })
+
+  it('turning on never unregisters', async () => {
+    const d = deps()
+    await pushNotificationsConfig(d)!.toggle(true, agent)
+    expect(d.unregister).not.toHaveBeenCalled()
+  })
+
+  it('exposes the gateway step alone, for Wipe this phone, and it never throws', async () => {
+    const d = deps({
+      unregister: jest.fn(async () => {
+        throw new Error('x')
+      }),
+    })
+    await expect(pushNotificationsConfig(d)!.unregister!()).resolves.toBeUndefined()
+    expect(d.unregister).toHaveBeenCalledTimes(1)
+    expect(d.clearWake).not.toHaveBeenCalled()
   })
 })

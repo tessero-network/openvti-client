@@ -39,11 +39,11 @@ Only the gateway signs in (`explicit_allow`, `mediator.toml:91` V). Same fields 
 
 | Data | Contents | Retention | Basis | Evidence |
 |---|---|---|---|---|
-| Registration | Handle; raw APNs/FCM token in clear text; controller VTA DID; allowed triggers; `created_at` (file mode 0600) | `[token retention TBD; proposal 30 days idle]`. Today: provisioned handles never expire; unprovisioned are swept after `GATEWAY_UNPROVISIONED_TTL_SECS` (default 3600); dead tokens swept | ePrivacy 5(3) strictly necessary; 6(1)(b) | `gw/src/store.rs:73,519,533` V; `gw/src/main.rs:44` V; default value R |
+| Registration | Handle; raw APNs/FCM token in clear text; controller VTA DID; allowed triggers; `created_at` (file mode 0600) | `[token retention TBD; proposal 30 days idle]`. Without the local patches: provisioned handles never expire; unprovisioned are swept after `GATEWAY_UNPROVISIONED_TTL_SECS` (default 3600); dead tokens swept. With patch 0006 and `GATEWAY_IDLE_TTL_SECS` set (example configuration 90 days, unset or 0 = off), a handle with no activity for that long is dropped, provisioned or not `[to verify at publication: deployed value]` | ePrivacy 5(3) strictly necessary; 6(1)(b) | `gw/src/store.rs:73,519,533` V; `gw/src/main.rs:44` V; default value R |
 | Wake webhook | A handle only, never a token | Not stored | n/a | R §2.1 |
 | Logs | No tokens or IPs at info; DIDs at warn | `[TBD]` | Legitimate interests | R §1.3 |
 
-Unregister and idle expiry arrive with step D. Until then a stale token persists after revoke (`docs/plans/push-notifications-plan.md:486-489`, V).
+From this app version, the app calls `push/unregister/0.2` (handle, platform, token) when notifications are turned off, on "Wipe this phone" and when an agent is removed (`app/src/push/pushGateway.ts`, `pushWake.ts` V; plan 7.4). It works only against a gateway with patch 0005 (`unsupportedType` otherwise, treated as "cannot unregister") `[to verify at publication: deployed gateway version]`. It is best effort with an 8 second timeout and no retry queue: if the gateway cannot be reached, the record stays on the phone and on the gateway until the next such action or the idle sweep. The gateway answers the same whether or not it held the handle, and nothing logs the token. Older app versions never call it, and a phone whose token changed or was deleted before the call (Android, after turning notifications off while offline) cannot prove the old handle, so a stale registration persists until the idle sweep (`docs/plans/push-notifications-plan.md:486-489`, V).
 
 ## 5. Apple and Google
 

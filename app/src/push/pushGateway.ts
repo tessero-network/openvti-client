@@ -11,6 +11,13 @@
 
 export const PUSH_REGISTER_TASK = 'https://trusttasks.org/spec/push/register/0.2'
 
+/**
+ * `push/unregister/0.2`: a local Trust Task of the gateway patch set (not in the
+ * registry; gateway/patches/README.md, patch 0005). The phone names its handle
+ * and proves it holds the token by sending it.
+ */
+export const PUSH_UNREGISTER_TASK = 'https://trusttasks.org/spec/push/unregister/0.2'
+
 /** A platform push token, as `push/register/0.2` carries it. */
 export type PushRegistration =
   | { platform: 'apns'; token: string; topic: string; environment: 'sandbox' | 'production' }
@@ -54,7 +61,7 @@ export function isHandleLimitRefusal(error: unknown): boolean {
 
 type Fetch = (
   input: string,
-  init: { method: string; headers: Record<string, string>; body: string }
+  init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }
 ) => Promise<{
   ok: boolean
   status: number
@@ -110,4 +117,85 @@ export async function registerWithGateway(
     throw new Error(`push gateway answered ${response.status} without a wake handle`)
   }
   return { gateway: wake.gateway, handle: wake.handle }
+}
+
+/** How long {@link unregisterPush} waits for the gateway: the person's action never waits longer. */
+export const UNREGISTER_TIMEOUT_MS = 8_000
+
+/**
+ * What the gateway said to an unregister.
+ * - `gone`: it answered `unregistered`. It answers that whether the handle was removed, never existed or the token
+ *   did not match (no existence oracle), so this means "gone or never ours", and the local record can go.
+ * - `unsupported`: the gateway lacks the unregister task (`unsupportedType`); it cannot be asked to forget.
+ * - `rateLimited`: over the gateway's budget (`taskFailed`, or HTTP 429); try again later.
+ */
+export type UnregisterResult = { status: 'gone' } | { status: 'unsupported' } | { status: 'rateLimited' }
+
+/** What an unregister names. The token is only read to build the request body; it never reaches a log or an error. */
+export interface PushUnregistration {
+  handle: string
+  platform: PushRegistration['platform']
+  /** Never logged. */
+  token: string
+}
+
+/**
+ * Ask the gateway at `gatewayUrl` to forget `handle` and the token behind it (`push/unregister/0.2`, by knowledge of
+ * the token: no proof, issuer or recipient). Idempotent and safe to repeat. Returns what the gateway said; throws
+ * {@link PushGatewayRefusal} for a refusal that retrying cannot fix (`malformedRequest`), and a plain Error when the
+ * gateway cannot be reached in `timeoutMs` or answers something unreadable. Neither carries the token.
+ */
+export async function unregisterPush(
+  gatewayUrl: string,
+  unregistration: PushUnregistration,
+  fetchImpl: Fetch = fetch as unknown as Fetch,
+  timeoutMs: number = UNREGISTER_TIMEOUT_MS
+): Promise<UnregisterResult> {
+  const url = `${gatewayUrl.replace(/\/+$/, '')}/trust-tasks`
+  const controller = typeof AbortController === 'function' ? new AbortController() : undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timedOut = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller?.abort()
+      reject(new Error('push gateway did not answer the unregister in time'))
+    }, timeoutMs)
+  })
+  try {
+    const exchange = (async () => {
+      const response = await fetchImpl(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          id: newId(),
+          type: PUSH_UNREGISTER_TASK,
+          payload: {
+            handle: unregistration.handle,
+            platform: unregistration.platform,
+            token: unregistration.token,
+          },
+        }),
+        signal: controller?.signal,
+      })
+      return { status: response.status, ok: response.ok, text: await response.text() }
+    })()
+    const answer = await Promise.race([exchange, timedOut])
+    if (answer.status === 429) return { status: 'rateLimited' }
+    let doc: { type?: unknown; payload?: Record<string, unknown> }
+    try {
+      doc = JSON.parse(answer.text)
+    } catch {
+      throw new Error(`push gateway answered ${answer.status} to the unregister with no Trust Task document`)
+    }
+    const payload = doc.payload ?? {}
+    if (typeof doc.type === 'string' && doc.type.includes('trust-task-error')) {
+      const code = typeof payload.code === 'string' ? payload.code : 'unknown'
+      if (code === 'unsupportedType') return { status: 'unsupported' }
+      if (code === 'taskFailed') return { status: 'rateLimited' }
+      throw new PushGatewayRefusal(code, typeof payload.message === 'string' ? payload.message : 'refused')
+    }
+    if (answer.ok && payload.status === 'unregistered') return { status: 'gone' }
+    throw new Error(`push gateway answered ${answer.status} to the unregister without a status`)
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
 }

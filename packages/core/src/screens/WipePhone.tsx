@@ -28,7 +28,7 @@ type Phase =
 /**
  * "Wipe this phone" (privacy-compliance-plan.md 6.5, 7.3): the wallet-wide reset. In order: ask the relay to erase this
  * phone's mailbox (best effort; when it cannot be reached the person may try again or continue locally), clear the
- * wake channel when push is on, then erase every local trace (wipePhone.ts) and ask for a restart, since the app
+ * wake channel when push is on and have the push gateway forget the handles and token, then erase every local trace (wipePhone.ts) and ask for a restart, since the app
  * returns to first run on its next start.
  */
 const WipePhone: React.FC = () => {
@@ -59,6 +59,16 @@ const WipePhone: React.FC = () => {
           await enablePushNotifications.toggle(false, agent)
         } catch {
           // Push is optional; the wipe goes on, and the gateway's own idle expiry removes an unused handle.
+        }
+      }
+      // Then the push gateway forgets the handles and token, also when the setting is already off or the agent held
+      // the change (a handle may be left from an earlier try). It reads them from the settings the wipe erases next,
+      // so it must finish first. Best effort: a gateway that cannot be reached does not stop the wipe.
+      if (enablePushNotifications?.unregister) {
+        try {
+          await enablePushNotifications.unregister()
+        } catch {
+          // As above.
         }
       }
       const outcome = await wipeThisPhone(agent)

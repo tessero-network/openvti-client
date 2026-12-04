@@ -1,7 +1,7 @@
 # Privacy Notice (OpenVTI Client demonstration app)
 
 > **DRAFT FOR COUNSEL REVIEW. Not legal advice.**
-> **Status / open items:** Art. 13-style draft. Open: entity and contact (A1), token retention (`[token retention TBD]`, proposal 30 days idle, A9), whether production matches the repository's configuration (A4, A8), the remote-logging endpoint (plan Q3), transfer mechanism and representatives (counsel Q5, Q7), legal bases (counsel Q3). Sentences marked `[ships with step D]` must not be published before that step ships (step C has shipped). Field-level detail and evidence are in `data-map-and-retention.md`.
+> **Status / open items:** Art. 13-style draft. Open: entity and contact (A1), token retention (`[token retention TBD]`, proposal 30 days idle, A9), whether production matches the repository's configuration (A4, A8), the remote-logging endpoint (plan Q3), transfer mechanism and representatives (counsel Q5, Q7), legal bases (counsel Q3). Steps C and D have shipped in the app; the push sentences depend on the gateway version and idle setting deployed, which stay `[to verify at publication]`. Field-level detail and evidence are in `data-map-and-retention.md`.
 
 **Last updated:** `[date of publication]`. **Applies to:** the OpenVTI Client app and the relay servers Tessero PBC operates for it.
 
@@ -26,7 +26,7 @@ Messages are end-to-end encrypted. The relay cannot read them. It can see:
 
 ## 4. What the push gateway sees (only if you turn on notifications)
 
-Your push token from Apple or Google, a random handle we create for it, which agent may trigger a wake, and when it was registered. The token is stored unencrypted on the gateway's disk, which has restricted file permissions `[disk encryption: to verify]`. Notifications carry no message content. Retention: `[token retention TBD; proposal 30 days idle]`. You can remove it by switching notifications off or wiping the app `[ships with step D]`; until then it can persist after you stop using the app. Apple and Google learn that a notification for this app was sent to your device at a certain time.
+Your push token from Apple or Google, a random handle we create for it, which agent may trigger a wake, and when it was registered. The token is stored unencrypted on the gateway's disk, which has restricted file permissions `[disk encryption: to verify]`. Notifications carry no message content. Retention: `[token retention TBD; idle period to verify at publication: the example gateway configuration uses 90 days without activity, the plan proposed 30]`. When you switch notifications off or wipe the app, the app asks the gateway to delete every token and handle it holds for you; when you remove an agent from the app, it asks for the one kept for that agent. This works only where the gateway runs a version that supports it `[to verify at publication: deployed gateway version]`, and only if your phone can reach the gateway at that moment. Otherwise, or if you just uninstall the app, the registration stays until the gateway drops it for inactivity, where the gateway sets that period `[to verify at publication: GATEWAY_IDLE_TTL_SECS]`. Apple and Google learn that a notification for this app was sent to your device at a certain time.
 
 ## 5. What we do not collect
 
@@ -56,7 +56,7 @@ The relay and gateway are hosted in `[region to verify]`. Apple and Google proce
 Access, correction, erasure, restriction, objection and portability apply where we can identify you. We hold no name or email, so we can identify you only by what the app can prove: control of your messaging address. For that reason the main route is in the app:
 
 - **Delete my data on the relay** (Settings) removes your mailbox and the messages waiting for you or sent by you from the relay. After it, your existing contacts cannot reach you through the app until you connect again.
-- Switching off notifications, or wiping the app, removes your push registration `[ships with step D]`.
+- Switching off notifications, wiping the app or removing an agent asks the push gateway to remove the matching push registration, where the deployed gateway supports it `[to verify at publication: deployed gateway version]`. If it could not be asked, it is removed when the gateway's inactivity period ends `[to verify at publication: GATEWAY_IDLE_TTL_SECS]`.
 - To ask what we hold about an address, write to `[privacy contact email]`, quoting the address; we can act on it only if you can prove control of that address `[mechanism to be designed; plan Q4]`.
 
 Deleting does not remove copies already delivered to other people's phones or queues. Your address can sign up again unless we block it. You can complain to your data protection authority; in the UK, the ICO.

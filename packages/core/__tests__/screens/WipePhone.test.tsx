@@ -8,6 +8,7 @@ import { testIdWithKey } from '../../src/utils/testable'
 
 const mockGoBack = jest.fn()
 const mockToggle = jest.fn(async () => undefined)
+const mockUnregister = jest.fn(async () => undefined)
 let mockPushOn = false
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -23,7 +24,7 @@ jest.mock('../../src/contexts/store', () => ({
 }))
 jest.mock('../../src/container-api', () => ({
   ...jest.requireActual('../../src/container-api'),
-  useServices: () => [{ enablePushNotifications: { toggle: mockToggle } }],
+  useServices: () => [{ enablePushNotifications: { toggle: mockToggle, unregister: mockUnregister } }],
 }))
 
 const mockDelete = deleteMailboxData as jest.MockedFunction<typeof deleteMailboxData>
@@ -54,6 +55,8 @@ describe('Wipe this phone', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockPushOn = false
+    mockUnregister.mockReset()
+    mockUnregister.mockResolvedValue(undefined)
     mockWipe.mockResolvedValue({ done: true, failed: [] })
   })
 
@@ -76,6 +79,33 @@ describe('Wipe this phone', () => {
     expect(mockToggle).toHaveBeenCalledWith(false, expect.anything())
     expect(utils.getByText('WipePhone.Wiped')).toBeTruthy()
     expect(utils.getByText('WipePhone.WipedRelay')).toBeTruthy()
+  })
+
+  test('the push gateway forgets the phone before the local wipe, also when the setting is off, and a failure does not stop the wipe', async () => {
+    const order: string[] = []
+    mockDelete.mockResolvedValue(relay({ status: 'deleted' }))
+    mockUnregister.mockImplementationOnce(async () => {
+      order.push('unregister')
+      throw new Error('gateway down')
+    })
+    mockWipe.mockImplementation(async () => (order.push('local'), { done: true, failed: [] }))
+    const utils = renderScreen()
+    await press(utils, 'WipePhoneConfirm')
+    expect(order).toEqual(['unregister', 'local'])
+    expect(mockUnregister).toHaveBeenCalledTimes(1)
+    expect(utils.getByText('WipePhone.Wiped')).toBeTruthy()
+  })
+
+  test('push on: the wake channel, then the gateway, then the local wipe', async () => {
+    mockPushOn = true
+    const order: string[] = []
+    mockDelete.mockResolvedValue(relay({ status: 'deleted' }))
+    mockToggle.mockImplementation(async () => void order.push('wake'))
+    mockUnregister.mockImplementation(async () => void order.push('unregister'))
+    mockWipe.mockImplementation(async () => (order.push('local'), { done: true, failed: [] }))
+    const utils = renderScreen()
+    await press(utils, 'WipePhoneConfirm')
+    expect(order).toEqual(['wake', 'unregister', 'local'])
   })
 
   test('push off: the wake channel is not touched', async () => {

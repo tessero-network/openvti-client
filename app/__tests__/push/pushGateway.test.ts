@@ -4,7 +4,7 @@
  * gateway's answers. The shapes are vti-push-gateway e542a9d7's (src/api.rs,
  * handle_register; src/types.rs, PushRegistration).
  */
-import { PUSH_REGISTER_TASK, PushGatewayRefusal, registerWithGateway } from '@/push/pushGateway'
+import { PUSH_REGISTER_TASK, PushGatewayRefusal, registerWithGateway, unregisterPush } from '@/push/pushGateway'
 
 const AGENT = 'did:webvh:QmAgent:agent.example.org'
 const GATEWAY_DID = 'did:webvh:QmGateway:push.example.org:gateway'
@@ -90,5 +90,96 @@ describe('registering with the push gateway', () => {
     await expect(
       registerWithGateway('https://push.example.org', { platform: 'fcm', token: 't' }, AGENT, notJson)
     ).rejects.toThrow('502 with no Trust Task document')
+  })
+})
+
+describe('unregistering from the push gateway', () => {
+  const UNREGISTER = 'https://trusttasks.org/spec/push/unregister/0.2'
+  const success = { type: `${UNREGISTER}#response`, payload: { handle: 'zHandle', status: 'unregistered' } }
+  const errorDoc = (code: string, message = 'refused') => ({
+    type: 'https://trusttasks.org/spec/trust-task-error/0.5',
+    payload: { code, message, retryable: false },
+  })
+
+  it('posts push/unregister 0.2 with handle, platform and token, and nothing else (golden)', async () => {
+    const { fetchImpl, calls } = gatewayAnswering(200, success)
+    const result = await unregisterPush(
+      'https://push.example.org/',
+      { handle: 'zHandle', platform: 'apns', token: 'ab'.repeat(32) },
+      fetchImpl
+    )
+    expect(result).toEqual({ status: 'gone' })
+    expect(calls).toHaveLength(1)
+    expect(calls[0].url).toBe('https://push.example.org/trust-tasks')
+    expect(calls[0].init.method).toBe('POST')
+    expect(calls[0].init.headers).toEqual({ 'content-type': 'application/json' })
+    const doc = JSON.parse(calls[0].init.body)
+    expect(Object.keys(doc).sort()).toEqual(['id', 'payload', 'type'])
+    expect(doc.id).toMatch(/^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(doc.type).toBe(UNREGISTER)
+    expect(doc.payload).toEqual({ handle: 'zHandle', platform: 'apns', token: 'ab'.repeat(32) })
+  })
+
+  it('sends an FCM token the same way', async () => {
+    const { fetchImpl, calls } = gatewayAnswering(200, success)
+    await unregisterPush('https://push.example.org', { handle: 'h', platform: 'fcm', token: 'fcm-token' }, fetchImpl)
+    expect(JSON.parse(calls[0].init.body).payload).toEqual({ handle: 'h', platform: 'fcm', token: 'fcm-token' })
+  })
+
+  it('is idempotent: asking again for the same handle sends the same shape and gets the same answer', async () => {
+    const { fetchImpl, calls } = gatewayAnswering(200, success)
+    const args = { handle: 'zHandle', platform: 'fcm' as const, token: 't' }
+    await expect(unregisterPush('https://push.example.org', args, fetchImpl)).resolves.toEqual({ status: 'gone' })
+    await expect(unregisterPush('https://push.example.org', args, fetchImpl)).resolves.toEqual({ status: 'gone' })
+    expect(JSON.parse(calls[0].init.body).payload).toEqual(JSON.parse(calls[1].init.body).payload)
+  })
+
+  it('reads unsupportedType as a gateway that cannot unregister', async () => {
+    const { fetchImpl } = gatewayAnswering(200, errorDoc('unsupportedType'))
+    await expect(
+      unregisterPush('https://push.example.org', { handle: 'h', platform: 'fcm', token: 't' }, fetchImpl)
+    ).resolves.toEqual({ status: 'unsupported' })
+  })
+
+  it('reads taskFailed and HTTP 429 as a rate limit', async () => {
+    const limited = gatewayAnswering(200, errorDoc('taskFailed', 'rate limit exceeded; retry later'))
+    await expect(
+      unregisterPush('https://push.example.org', { handle: 'h', platform: 'fcm', token: 't' }, limited.fetchImpl)
+    ).resolves.toEqual({ status: 'rateLimited' })
+    const tooMany = gatewayAnswering(429, 'slow down')
+    await expect(
+      unregisterPush('https://push.example.org', { handle: 'h', platform: 'fcm', token: 't' }, tooMany.fetchImpl)
+    ).resolves.toEqual({ status: 'rateLimited' })
+  })
+
+  it('throws a refusal for malformedRequest, and an error for an unreadable answer', async () => {
+    const malformed = gatewayAnswering(200, errorDoc('malformedRequest'))
+    await expect(
+      unregisterPush('https://push.example.org', { handle: 'h', platform: 'fcm', token: 't' }, malformed.fetchImpl)
+    ).rejects.toBeInstanceOf(PushGatewayRefusal)
+    const garbage = async () => ({ ok: true, status: 200, text: async () => '<html>' })
+    await expect(
+      unregisterPush('https://push.example.org', { handle: 'h', platform: 'fcm', token: 't' }, garbage)
+    ).rejects.toThrow(/no Trust Task document/)
+  })
+
+  it('fails on a network error, and gives up after the timeout, without the token in either message', async () => {
+    const token = 'SECRET-TOKEN-VALUE'
+    const down = async () => {
+      throw new Error('Network request failed')
+    }
+    const err = await unregisterPush('https://push.example.org', { handle: 'h', platform: 'fcm', token }, down).catch(
+      (e: Error) => e
+    )
+    expect((err as Error).message).toBe('Network request failed')
+    const silent = () => new Promise<never>(() => undefined)
+    const slow = await unregisterPush(
+      'https://push.example.org',
+      { handle: 'h', platform: 'fcm', token },
+      silent,
+      20
+    ).catch((e: Error) => e)
+    expect((slow as Error).message).toMatch(/did not answer the unregister in time/)
+    expect((slow as Error).message).not.toContain(token)
   })
 })

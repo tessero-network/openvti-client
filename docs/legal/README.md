@@ -10,7 +10,7 @@
 - `[privacy contact email]`, `[abuse contact email]`, `[end date]`, `[user cap]`, `[token retention TBD]` and similar are placeholders. Nothing was invented to fill them; a default is proposed with its reason where one exists.
 - Facts about our systems cite a file and line in this repository at commit `01d5e6f0`, or the research notes ("R": `/srv/dev/scratch/2026-12-03-bam-privacy-compliance-research.md` and `2026-12-03-bam-privacy-gap-closure-plan.md`), or an upstream clone at a stated commit (gateway `e542a9d`, mailbox source v0.53.0 `f6ed815`).
 - The documents assume the entity is **Tessero PBC** (plan §5.2 A1) and a minimum age of **18** (A2). Both are assumptions for counsel to confirm.
-- A statement describing a feature a later step builds (token unregister) carries a marker `[ships with step D]`. (Step C's markers were removed when it shipped.) Do not publish such a statement before that step has shipped.
+- A statement describing a feature a later step builds carries a marker `[ships with step X]`. (Step C's and step D's markers were removed when they shipped; what still depends on the deployed gateway is marked `[to verify at publication]`.) Do not publish such a statement before that step has shipped.
 
 ## Index
 

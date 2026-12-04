@@ -31,7 +31,15 @@ import {
   watchForToken,
   watchForTokenRefresh,
 } from './pushPlatform'
-import { enablePushWake, type KeptWakeHandle, type PushWakeDeps, type WakeHandleStore } from './pushWake'
+import {
+  enablePushWake,
+  unregisterPushHandles,
+  type KeptWakeHandle,
+  type PushUnregisterDeps,
+  type PushWakeDeps,
+  type UnregisterHandleStore,
+  type WakeHandleStore,
+} from './pushWake'
 
 /** Whether an APNs token is for the sandbox or production service: a development-signed build is sandbox. */
 function apnsEnvironment(): 'sandbox' | 'production' {
@@ -130,7 +138,7 @@ export function whenPlatformTokenArrives(arrived: () => void): () => void {
 const HANDLE_KEY_PREFIX = 'openvti-client.push.handle.'
 
 /** Each agent's wake handle, kept on this phone (see {@link WakeHandleStore}). */
-export const appWakeHandles: WakeHandleStore & { count(): Promise<number> } = {
+export const appWakeHandles: WakeHandleStore & UnregisterHandleStore & { count(): Promise<number> } = {
   get: async (agentDid) => {
     const raw = await AsyncStorage.getItem(HANDLE_KEY_PREFIX + agentDid)
     return raw ? (JSON.parse(raw) as KeptWakeHandle) : undefined
@@ -138,7 +146,46 @@ export const appWakeHandles: WakeHandleStore & { count(): Promise<number> } = {
   set: async (agentDid, kept) => {
     await AsyncStorage.setItem(HANDLE_KEY_PREFIX + agentDid, JSON.stringify(kept))
   },
+  remove: async (agentDid) => {
+    await AsyncStorage.removeItem(HANDLE_KEY_PREFIX + agentDid)
+  },
+  agents: async () =>
+    (await AsyncStorage.getAllKeys())
+      .filter((k) => k.startsWith(HANDLE_KEY_PREFIX))
+      .map((k) => k.slice(HANDLE_KEY_PREFIX.length)),
   count: async () => (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(HANDLE_KEY_PREFIX)).length,
+}
+
+/**
+ * The token this phone holds now, for naming to the gateway when it is asked to forget a handle. A read only: unlike
+ * {@link platformPushRegistration} it asks for no permission and starts nothing, so it never makes the platform issue
+ * a token. On Android that means nothing once Firebase's auto-initialisation is off (notifications turned off): a
+ * read would mint a new token. Never logged.
+ */
+export async function currentPlatformRegistration(): Promise<PushRegistration | undefined> {
+  const m = messaging()
+  if (Platform.OS === 'ios') {
+    const token = await m.getAPNSToken()
+    return token ? { platform: 'apns', token, topic: getBundleId(), environment: apnsEnvironment() } : undefined
+  }
+  if (!m.isAutoInitEnabled) return undefined
+  const token = await m.getToken()
+  return token ? { platform: 'fcm', token } : undefined
+}
+
+/** {@link PushUnregisterDeps} for the running app. */
+export function appPushUnregisterDeps(): PushUnregisterDeps {
+  return {
+    gatewayUrl: Config.PUSH_GATEWAY_URL,
+    handles: appWakeHandles,
+    currentRegistration: currentPlatformRegistration,
+    log: (message, data) => BCLogger.info(message, data),
+  }
+}
+
+/** Ask the push gateway to forget this phone's handles and token, for every agent or for the ones named. Never throws. */
+export function unregisterPhoneFromGateway(agents?: string[]): Promise<unknown> {
+  return unregisterPushHandles(appPushUnregisterDeps(), agents ? { agents } : 'all')
 }
 
 /**
@@ -255,6 +302,7 @@ export function appPushNotificationsConfig(): PushNotificationsConfig | undefine
     requestPermission: requestNotificationPermission,
     enableWake: (agent) => enablePushWake(appPushWakeDeps(agent)),
     clearWake: clearPushWake,
+    unregister: () => unregisterPhoneFromGateway(),
     stopPlatformPush: () => stopPlatformPush(Platform.OS, messaging()),
     log: (message, data) => BCLogger.info(message, data),
     onHandleLimit: showHandleLimit,

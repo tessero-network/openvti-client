@@ -97,6 +97,7 @@ export { defaultState, mergeReducers, StoreContext, StoreProvider, useStore } fr
 export { ThemeProvider, useTheme } from './contexts/theme'
 export { openAppLink, useDeepLinks } from './hooks/deep-links'
 export { APPROVALS_LINK, MESSAGES_LINK } from './modules/trust-tasks/module/vtiLinks'
+export { VTA_UNLINKING_EVENT } from './modules/trust-tasks/module/unlinkEvent'
 export { roomsSwitchAvailable } from './modules/rooms/useRoomsService'
 export { useConnectionDisplayName } from './hooks/connections'
 export { useRCardCredential } from './modules/vrc/hooks/useRCardCredential'

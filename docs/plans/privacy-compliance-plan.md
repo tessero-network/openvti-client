@@ -408,6 +408,13 @@ Acceptance:
 - This step registers its upstream-facing gap in `docs/VTI_UPSTREAM_FINDINGS.md` in the same PR if a `VTI-Q` applies (this plan's §10).
 - The privacy notice draft's token-retention line is updated from "TBD" to the chosen number in the same PR.
 
+**Status (step D, app half, 2026-12-03, branch `feat/privacy-unregister`):** implemented against the wire format of `gateway/patches/README.md` (branch `feat/privacy-gateway`); deviations are in `privacy-compliance-plan/2026-12-03-bam-step-d-app.md`. The gateway half is a separate PR.
+
+- App test: wipe calls unregister before the local wipe and tolerates a gateway failure: done (`WipePhone.test.tsx`; the call sends each kept handle once with the token the platform holds now, `pushUnregister.test.ts`). The token is read from the platform, not "stored" (the phone keeps only a fingerprint of it).
+- Request-shape golden test, success, `unsupportedType`, rate limit, network failure, timeout, idempotency, toggle off, agent removal: done (`pushGateway.test.ts`, `pushUnregister.test.ts`, `pushConfig.test.ts`).
+- Called from: notifications turned off (all kept handles, before the platform token is withdrawn), "Wipe this phone" (before the local wipe), and removal of an agent (that agent's handle). The existing agent-side `device/set-wake` clear is unchanged.
+- Not done: no run against a real gateway; no retry queue (the app has none, and none was invented); the notice's token-retention figure stays `[to verify at publication]` until the deployed idle setting is confirmed.
+
 ### 7.5 Mediator operations (P1)
 
 **Owner:** Brendan

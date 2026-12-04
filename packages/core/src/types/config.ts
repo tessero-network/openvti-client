@@ -22,6 +22,8 @@ interface PushNotificationConfiguration {
   setup: () => Promise<'denied' | 'granted' | 'unknown'>
   // function to call when the user changes the push notification setting; what came of it, where the app knows
   toggle: (state: boolean, agent: Agent<any>) => Promise<PushToggleOutcome | undefined>
+  // function to ask the push gateway to forget this phone's registration, whatever the setting; best effort, never throws
+  unregister?: () => Promise<void>
 }
 
 interface AppUpdateConfig {
