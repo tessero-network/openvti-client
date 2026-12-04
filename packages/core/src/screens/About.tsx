@@ -49,13 +49,13 @@ const About: React.FC = () => {
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.body}>
-          <Text style={styles.bold}>OpenVTI Client</Text> is an open-source digital wallet that gives you full control over
-          your digital identity.
+          <Text style={styles.bold}>OpenVTI Client</Text> is an open-source digital wallet that gives you full control
+          over your digital identity.
         </Text>
 
         <Text style={styles.body}>
-          Create and manage decentralized identifiers, store verifiable credentials securely on your device, and exchange
-          relationship credentials with others—no centralized intermediaries required.
+          Create and manage decentralized identifiers, store verifiable credentials securely on your device, and
+          exchange relationship credentials with others—no centralized intermediaries required.
         </Text>
 
         <Text style={styles.body}>
@@ -79,8 +79,8 @@ const About: React.FC = () => {
 
         <Text style={styles.bullet}>
           {'\u2022 '}
-          <Text style={styles.bold}>Biometric security</Text> — Your device&apos;s fingerprint or facial recognition confirms
-          you&apos;re the legitimate owner
+          <Text style={styles.bold}>Biometric security</Text> — Your device&apos;s fingerprint or facial recognition
+          confirms you&apos;re the legitimate owner
         </Text>
 
         <Text style={styles.bullet}>
@@ -90,16 +90,13 @@ const About: React.FC = () => {
         </Text>
 
         <Text style={styles.body}>
-          Built with React Native for iOS and Android, OpenVTI Client is Apache 2.0 licensed open source software developed at
-          the{' '}
+          Built with React Native for iOS and Android, OpenVTI Client is Apache 2.0 licensed open source software. It
+          began at the{' '}
           <Text style={styles.link} onPress={() => openLink('https://asml.cyber.harvard.edu/')}>
             Applied Social Media Lab
           </Text>{' '}
-          at Harvard&apos;s Berkman Klein Center. It extends the{' '}
-          <Text
-            style={styles.link}
-            onPress={() => openLink('https://github.com/openwallet-foundation/bifold-wallet')}
-          >
+          at Harvard&apos;s Berkman Klein Center, and we are grateful for that work. It extends the{' '}
+          <Text style={styles.link} onPress={() => openLink('https://github.com/openwallet-foundation/bifold-wallet')}>
             Bifold Wallet
           </Text>{' '}
           from the{' '}
@@ -113,34 +110,26 @@ const About: React.FC = () => {
           from the Government of British Columbia.
         </Text>
 
+        <Text style={styles.body}>
+          This repository and the App Store and Google Play builds are maintained by{' '}
+          <Text style={styles.link} onPress={() => openLink('https://www.tessero.network')}>
+            Tessero PBC
+          </Text>{' '}
+          as a service to the community, to provide a demonstration reference app.
+        </Text>
+
         <Text style={styles.heading}>Source Code:</Text>
 
         <Text style={styles.bullet}>
           {'\u2022 '}
-          <Text
-            style={styles.link}
-            onPress={() => openLink('https://github.com/tessero-network/openvti-client')}
-          >
-            OpenVTI Client Wallet
-          </Text>
-        </Text>
-
-        <Text style={styles.bullet}>
-          {'\u2022 '}
-          <Text
-            style={styles.link}
-            onPress={() => openLink('https://github.com/tessero-network/openvti-client')}
-          >
-            OpenVTI Client Bifold
+          <Text style={styles.link} onPress={() => openLink('https://github.com/tessero-network/openvti-client')}>
+            OpenVTI Client (wallet and framework)
           </Text>
         </Text>
 
         <View style={{ marginTop: 8 }}>
-          <Text
-            style={[styles.body, styles.link]}
-            onPress={() => openLink('https://asml.cyber.harvard.edu/advanced-digital-identity/')}
-          >
-            Learn more about the project
+          <Text style={[styles.body, styles.link]} onPress={() => openLink('https://www.tessero.network')}>
+            Learn more about Tessero
           </Text>
         </View>
       </ScrollView>
