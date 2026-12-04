@@ -23,8 +23,20 @@
 # that default (no relaying onward), the per-DID and per-IP rate limits, and
 # the queue limits.
 
-# info: the operational default; nothing here needs debug in production.
-log_level = "info"
+# warn: no info-level lines in production, on purpose (privacy; verified at v0.53.0, ../PRIVACY-OPERATIONS.md).
+# At info the mediator writes, per request or sign-in, a log line with the account's DID hash (a pseudonymous but
+# linkable identifier, since sha256 of a did:key or did:peer is guessable) and, for message-pickup, discover-features
+# and ping, the sender's plaintext DID (message_pickup.rs, discover_features.rs, ping.rs). It also writes one
+# `http_access` line per request (route template, status, latency; no IP, no query string). Nothing at warn or above
+# names a phone's DID except routing.rs "Next hop (<DID>) couldn't be resolved" (a resolver outage on a recipient DID).
+# The knob is this key: RUST_LOG, when set in the container, replaces it entirely (src/server.rs,
+# install_production_tracing), so do NOT set RUST_LOG in docker-compose.yml unless it keeps these three targets quiet:
+#   RUST_LOG=info,affinidi_messaging_mediator::messages::protocols::message_pickup=warn,affinidi_messaging_mediator::messages::protocols::discover_features=warn,affinidi_messaging_mediator::messages::protocols::ping=warn,affinidi_messaging_mediator_common=warn,http_access=off
+# (the per-target form still logs did_hash at info, e.g. "Authentication successful"; warn does not).
+# Caddy has no access log (Caddyfile): keep it that way. Never run debug or trace in production: they log plaintext
+# DIDs (e.g. message_pickup.rs "Body: recipient_did"). Metrics (/metrics) and the warn and error lines an operator
+# needs are unaffected. The RUST_LOG form above was read from the source, not run against a live mediator.
+log_level = "warn"
 # JSON lines, for a log collector reading the container logs.
 log_json = "true"
 
@@ -184,9 +196,16 @@ listed_messages = "100"
 local_max_acl = "1000"
 # Mail waits 7 days for a phone that is offline.
 message_expiry_seconds = "604800"
-# Collected-but-unacknowledged mail keeps the full 7 days (upstream's default):
-# a phone that collected and crashed before acknowledging still gets it again.
-delivered_expiry_seconds = "0"
+# Mail the phone has COLLECTED but not acknowledged is kept 2 days from its first handover, not the full 7
+# (v0.53.0: the expiry slot is brought forward, never pushed back, and only for a first delivery: limits.rs,
+# store.rs mark_delivered, cluster_scripts.rs MARK_DELIVERED). Acknowledged mail is deleted at once and unaffected;
+# mail never collected keeps message_expiry_seconds. The price: a phone that collected a message and crashed or was
+# killed before it stored and acknowledged it can fetch it again for 2 days, not 7. Upstream's guidance is "well above
+# how long your slowest client can be down"; the delivery clock starts at handover, not at queueing, so a phone that was
+# offline for days still gets its mail, and only the unacknowledged copy is shortened. Watch
+# messages_delivered_expiry_advanced_total (/metrics) and raise this (or set "0" for upstream's default) if testers
+# report mail that reappeared on open and then vanished.
+delivered_expiry_seconds = "172800"
 # Each sender gets a turn on pickup (upstream's default).
 pickup_round_robin = "true"
 message_size = "1048576"

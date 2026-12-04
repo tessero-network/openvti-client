@@ -69,9 +69,28 @@ services:
     # persistence on (appendonly yes, fsync every second), on the data disk, so
     # a restart loses at most about a second of accepted mail.
     # PENDING S5: maxmemory and its policy, from the soak.
+    #
+    # Erasure hygiene (../PRIVACY-OPERATIONS.md): a deleted message stays in the AOF's incremental file as the
+    # original write until the AOF is rewritten. Stock Redis rewrites only at 100% growth over the last base AND 64 MB,
+    # which a small mailbox may take a very long time to reach. So the rewrite triggers are lowered (50% and 4 MB), and
+    # the host forces one daily (README "Redis hygiene": BGREWRITEAOF from cron). `--save ""` turns RDB snapshots off:
+    # Redis would otherwise also write dump.rdb on its default save points (and at shutdown), a second on-disk copy
+    # of deleted data that nothing here reads (a restart recovers from the AOF). Behaviour of the mailbox is unchanged.
+    # Checked on Redis 8.10.3 locally (AOF multi-part format is the same from 7.0; 7.4.6 itself not run here).
     image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --auto-aof-rewrite-percentage
+      - "50"
+      - --auto-aof-rewrite-min-size
+      - 4mb
+      - --save
+      - ""
     volumes:
       - ./data/redis:/data
     healthcheck:
