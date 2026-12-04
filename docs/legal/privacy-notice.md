@@ -1,7 +1,7 @@
 # Privacy Notice (OpenVTI Client demonstration app)
 
 > **DRAFT FOR COUNSEL REVIEW. Not legal advice.**
-> **Status / open items:** Art. 13-style draft. Open: entity and contact (A1), token retention (`[token retention TBD]`, proposal 30 days idle, A9), whether production matches the repository's configuration (A4, A8), the remote-logging endpoint (plan Q3), transfer mechanism and representatives (counsel Q5, Q7), legal bases (counsel Q3). Sentences marked `[ships with step C]` or `[ships with step D]` must not be published before those steps ship. Field-level detail and evidence are in `data-map-and-retention.md`.
+> **Status / open items:** Art. 13-style draft. Open: entity and contact (A1), token retention (`[token retention TBD]`, proposal 30 days idle, A9), whether production matches the repository's configuration (A4, A8), the remote-logging endpoint (plan Q3), transfer mechanism and representatives (counsel Q5, Q7), legal bases (counsel Q3). Sentences marked `[ships with step D]` must not be published before that step ships (step C has shipped). Field-level detail and evidence are in `data-map-and-retention.md`.
 
 **Last updated:** `[date of publication]`. **Applies to:** the OpenVTI Client app and the relay servers Tessero PBC operates for it.
 
@@ -55,7 +55,7 @@ The relay and gateway are hosted in `[region to verify]`. Apple and Google proce
 
 Access, correction, erasure, restriction, objection and portability apply where we can identify you. We hold no name or email, so we can identify you only by what the app can prove: control of your messaging address. For that reason the main route is in the app:
 
-- **Delete my data** (Settings) removes your mailbox and waiting messages from the relay `[ships with step C]`.
+- **Delete my data on the relay** (Settings) removes your mailbox and the messages waiting for you or sent by you from the relay. After it, your existing contacts cannot reach you through the app until you connect again.
 - Switching off notifications, or wiping the app, removes your push registration `[ships with step D]`.
 - To ask what we hold about an address, write to `[privacy contact email]`, quoting the address; we can act on it only if you can prove control of that address `[mechanism to be designed; plan Q4]`.
 

@@ -4,7 +4,7 @@
  * Source text: docs/legal/{demo-notice,terms-of-use,privacy-notice}.md. These are drafts for counsel; the draft banner
  * and the `[to verify]` markers stay in the text until counsel signs off. Values counsel must supply are
  * `{{interpolation}}` tokens filled from src/legal/constants.ts, the one place that holds them.
- * Sentences the drafts mark `[ships with step C]` / `[ships with step D]` are left out until those steps ship.
+ * Sentences the drafts mark `[ships with step D]` are left out until that step ships (step C's are in).
  * The notice strings equal docs/legal/demo-notice.md verbatim; a test holds them to it.
  */
 // prettier-ignore
@@ -16,6 +16,7 @@ const legal = {
     "Paragraph2": "Your messages are end-to-end encrypted, so the relay servers cannot read them. They can still see technical data needed to deliver them: your messaging address, your IP address, when messages are sent and how large they are, and, if you turn on notifications, your device's push token.",
     "Paragraph3": "Messages that have not been delivered are deleted after 7 days.",
     "Paragraph4": "You must be 18 or older to use this app.",
+    "Paragraph5": "You can erase your data on the relay at any time in Settings.",
     "TermsLink": "Terms of Use",
     "PrivacyLink": "Privacy Notice",
     "Agree": "I understand and agree",
@@ -51,7 +52,7 @@ const legal = {
     },
     "Deletion": {
       "Heading": "6. Deletion",
-      "Body": "You can delete a contact, clear a chat or wipe the app on your phone. This does not remove copies already on other people's phones or messages already delivered to other people's queues.",
+      "Body": "You can delete a contact, clear a chat or wipe the app on your phone. You can also ask the relay to delete your data in Settings (\"Delete my data on the relay\"). This does not remove copies already on other people's phones or messages already delivered to other people's queues.",
     },
     "End": {
       "Heading": "7. End of the pilot, and changes",
@@ -116,7 +117,7 @@ const legal = {
     },
     "Rights": {
       "Heading": "10. Your rights, and how to use them",
-      "Body": "Access, correction, erasure, restriction, objection and portability apply where we can identify you. We hold no name or email, so we can identify you only by what the app can prove: control of your messaging address.\n\nTo ask what we hold about an address, write to {{privacyContact}}, quoting the address; we can act on it only if you can prove control of that address [mechanism to be designed; plan Q4].\n\nDeleting a contact or wiping the app does not remove copies already delivered to other people's phones or queues. Your address can sign up again unless we block it. You can complain to your data protection authority; in the UK, the ICO.",
+      "Body": "Access, correction, erasure, restriction, objection and portability apply where we can identify you. We hold no name or email, so we can identify you only by what the app can prove: control of your messaging address. In Settings, \"Delete my data on the relay\" removes your mailbox and the messages waiting for you or sent by you from the relay.\n\nTo ask what we hold about an address, write to {{privacyContact}}, quoting the address; we can act on it only if you can prove control of that address [mechanism to be designed; plan Q4].\n\nDeleting a contact or wiping the app does not remove copies already delivered to other people's phones or queues. Your address can sign up again unless we block it. You can complain to your data protection authority; in the UK, the ICO.",
     },
     "Children": {
       "Heading": "11. Children",

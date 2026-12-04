@@ -27,7 +27,7 @@ Do not use the app to break the law, harass or abuse anyone, share content that 
 
 ## 6. Deletion
 
-You can delete a contact, clear a chat or wipe the app on your phone. You can also ask the relay to delete your data in Settings ("Delete my data") `[ships with step C]`. This does not remove copies already on other people's phones or messages already delivered to other people's queues.
+You can delete a contact, clear a chat or wipe the app on your phone. You can also ask the relay to delete your data in Settings ("Delete my data on the relay"). This does not remove copies already on other people's phones or messages already delivered to other people's queues.
 
 ## 7. End of the pilot, and changes
 

@@ -21,7 +21,7 @@ OpenVTI Client is a general-audience demonstration app for adults. It is not dir
 3. If the reporter can give the messaging address (DID) or push handle: remove the mailbox with `account/remove` (admin-signed), purge its queues, and unregister the push handle at the gateway `[after step D; until then, manual removal from the store file]`.
 4. Record the deletion without the address if possible (date and type only).
 5. Tell the reporter what was and was not removed (messages already on other people's phones are theirs).
-6. If we cannot identify the account, say so and point to the in-app "Delete my data" `[ships with step C]`.
+6. If we cannot identify the account, say so and point to the in-app "Delete my data on the relay".
 
 ## 4. Review
 

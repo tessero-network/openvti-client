@@ -46,7 +46,7 @@ describe('Terms: the first-run notice', () => {
   test('shows the text of docs/legal/demo-notice.md verbatim, with the age statement', () => {
     const { getByText } = renderNotice()
     expect(getByText('Before you start')).toBeTruthy()
-    for (const label of ['Paragraph 1', 'Paragraph 2', 'Paragraph 3', 'Paragraph 4']) {
+    for (const label of ['Paragraph 1', 'Paragraph 2', 'Paragraph 3', 'Paragraph 4', 'Paragraph 5']) {
       expect(getByText(field(label))).toBeTruthy()
     }
     expect(getByText('You must be 18 or older to use this app.')).toBeTruthy()

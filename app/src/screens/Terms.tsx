@@ -93,6 +93,7 @@ const Terms: React.FC = () => {
         <Text style={style.bodyText}>{t('Legal.Notice.Paragraph2')}</Text>
         <Text style={style.bodyText}>{t('Legal.Notice.Paragraph3')}</Text>
         <Text style={style.bodyText}>{t('Legal.Notice.Paragraph4')}</Text>
+        <Text style={style.bodyText}>{t('Legal.Notice.Paragraph5')}</Text>
         <Text
           style={style.link}
           accessibilityRole="link"
