@@ -1,0 +1,7 @@
+node_modules/
+cdk.out/
+build/
+
+# The repository root ignores every "lib"; this package's sources live there.
+!lib/
+!scripts/lib/

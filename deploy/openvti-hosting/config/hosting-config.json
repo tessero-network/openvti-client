@@ -1,0 +1,16 @@
+{
+  "_comment": "Single source for the app-association files. Every TODO_USER_SUPPLIED must be replaced before `scripts/deploy.sh synth` passes or `distribution`/`upload` run. See README 'What you must supply'.",
+  "urlScheme": "openvti",
+  "apple": {
+    "teamId": "TODO_USER_SUPPLIED",
+    "bundleId": "TODO_USER_SUPPLIED"
+  },
+  "android": {
+    "applicationId": "TODO_USER_SUPPLIED",
+    "sha256CertFingerprints": ["TODO_USER_SUPPLIED"]
+  },
+  "paths": {
+    "invite": ["/invite*"],
+    "witness": ["/connect*"]
+  }
+}
