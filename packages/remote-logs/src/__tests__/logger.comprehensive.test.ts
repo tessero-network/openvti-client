@@ -469,9 +469,29 @@ describe('RemoteLogger', () => {
       })
     })
 
+    it('sends nothing to Loki when remote logging is off', () => {
+      const bifoldError = new BifoldError('Error Title', 'Error Description', 'Error Message', 1001)
+
+      remoteLogger.report(bifoldError)
+
+      expect(mockLokiTransport).not.toHaveBeenCalled()
+      expect(mockLogInstance.info).not.toHaveBeenCalled()
+    })
+
+    it('sends nothing when remote logging is on but no endpoint is configured', () => {
+      const noEndpoint = new RemoteLogger({ lokiLabels: { app: 'test' } })
+      noEndpoint.remoteLoggingEnabled = true
+
+      noEndpoint.report(new BifoldError('Error Title', 'Error Description', 'Error Message', 1001))
+
+      expect(mockLokiTransport).not.toHaveBeenCalled()
+    })
+
     it('should send incident report to Loki', () => {
       const bifoldError = new BifoldError('Error Title', 'Error Description', 'Error Message', 1001)
 
+      remoteLogger.remoteLoggingEnabled = true
+      mockLokiTransport.mockClear()
       remoteLogger.report(bifoldError)
 
       expect(mockLogInstance.info).toHaveBeenCalledWith({
@@ -494,7 +514,7 @@ describe('RemoteLogger', () => {
         level: { severity: 3, text: 'error' },
         options: {
           lokiUrl: 'http://localhost:3100',
-          lokiLabels: { app: 'test' },
+          lokiLabels: { app: 'test', session_id: `${remoteLogger.sessionId}` },
           job: 'incident-report',
         },
       })

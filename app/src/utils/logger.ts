@@ -33,6 +33,10 @@ const BCLogger = new RemoteLogger(logOptions)
  * `{job="incident-report"} |= "<code>"`). It is intentionally placed in the log
  * body rather than as a Loki label to avoid high label cardinality.
  *
+ * Nothing is sent to Loki unless the person has turned remote troubleshooting
+ * on: the share-sheet report below does not depend on it, and the code is
+ * returned either way.
+ *
  * Reporting is best-effort: any transport failure is swallowed so the user is
  * always given a code to share, even when the network/Loki is unavailable.
  *
@@ -46,7 +50,7 @@ export const reportProblem = (error: BifoldError, shown?: string): string => {
   const description = shown ?? error.description
 
   try {
-    if (logOptions.lokiUrl) {
+    if (logOptions.lokiUrl && BCLogger.remoteLoggingEnabled) {
       lokiTransport({
         msg: title,
         // Only attach `stack` when the error actually carries one — user-initiated
@@ -61,7 +65,7 @@ export const reportProblem = (error: BifoldError, shown?: string): string => {
         level: { severity: 3, text: 'error' },
         options: {
           lokiUrl: logOptions.lokiUrl,
-          lokiLabels: logOptions.lokiLabels,
+          lokiLabels: { ...logOptions.lokiLabels, session_id: `${BCLogger.sessionId}` },
           job: 'incident-report',
         },
       })

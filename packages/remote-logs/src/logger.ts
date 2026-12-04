@@ -155,7 +155,16 @@ export class RemoteLogger extends AbstractBifoldLogger {
     }, expirationInMinutes * 60000)
   }
 
+  /**
+   * Send an incident report to Loki. Sends nothing unless the person has turned
+   * remote logging on (and an endpoint is configured): an error screen is not
+   * consent to send data off the phone.
+   */
   public report(bifoldError: BifoldError): void {
+    if (!this.remoteLoggingEnabled || !this.lokiUrl) {
+      return
+    }
+
     this._log?.info?.({ message: 'Sending Loki report' })
     const { title, description, code, message } = bifoldError
 
@@ -165,7 +174,7 @@ export class RemoteLogger extends AbstractBifoldLogger {
       level: { severity: 3, text: 'error' },
       options: {
         lokiUrl: this.lokiUrl,
-        lokiLabels: this.lokiLabels,
+        lokiLabels: { ...this.lokiLabels, session_id: `${this.sessionId}` },
         job: 'incident-report',
       },
     })
