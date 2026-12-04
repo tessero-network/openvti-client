@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Gate (CI runners)
 
 # The release gate's Android Farm legs on GitHub-hosted runners, instead of the Mac (owner's decision 10-11, D-7).
@@ -31,7 +34,7 @@ name: Gate (CI runners)
 # The gate's sleep marking (gate.sh run_leg) is bypassed here: a hosted runner does not sleep.
 # Revoking: delete the identity's ACL entry on the CI lane's runner VTA and empty the two secrets.
 #
-#   gh workflow run gate-ci.yml -R berkmancenter/keyring-wallet -f legs="testreq linkwait"
+#   gh workflow run gate-ci.yml -R tessero-network/openvti-client -f legs="testreq linkwait"
 
 on:
   workflow_dispatch:
@@ -176,7 +179,7 @@ jobs:
           RUN: ${{ needs.plan.outputs.run }}
         run: |
           set -euo pipefail
-          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --paginate --jq '.artifacts[].name' | grep -E '^keyring-android-' | grep -v -- '-push-on$' | head -1)
+          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --paginate --jq '.artifacts[].name' | grep -E '^openvti-client-android-' | grep -v -- '-push-on$' | head -1)
           [ -n "$name" ] || { echo "::error::run $RUN has no push-off Android artifact"; exit 1; }
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "$name" -D "$RUNNER_TEMP/build"
           apk=$(ls "$RUNNER_TEMP"/build/*.apk | head -1); m=$RUNNER_TEMP/build/manifest.txt

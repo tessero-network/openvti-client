@@ -1,11 +1,14 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Push gateway image
 
-# Builds the vti-push-gateway image in deploy/keyring-messaging/ on a GitHub
+# Builds the vti-push-gateway image in deploy/openvti-client-messaging/ on a GitHub
 # runner, runs the package README's "First run" checks against it (health, a
 # served agent's registration accepted, any other agent's refused), and uploads
 # the image as this run's artifact. Nothing is pushed to a registry.
 #
-#   gh run download <run-id> -R berkmancenter/keyring-wallet -n vti-push-gateway-image-arm64
+#   gh run download <run-id> -R tessero-network/openvti-client -n vti-push-gateway-image-arm64
 #   docker load -i vti-push-gateway.tar
 #
 # One job per architecture on a native runner: arm64 for Apple-silicon Macs,
@@ -19,7 +22,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "deploy/keyring-messaging/**"
+      - "deploy/openvti-client-messaging/**"
       - ".github/workflows/push-gateway-image.yml"
   workflow_dispatch:
 
@@ -28,8 +31,8 @@ permissions:
 
 jobs:
   gateway-tests:
-    # The gateway's own test suite at the pinned commit, with Keyring's patches
-    # applied (deploy/keyring-messaging/gateway/patches/), so a patch that stops
+    # The gateway's own test suite at the pinned commit, with OpenVTI Client's patches
+    # applied (deploy/openvti-client-messaging/gateway/patches/), so a patch that stops
     # applying or breaks a test fails here and not in an image build.
     name: Gateway tests with patches
     runs-on: ubuntu-22.04
@@ -43,12 +46,12 @@ jobs:
 
       - name: Check out the pinned gateway and apply the patches
         run: |
-          commit=$(sed -n 's/^GATEWAY_COMMIT=//p' deploy/keyring-messaging/.env.example)
+          commit=$(sed -n 's/^GATEWAY_COMMIT=//p' deploy/openvti-client-messaging/.env.example)
           git init -q gw
           git -C gw remote add origin https://github.com/OpenVTC/vti-push-gateway.git
           git -C gw fetch -q --depth 1 origin "$commit"
           git -C gw checkout -q FETCH_HEAD
-          for p in deploy/keyring-messaging/gateway/patches/*.patch; do
+          for p in deploy/openvti-client-messaging/gateway/patches/*.patch; do
             [ -e "$p" ] || continue
             echo "applying $p"
             git -C gw apply --index "$PWD/$p"
@@ -73,7 +76,7 @@ jobs:
             runner: ubuntu-24.04-arm
     defaults:
       run:
-        working-directory: deploy/keyring-messaging
+        working-directory: deploy/openvti-client-messaging
     steps:
       - uses: actions/checkout@v4
 
@@ -95,7 +98,7 @@ jobs:
           fi
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "image=keyring-messaging/vti-push-gateway:$tag" >> "$GITHUB_OUTPUT"
+          echo "image=openvti-client-messaging/vti-push-gateway:$tag" >> "$GITHUB_OUTPUT"
 
       - name: Compose file is valid, and names the image by its tag
         env:
@@ -114,7 +117,7 @@ jobs:
           for blank in 's/^GATEWAY_IMAGE_TAG=.*$/GATEWAY_IMAGE_TAG=/' '/^GATEWAY_IMAGE_TAG=/d'; do
             sed "$blank" .env > .env.legacy
             got=$(docker compose --env-file .env.legacy config --format json | jq -r '.services.gateway.image')
-            if [ "$got" != "keyring-messaging/vti-push-gateway:$COMMIT" ]; then
+            if [ "$got" != "openvti-client-messaging/vti-push-gateway:$COMMIT" ]; then
               echo "::error::without GATEWAY_IMAGE_TAG compose names '$got', expected the bare commit tag"; exit 1
             fi
           done
@@ -257,7 +260,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: vti-push-gateway-image-${{ matrix.arch }}
-          path: deploy/keyring-messaging/vti-push-gateway.tar
+          path: deploy/openvti-client-messaging/vti-push-gateway.tar
           retention-days: 14
           if-no-files-found: error
 
@@ -277,7 +280,7 @@ jobs:
             runner: ubuntu-24.04-arm
     defaults:
       run:
-        working-directory: deploy/keyring-messaging
+        working-directory: deploy/openvti-client-messaging
     steps:
       - uses: actions/checkout@v4
 
@@ -288,7 +291,7 @@ jobs:
           if ! printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$'; then
             echo "::error::MEDIATOR_COMMIT in .env.example is not a full SHA: '$commit'"; exit 1
           fi
-          echo "image=keyring-messaging/messaging-mediator:$commit" >> "$GITHUB_OUTPUT"
+          echo "image=openvti-client-messaging/messaging-mediator:$commit" >> "$GITHUB_OUTPUT"
 
       - name: Build the mediator image
         run: |
@@ -335,12 +338,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: messaging-mediator-image-${{ matrix.arch }}
-          path: deploy/keyring-messaging/messaging-mediator.tar
+          path: deploy/openvti-client-messaging/messaging-mediator.tar
           retention-days: 14
           if-no-files-found: error
 
   mailbox:
-    # The phones' wallet mailbox (deploy/keyring-messaging/mailbox/), as an
+    # The phones' wallet mailbox (deploy/openvti-client-messaging/mailbox/), as an
     # operator brings it up: build the image from source at the pinned commit,
     # create its identity with setup-identity.sh, start it with Redis, and
     # check it is alive, ready and not an open door. CI has no GCP and no
@@ -361,12 +364,12 @@ jobs:
             runner: ubuntu-24.04-arm
     defaults:
       run:
-        working-directory: deploy/keyring-messaging/mailbox
+        working-directory: deploy/openvti-client-messaging/mailbox
     env:
       # A hostname setup-identity.sh accepts (it refuses *example.* and
       # *.invalid). Nothing in this job resolves it: the identity's DID is
       # made on it and served from the mounted DID log.
-      CI_HOSTNAME: mailbox-ci.keyring.test
+      CI_HOSTNAME: mailbox-ci.openvti-client.test
     steps:
       - uses: actions/checkout@v4
 
@@ -387,7 +390,7 @@ jobs:
           esac
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "image=keyring-messaging/mailbox-mediator:$tag" >> "$GITHUB_OUTPUT"
+          echo "image=openvti-client-messaging/mailbox-mediator:$tag" >> "$GITHUB_OUTPUT"
 
       - name: Compose files are valid, and name the image by its tag
         env:
@@ -504,6 +507,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mailbox-mediator-image-${{ matrix.arch }}
-          path: deploy/keyring-messaging/mailbox/mailbox-mediator.tar
+          path: deploy/openvti-client-messaging/mailbox/mailbox-mediator.tar
           retention-days: 14
           if-no-files-found: error

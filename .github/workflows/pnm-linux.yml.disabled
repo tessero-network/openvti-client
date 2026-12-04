@@ -1,13 +1,16 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: pnm for CI runners
 
 # Builds the pnm CLI for Linux runners at the exact VTI commit the Farm runs, so the gate's legs can run on
 # GitHub-hosted runners (moving the gate off the Mac). On a runner pnm cannot use a Keychain: it is built with
-# upstream's file session store (config-session, sessions under PNM_HOME) instead of the OS keyring. Upstream
+# upstream's file session store (config-session, sessions under PNM_HOME) instead of the OS openvti-client. Upstream
 # marks that store dev / non-sensitive only, so the only identities it may ever hold are CI-only ones with the
 # narrowest rights (granting and deleting test-phone keys on the Farm runner VTAs), never a person's.
 # The binary is cached by commit and features, so a build happens once per pin.
 #
-#   gh workflow run pnm-linux.yml -R berkmancenter/keyring-wallet -f vti-ref=<commit>
+#   gh workflow run pnm-linux.yml -R tessero-network/openvti-client -f vti-ref=<commit>
 #   jobs: uses: ./.github/workflows/pnm-linux.yml   (then download the artifact named in outputs.artifact)
 
 on:
@@ -102,7 +105,7 @@ jobs:
           path: vti
           persist-credentials: false
 
-      - name: Build pnm (file session store, no keyring)
+      - name: Build pnm (file session store, no openvti-client)
         if: steps.cache.outputs.cache-hit != 'true'
         working-directory: vti
         run: |

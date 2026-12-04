@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Dependency cache
 
 # Saves the yarn cache that Code Quality's Lint+Format+Types and Testing jobs restore. They only restore: a pull
@@ -36,7 +39,7 @@ jobs:
     runs-on: ubuntu-22.04
     name: Save the yarn cache
     steps:
-      - name: Checkout KeyRing
+      - name: Checkout OpenVTIClient
         uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5

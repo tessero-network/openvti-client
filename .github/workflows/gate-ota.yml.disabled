@@ -1,12 +1,15 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Gate OTA (CI runners)
 
 # The OTA leg (e2e/run-ota.mjs) on a GitHub-hosted runner, everything throwaway inside one job: the update server
-# (deploy/keyring-ota) behind a Cloudflare quick tunnel (a Release build refuses cleartext and trusts only system
+# (deploy/openvti-client-ota) behind a Cloudflare quick tunnel (a Release build refuses cleartext and trusts only system
 # CAs, so the phone needs HTTPS), a throwaway signing key and channel, an OTA-enabled Release APK built against that
 # tunnel, then an emulator: embedded bundle, join ring 0, a published bundle applies, a crash-at-load bundle rolls
 # back, a withdrawn bundle returns the app to its embedded bundle. No Farm and no store key. Android first.
 #
-#   gh workflow run gate-ota.yml -R berkmancenter/keyring-wallet --ref <branch>
+#   gh workflow run gate-ota.yml -R tessero-network/openvti-client --ref <branch>
 
 on:
   pull_request:
@@ -16,7 +19,7 @@ on:
       - e2e/run-ota.mjs
       - e2e/gate/ci/ota-*.sh
       - app/src/ota/**
-      - deploy/keyring-ota/**
+      - deploy/openvti-client-ota/**
   workflow_dispatch:
 
 permissions:
@@ -88,7 +91,7 @@ jobs:
           for i in $(seq 1 60); do url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUNNER_TEMP/tunnel.log" | head -1 || true); [ -n "$url" ] && break; sleep 2; done
           [ -n "$url" ] || { echo "::error::no tunnel URL"; tail -30 "$RUNNER_TEMP/tunnel.log"; exit 1; }
           echo "OTA_PUBLIC_URL=$url" >> "$GITHUB_ENV"
-          cd deploy/keyring-ota
+          cd deploy/openvti-client-ota
           npm ci --no-audit --no-fund
           HOT_UPDATER_AUTH_TOKEN=$token npm run db:migrate
           HOT_UPDATER_AUTH_TOKEN=$token OTA_PUBLIC_URL=$url OTA_LOG_CHECKS=1 nohup npm start > "$RUNNER_TEMP/ota-server.log" 2>&1 &
@@ -158,7 +161,7 @@ jobs:
           ./gradlew generateCodegenArtifactsFromSchema -PreactNativeArchitectures=x86_64
           ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --stacktrace
           apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
-          mkdir -p "$RUNNER_TEMP/build" && cp "$apk" "$RUNNER_TEMP/build/keyring-ota.apk"
+          mkdir -p "$RUNNER_TEMP/build" && cp "$apk" "$RUNNER_TEMP/build/openvti-client-ota.apk"
           echo "tree after the build (ota-deploy needs it clean):"; git -C ../.. status --porcelain | head -20
 
       - name: Appium

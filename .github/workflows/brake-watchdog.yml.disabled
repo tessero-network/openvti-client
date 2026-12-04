@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Brake watchdog
 
 # The brake's second path (scripts/ota/brake-watchdog.mjs says why). On 11-09 (278.9) a post-release run ended

@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 # A plain name, no "+", "(" or ")": gate-smoke.yml's workflow_run trigger names this workflow. With the old name,
 # "Test builds (simulator app + APK)", that trigger never fired once (no workflow_run run in the repo, 10-10 to
 # 10-11), though branch, event, actor and name all matched. The likely cause: the name is matched as a filter
@@ -22,8 +25,8 @@ name: Test builds
 # build. Its artifact names end in -real-clocks, so it cannot be taken for the
 # testers' configuration either.
 #
-#   gh workflow run test-builds.yml -R berkmancenter/keyring-wallet --ref <branch>
-#   gh run download <run-id> -R berkmancenter/keyring-wallet
+#   gh workflow run test-builds.yml -R tessero-network/openvti-client --ref <branch>
+#   gh run download <run-id> -R tessero-network/openvti-client
 #
 # Every artifact is named after the wallet commit and the framework tree it carries (packages/, under the historical bf label),
 # and carries a manifest (commits, bundle SHA-256, native fingerprint), so a
@@ -303,7 +306,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/scripts/ci/check-no-rooms-sample.sh" "$app/main.jsbundle" "iOS simulator bundle"
           bundle_sha=$(shasum -a 256 "$app/main.jsbundle" | cut -c1-12)
           mkdir -p out
-          (cd "$(dirname "$app")" && zip -qry "$GITHUB_WORKSPACE/out/keyring-sim.zip" "$(basename "$app")")
+          (cd "$(dirname "$app")" && zip -qry "$GITHUB_WORKSPACE/out/openvti-client-sim.zip" "$(basename "$app")")
           cat > out/manifest.txt <<EOF
           platform=ios-simulator
           wallet=${{ needs.heads.outputs.wallet }}
@@ -319,7 +322,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: keyring-ios-sim-${{ needs.heads.outputs.wallet }}-bf${{ needs.heads.outputs.bifold }}${{ inputs.push == 'on' && '-push-on' || '' }}${{ inputs.clocks == 'real' && '-real-clocks' || '' }}
+          name: openvti-client-ios-sim-${{ needs.heads.outputs.wallet }}-bf${{ needs.heads.outputs.bifold }}${{ inputs.push == 'on' && '-push-on' || '' }}${{ inputs.clocks == 'real' && '-real-clocks' || '' }}
           path: out/
           retention-days: 7
 
@@ -461,9 +464,9 @@ jobs:
           apk=$(find app/android/app/build/outputs/apk/release -name '*.apk' | head -1)
           test -n "$apk" || { echo "::error::no APK produced"; exit 1; }
           mkdir -p out
-          cp "$apk" out/keyring-release-test.apk
-          bundle_sha=$(unzip -p out/keyring-release-test.apk assets/index.android.bundle | sha256sum | cut -c1-12)
-          apk_sha=$(sha256sum out/keyring-release-test.apk | cut -c1-12)
+          cp "$apk" out/openvti-client-release-test.apk
+          bundle_sha=$(unzip -p out/openvti-client-release-test.apk assets/index.android.bundle | sha256sum | cut -c1-12)
+          apk_sha=$(sha256sum out/openvti-client-release-test.apk | cut -c1-12)
           cat > out/manifest.txt <<EOF
           platform=android
           wallet=${{ needs.heads.outputs.wallet }}
@@ -482,6 +485,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: keyring-android-${{ needs.heads.outputs.wallet }}-bf${{ needs.heads.outputs.bifold }}${{ inputs.push == 'on' && '-push-on' || '' }}${{ inputs.clocks == 'real' && '-real-clocks' || '' }}
+          name: openvti-client-android-${{ needs.heads.outputs.wallet }}-bf${{ needs.heads.outputs.bifold }}${{ inputs.push == 'on' && '-push-on' || '' }}${{ inputs.clocks == 'real' && '-real-clocks' || '' }}
           path: out/
           retention-days: 7

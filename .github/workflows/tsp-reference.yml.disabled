@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: TSP reference
 
 # The reference rungs' offline tests (tsp-reference/README.md). tsp-reference/ is outside every other workflow's paths,

@@ -1,6 +1,9 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Framework quality
 
-# The framework's own checks (packages/*, the former keyring-bifold repository), ported
+# The framework's own checks (packages/*, the former openvti-client-bifold repository), ported
 # job by job from its .github/workflows/quality.yaml when the repository was folded
 # in (docs/plans/single-codebase-plan.md, Phase 3). Since Phase 2 the framework's
 # packages are workspaces of the one install at the repository root: everything here

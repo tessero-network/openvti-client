@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: VTA with HCP for the lab
 
 # Builds vta-service, upstream's VTA, with its `hcp` feature (the Human Context Protocol provider) on top of the
@@ -8,7 +11,7 @@ name: VTA with HCP for the lab
 #
 # A pull request that changes this file builds the pinned release, so the binary exists before the file is on main.
 #
-#   gh workflow run vta-hcp-lab.yml -R berkmancenter/keyring-wallet -f vti-ref=<full commit sha>
+#   gh workflow run vta-hcp-lab.yml -R tessero-network/openvti-client -f vti-ref=<full commit sha>
 
 on:
   pull_request:

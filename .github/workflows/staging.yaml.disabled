@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Staging - Internal Testing Build & Deploy
 
 on:
@@ -371,7 +374,7 @@ jobs:
         working-directory: app
         env:
           MEDIATOR_URL: ${{ secrets.MEDIATOR_URL }}
-          # The wallet mailbox mediator's DID (deploy/keyring-messaging/mailbox). Empty until it is
+          # The wallet mailbox mediator's DID (deploy/openvti-client-messaging/mailbox). Empty until it is
           # set: the mailbox stays closed, and the app runs on v1 only.
           MAILBOX_MEDIATOR_DID: ${{ secrets.MAILBOX_MEDIATOR_DID }}
           FEEDBACK_EMAIL: ${{ vars.FEEDBACK_EMAIL }}
@@ -937,7 +940,7 @@ jobs:
         working-directory: app
         env:
           MEDIATOR_URL: ${{ secrets.MEDIATOR_URL }}
-          # The wallet mailbox mediator's DID (deploy/keyring-messaging/mailbox). Empty until it is
+          # The wallet mailbox mediator's DID (deploy/openvti-client-messaging/mailbox). Empty until it is
           # set: the mailbox stays closed, and the app runs on v1 only.
           MAILBOX_MEDIATOR_DID: ${{ secrets.MAILBOX_MEDIATOR_DID }}
           FEEDBACK_EMAIL: ${{ vars.FEEDBACK_EMAIL }}
@@ -1094,7 +1097,7 @@ jobs:
       - name: Export production archive
         uses: ./.github/workflows/actions/export-ios-archive
         with:
-          export_options: "export-options-keyring.plist"
+          export_options: "export-options-openvti-client.plist"
           ouput_artifact_ref: "ios-staging-artifact"
 
       # The binary must refuse over-the-air bundles older than itself: native-config.mjs --build-timestamp wrote
@@ -1102,14 +1105,14 @@ jobs:
       - name: Check the build refuses older updates (OTA builds only)
         if: ${{ vars.OTA_UPDATE_URL != '' }}
         run: |
-          node scripts/ota/check-min-bundle-id.mjs ios export/KeyRing.ipa \
+          node scripts/ota/check-min-bundle-id.mjs ios export/OpenVTIClient.ipa \
             "${OTA_MIN_BUNDLE_ID:?native-config.mjs --build-timestamp did not run}"
 
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-staging-${{ env.APP_BUILD_NUMBER }}
-          path: export/KeyRing.ipa
+          path: export/OpenVTIClient.ipa
           retention-days: 30
 
       # Runs on every event. It once ran on a push only, so a build run by hand
@@ -1202,7 +1205,7 @@ jobs:
           AUDIENCE: ${{ inputs.audience }}
         run: |
           if [ "${AUDIENCE}" = "internal" ]; then
-            echo "- Audience (iOS): **internal only**. TestFlight group \"KeyRing Internal Testers\"; add the build to the external group by hand once checked." >>"$GITHUB_STEP_SUMMARY"
+            echo "- Audience (iOS): **internal only**. TestFlight group \"OpenVTIClient Internal Testers\"; add the build to the external group by hand once checked." >>"$GITHUB_STEP_SUMMARY"
           else
             echo "- Audience (iOS): **all testers** (internal and external TestFlight groups)." >>"$GITHUB_STEP_SUMMARY"
           fi
@@ -1214,7 +1217,7 @@ jobs:
           app_store_connect_key_id: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           app_store_connect_issuer_id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           app_store_connect_private_key: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
-          ipa_path: export/KeyRing.ipa
+          ipa_path: export/OpenVTIClient.ipa
           bundle_id: asml.bkc.harvard.wallet
           version_code: ${{ env.APP_BUILD_NUMBER }}
           version_name: ${{ steps.ios-version.outputs.version }}
@@ -1226,7 +1229,7 @@ jobs:
           # testers; the build is added to the external group by hand in App
           # Store Connect once it has been checked. (inputs.audience is empty on
           # a push to staging, which ships to both.)
-          beta_groups: ${{ inputs.audience == 'internal' && 'KeyRing Internal Testers' || 'KeyRing Internal Testers,openvtc testers' }}
+          beta_groups: ${{ inputs.audience == 'internal' && 'OpenVTIClient Internal Testers' || 'OpenVTIClient Internal Testers,openvtc testers' }}
 
   create-staging-tag:
     needs: [calculate-build-number, build-android-staging, build-ios-staging]

@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Agent plugin with HCP for the lab
 
 # Builds the agent-connect plugin's CLI (vta-agent-memory on Alberto's fork) with its `hcp` feature, as a macOS arm64
@@ -7,7 +10,7 @@ name: Agent plugin with HCP for the lab
 #
 # A pull request that changes this file builds the pinned commit, so the binary exists before the file is on main.
 #
-#   gh workflow run vta-agent-memory-hcp-lab.yml -R berkmancenter/keyring-wallet -f plugin-ref=<full commit sha>
+#   gh workflow run vta-agent-memory-hcp-lab.yml -R tessero-network/openvti-client -f plugin-ref=<full commit sha>
 
 on:
   pull_request:

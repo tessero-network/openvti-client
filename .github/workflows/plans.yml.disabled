@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Plan structure
 
 # Checks plans under docs/plans/ written in the two-part format (docs/plans/CLAUDE.md, "Checking a plan's
@@ -14,7 +17,7 @@ on:
       # The mockup kit's tokens are read from the app theme and the framework's theme, strings and components
       # (scripts/plans/mockup-kit/tokens.ts): a change there re-runs the token test and flags mockups, and
       # contact sheets, drawn with the old values.
-      - app/src/keyring-theme/**
+      - app/src/openvti-client-theme/**
       - packages/core/src/theme.ts
       - packages/core/src/localization/en/**
       - packages/core/src/components/**

@@ -1,3 +1,6 @@
+# DISABLED (2026-12-03): GitHub CI is switched off while this fork is being re-branded as OpenVTI Client.
+# Before re-enabling: rename this file back to .yml, update runner labels, repo slug, hostnames,
+# bundle ids, secrets and store/signing settings (see the rebrand log, "Operator actions required").
 name: Gate smoke (CI runners)
 
 # The gate's SMOKE rows on GitHub-hosted runners, stage A: no Farm, no secrets, and every step timed. A spike
@@ -6,8 +9,8 @@ name: Gate smoke (CI runners)
 # slides through Appium; the rows that need a Farm runner print SKIP. The leg is e2e/gate/legs/smoke-ci.sh;
 # the helpers under e2e/gate/ci/ pick the simulator, mark the clock and write the report.
 #
-#   gh workflow run gate-smoke.yml -R berkmancenter/keyring-wallet --ref <branch> -f run-id=<test-builds run>
-#   gh workflow run gate-smoke.yml -R berkmancenter/keyring-wallet --ref <branch> -f wallet-sha=<sha> -f platform=ios
+#   gh workflow run gate-smoke.yml -R tessero-network/openvti-client --ref <branch> -f run-id=<test-builds run>
+#   gh workflow run gate-smoke.yml -R tessero-network/openvti-client --ref <branch> -f wallet-sha=<sha> -f platform=ios
 #
 # With no run id and no sha it takes the newest green push build of main. It also runs by itself after every
 # green push test build of main (not after a dispatched push-on build), and on a pull request that changes the smoke's own files (a workflow_dispatch of a
@@ -118,9 +121,9 @@ jobs:
           fi
           names=$(gh api "repos/$R/actions/runs/$run/artifacts" --paginate --jq '.artifacts[] | select(.expired | not) | .name')
           echo "run $run artifacts:"; echo "$names" | sed 's/^/  /'
-          ios=$(echo "$names" | grep -E '^keyring-ios-sim-' | grep -v -- '-push-on$' | head -1 || true)
-          android=$(echo "$names" | grep -E '^keyring-android-' | grep -v -- '-push-on$' | head -1 || true)
-          wallet=$(echo "${ios:-$android}" | sed -E 's/^keyring-(ios-sim|android)-([0-9a-f]+)-bf.*/\2/')
+          ios=$(echo "$names" | grep -E '^openvti-client-ios-sim-' | grep -v -- '-push-on$' | head -1 || true)
+          android=$(echo "$names" | grep -E '^openvti-client-android-' | grep -v -- '-push-on$' | head -1 || true)
+          wallet=$(echo "${ios:-$android}" | sed -E 's/^openvti-client-(ios-sim|android)-([0-9a-f]+)-bf.*/\2/')
           [ "$platform" = android ] || [ -n "$ios" ] || { echo "::error::run $run has no push-off iOS simulator artifact"; exit 1; }
           [ "$platform" = ios ] || [ -n "$android" ] || { echo "::error::run $run has no push-off Android artifact"; exit 1; }
           {
@@ -207,7 +210,7 @@ jobs:
         id: wda
         uses: actions/cache@v4
         with:
-          path: ~/Library/Developer/Xcode/keyring-wda-sim
+          path: ~/Library/Developer/Xcode/openvti-client-wda-sim
           key: wda-sim-${{ runner.os }}-${{ runner.arch }}-xcuitest-${{ env.XCUITEST_VERSION }}-xcode-${{ steps.image.outputs.xcode }}
 
       - name: Mark the download
@@ -243,7 +246,7 @@ jobs:
         working-directory: ${{ runner.temp }}/build
         run: |
           "$GITHUB_WORKSPACE/e2e/gate/ci/mark.sh" unzip-app
-          unzip -q keyring-sim.zip
+          unzip -q openvti-client-sim.zip
           ls -la
           cat manifest.txt
 
@@ -254,9 +257,9 @@ jobs:
           SIM_VERSION: ${{ steps.sim.outputs.version }}
         run: |
           e2e/gate/ci/mark.sh leg
-          export WDA_DERIVED_DATA="$HOME/Library/Developer/Xcode/keyring-wda"
+          export WDA_DERIVED_DATA="$HOME/Library/Developer/Xcode/openvti-client-wda"
           rc=0
-          bash e2e/gate/legs/smoke-ci.sh ios "$RUNNER_TEMP/build/KeyRing.app" "$UDID" "$SIM_NAME" "$SIM_VERSION" > "$LEG_DIR/leg.log" 2>&1 || rc=$?
+          bash e2e/gate/legs/smoke-ci.sh ios "$RUNNER_TEMP/build/OpenVTIClient.app" "$UDID" "$SIM_NAME" "$SIM_VERSION" > "$LEG_DIR/leg.log" 2>&1 || rc=$?
           cat "$LEG_DIR/leg.log"
           echo "leg rc=$rc"
 
@@ -266,7 +269,7 @@ jobs:
           e2e/gate/ci/mark.sh machine-snapshot
           vm_stat | head -8
           df -h / | tail -1
-          ls ~/Library/Developer/Xcode/keyring-wda-sim/Build/Products 2>/dev/null || echo "no WDA product"
+          ls ~/Library/Developer/Xcode/openvti-client-wda-sim/Build/Products 2>/dev/null || echo "no WDA product"
           xcrun simctl shutdown all || true
 
       - name: Report
