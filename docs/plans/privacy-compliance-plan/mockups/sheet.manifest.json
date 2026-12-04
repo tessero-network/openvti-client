@@ -1,0 +1,18 @@
+{
+  "regenerate": "node --experimental-strip-types scripts/plans/mockup-kit/kit.ts sheet docs/plans/privacy-compliance-plan/mockups",
+  "layout": 1,
+  "tokens": "0e768796902f",
+  "columns": 3,
+  "width": 1968,
+  "height": 1752,
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "4062dc660fca5f414c9e9ccff36735c2247ca7359f27af3c03268c68a43b83fb"
+  },
+  "svgs": {
+    "01-before-you-start.svg": "25f5acf8b7696b0f78dac062529adb0c3e840e4d14a58a49afa2a2d6ceea2f8b",
+    "02-terms-of-use.svg": "b2441e36dedce5f950d96de58c0782e7b1ee44a480dec44ab4349f4a29981fbd",
+    "03-privacy-notice.svg": "481b5d8c22805fc5cd1c1c75e2b59f26b28e8756936991e7d7430179b65346ad",
+    "04-delete-my-data.svg": "c25411dfee2171a1c526ae1cc0fb0ed1014db6d5f9b9597cf29ab2bcf0085f9a"
+  }
+}

@@ -30,6 +30,11 @@ flowchart LR
 ```
 The journey a person takes: a one-time notice with an acknowledgement, then deletion on demand. Dotted arrows are optional reading. (§6)
 
+![Screens 1 to 4: 1. Before you start, the first-run notice; 2. Terms of Use; 3. Privacy Notice; 4. Delete my data on the relay](./privacy-compliance-plan/mockups/sheet.png)
+The screens a person sees, in the app's theme: the notice, the two documents and the deletion confirmation. Sources: [01](./privacy-compliance-plan/mockups/01-before-you-start.svg), [02](./privacy-compliance-plan/mockups/02-terms-of-use.svg), [03](./privacy-compliance-plan/mockups/03-privacy-notice.svg), [04](./privacy-compliance-plan/mockups/04-delete-my-data.svg). The documents are drawn shortened; the app shows them in full. (§6)
+
+Assumed in these mockups: the link colour on the notice and the primary tier for "Delete my data" are mockup choices; no header title or main action is a stand-in.
+
 The work is a stack of six PRs on one feature branch, in three tiers that each stand alone. P0: the written documents for counsel, the in-app notice and Terms, and the "Delete my data" action. P1: the push gateway can drop a device's token (it cannot today), idle handles expire, and the relay's logs and storage are tightened. P2: iOS and Android hygiene and log redaction (§7.0).
 
 This plan **makes no claim that the demo label exempts us** from any law: no exemption for a demo, beta or free service was found. It does not claim that encryption takes metadata outside GDPR. The honest framing is a minimal-metadata relay with content opaque to us, short retention and user-controlled deletion. Deleting an account does not erase copies already delivered into other people's queues or phones, and the same address can sign up again (§1, §3.1, §9).
@@ -263,7 +268,7 @@ Recommendation first, with pros and cons.
 
 ## 6. UX: screens, states, copy, accessibility
 
-Mockups come with step B (§7.2): the contact sheet is generated from the app's theme by `scripts/plans/mockup-kit`, and the copy below is the text it will draw. They are not drawn in this step because step A changes no screen. Screens whose copy is defined here are listed so step B can draw them; none is drawn yet.
+Mockups for 6.1, 6.2 and 6.5 are in `privacy-compliance-plan/mockups/` (step B), generated from the app's theme by `scripts/plans/mockup-kit`; the copy below is the text they draw. The About row (6.3) and the welcome text (6.4) change existing screens and are not drawn.
 
 ### 6.1 "Before you start" (first run), above the tabs, no tab bar
 
