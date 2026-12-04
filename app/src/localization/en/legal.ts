@@ -4,7 +4,7 @@
  * Source text: docs/legal/{demo-notice,terms-of-use,privacy-notice}.md. These are drafts for counsel; the draft banner
  * and the `[to verify]` markers stay in the text until counsel signs off. Values counsel must supply are
  * `{{interpolation}}` tokens filled from src/legal/constants.ts, the one place that holds them.
- * Sentences the drafts mark `[ships with step D]` are left out until that step ships (step C's are in).
+ * Steps C and D have shipped; the sentences that depend on the deployed gateway keep their `[to verify at publication]` markers.
  * The notice strings equal docs/legal/demo-notice.md verbatim; a test holds them to it.
  */
 // prettier-ignore
@@ -93,7 +93,7 @@ const legal = {
     },
     "Gateway": {
       "Heading": "4. What the push gateway sees (only if you turn on notifications)",
-      "Body": "Your push token from Apple or Google, a random handle we create for it, which agent may trigger a wake, and when it was registered. The token is stored unencrypted on the gateway's disk, which has restricted file permissions [disk encryption: to verify]. Notifications carry no message content. Retention: {{tokenRetention}}. It can persist after you stop using the app. Apple and Google learn that a notification for this app was sent to your device at a certain time.",
+      "Body": "Your push token from Apple or Google, a random handle we create for it, which agent may trigger a wake, and when it was registered. The token is stored unencrypted on the gateway's disk, which has restricted file permissions [disk encryption: to verify]. Notifications carry no message content. Retention: {{tokenRetention}}. When you switch notifications off or wipe the app, the app asks the gateway to delete every token and handle it holds for you; when you remove an agent from the app, it asks for the one kept for that agent. This works only where the gateway runs a version that supports it [to verify at publication: deployed gateway version], and only if your phone can reach the gateway at that moment. Otherwise, or if you just uninstall the app, the registration stays until the gateway drops it for inactivity, where the gateway sets that period [to verify at publication: idle period]. Apple and Google learn that a notification for this app was sent to your device at a certain time.",
     },
     "NotCollect": {
       "Heading": "5. What we do not collect",
@@ -117,7 +117,7 @@ const legal = {
     },
     "Rights": {
       "Heading": "10. Your rights, and how to use them",
-      "Body": "Access, correction, erasure, restriction, objection and portability apply where we can identify you. We hold no name or email, so we can identify you only by what the app can prove: control of your messaging address. In Settings, \"Delete my data on the relay\" removes your mailbox and the messages waiting for you or sent by you from the relay.\n\nTo ask what we hold about an address, write to {{privacyContact}}, quoting the address; we can act on it only if you can prove control of that address [mechanism to be designed; plan Q4].\n\nDeleting a contact or wiping the app does not remove copies already delivered to other people's phones or queues. Your address can sign up again unless we block it. You can complain to your data protection authority; in the UK, the ICO.",
+      "Body": "Access, correction, erasure, restriction, objection and portability apply where we can identify you. We hold no name or email, so we can identify you only by what the app can prove: control of your messaging address. In Settings, \"Delete my data on the relay\" removes your mailbox and the messages waiting for you or sent by you from the relay. Switching off notifications, wiping the app or removing an agent asks the push gateway to remove the matching push registration, where the deployed gateway supports it [to verify at publication: deployed gateway version].\n\nTo ask what we hold about an address, write to {{privacyContact}}, quoting the address; we can act on it only if you can prove control of that address [mechanism to be designed; plan Q4].\n\nDeleting a contact or wiping the app does not remove copies already delivered to other people's phones or queues. Your address can sign up again unless we block it. You can complain to your data protection authority; in the UK, the ICO.",
     },
     "Children": {
       "Heading": "11. Children",

@@ -28,7 +28,7 @@ Territories: restrict storefront availability in each console `[to configure]`. 
 
 ## 3. Google Data safety (drafted)
 
-Data collected and shared: Device or other IDs (push token, optional); Messages (encrypted, end-to-end, not readable by us); App activity: none; Location: none; Contacts: none. Data encrypted in transit: yes. Users can request deletion: yes, in-app `[ships with step C]`. Privacy policy URL: `[URL of privacy-notice.md rendering]`. Permissions with stated purpose: camera (QR scanning), record audio `[to verify use]`, notifications, Bluetooth (nearby exchange), biometrics (unlock).
+Data collected and shared: Device or other IDs (push token, optional); Messages (encrypted, end-to-end, not readable by us); App activity: none; Location: none; Contacts: none. Data encrypted in transit: yes. Users can request deletion: yes, in-app (relay data and, with a gateway that supports it, the push registration: switching notifications off or wiping the phone asks the gateway to delete it `[to verify at publication: deployed gateway version]`). Privacy policy URL: `[URL of privacy-notice.md rendering]`. Permissions with stated purpose: camera (QR scanning), record audio `[to verify use]`, notifications, Bluetooth (nearby exchange), biometrics (unlock).
 
 ## 4. Age ratings
 
