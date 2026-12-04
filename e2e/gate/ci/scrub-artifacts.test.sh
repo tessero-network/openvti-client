@@ -13,8 +13,8 @@ E
 # The file backend's shape (vta-sdk session.rs Session), one record per slug, stored as a JSON string in the map.
 mkdir -p "$T/home"
 rec='{"client_did":"did:key:z6MkPlantedClientDid","private_key":"zPlantedPrivateKeyMultibase0123","vta_did":"did:webvh:planted-runner-did","access_token":"planted-access-token-0123456789","access_expires_at":1,"token_origin":"https://planted.example.invalid","needs_rotation":false,"future_field":"planted-unknown-field-value"}'
-jq -n --arg r "$rec" '{"keyring-ci-gate-farm3-runner-test": $r}' > "$T/home/sessions.json"
-printf 'default_vta = "keyring-ci-gate-farm3-runner-test"\n\n[vtas.keyring-ci-gate-farm3-runner-test]\nname = "keyring-ci-gate farm3-runner-test"\nvta_did = "did:webvh:planted-runner-did"\nurl = "https://planted.example.invalid"\n' > "$T/home/config.toml"
+jq -n --arg r "$rec" '{"openvti-client-ci-gate-farm3-runner-test": $r}' > "$T/home/sessions.json"
+printf 'default_vta = "openvti-client-ci-gate-farm3-runner-test"\n\n[vtas.openvti-client-ci-gate-farm3-runner-test]\nname = "openvti-client-ci-gate farm3-runner-test"\nvta_did = "did:webvh:planted-runner-did"\nurl = "https://planted.example.invalid"\n' > "$T/home/config.toml"
 # 1. identifiers only: redacted in text, binary removed, exit 0
 mkdir -p "$T/a"; echo "linked farm3-runner-test at https://planted.example.invalid/vta (did:webvh:planted-runner-did)" > "$T/a/leg.log"
 printf 'PNG\0\0did:webvh:planted-runner-did\0' > "$T/a/shot.png"
@@ -59,7 +59,7 @@ h=$(home2 h-cfgsecret); echo 'api_token = "planted-config-token-0123456789"' >> 
 mkdir -p "$T/j"; echo "cfg planted-config-token-0123456789" > "$T/j/leg.log"
 out=$("$here/scrub-artifacts.sh" "$T/j" "$T/ci.env" "$h"); rc=$?
 [ $rc = 1 ] && echo "$out" | grep -q 'PNM_CONFIG.api_token' && ok "unknown config.toml key: exit 1" || bad "config key: exit $rc ($out)"
-mkdir -p "$T/k"; echo "Name: keyring-ci-gate farm3-runner-test" > "$T/k/leg.log"
+mkdir -p "$T/k"; echo "Name: openvti-client-ci-gate farm3-runner-test" > "$T/k/leg.log"
 out=$("$here/scrub-artifacts.sh" "$T/k" "$T/ci.env" "$T/home"); rc=$?
 [ $rc = 0 ] && ! grep -q 'runner-test' "$T/k/leg.log" && ok "config.toml name redacted: $(cat "$T/k/leg.log")" || bad "config name: exit $rc, $(cat "$T/k/leg.log")"
 exit $fails

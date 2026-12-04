@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * A link that reaches the app while the wallet is LOCKED is kept and followed
- * after the unlock, once (keyring-bifold #258). iOS simulator only: the link is
+ * after the unlock, once (openvti-client-bifold #258). iOS simulator only: the link is
  * opened by the system (`xcrun simctl openurl`), as a tapped notification or a
  * link from another app would open it.
  *
- *   UDID=<sim> COMMUNITY_LINK=keyring://vti/community?d=…&n=… [LOCK_S=330] \
+ *   UDID=<sim> COMMUNITY_LINK=openvti://vti/community?d=…&n=… [LOCK_S=330] \
  *     node run-locked-links.mjs
  *
  * The phone must already be linked (run-vta-link.js with E2E_KEEP_APP=1).
@@ -13,7 +13,7 @@
  *   locked-community   home → Home button → LOCK_S in the background (past the
  *                      auto-lock) → openurl the community link → the PIN screen
  *                      shows → unlock → the Join screen
- *   locked-approvals   the same with keyring://vta/approvals → the agent home
+ *   locked-approvals   the same with openvti://vta/approvals → the agent home
  *   unlocked-community / unlocked-approvals   openurl while unlocked, on home
  *   once               after each landing: back to Contacts, 20 s, the target
  *                      did not come back; then one more lock/unlock with no link
@@ -23,12 +23,12 @@ import "./lib/cli-guard.js";
 import { execFileSync } from "node:child_process";
 import { ensureAppium, existsTestId, screenshot, sleep, stopAppium, tapTestId } from "./lib/driver.js";
 import { unlockIfLocked } from "./lib/flows.js";
-import { makeDriver, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, unlockToHome } from "./lib/openvtiClientRoles.js";
 
 const UDID = process.env.UDID;
 const LOCK_S = Number(process.env.LOCK_S ?? 330);
 const COMMUNITY_LINK = process.env.COMMUNITY_LINK;
-const APPROVALS_LINK = "keyring://vta/approvals";
+const APPROVALS_LINK = "openvti://vta/approvals";
 const JOIN = ["JoinAsks", "JoinWaysTitle", "JoinWays"];
 const AGENT = ["AgentDoors", "AgentDetailsToggle", "AgentActivity", "AgentApprovals"];
 const utc = () => new Date().toISOString().slice(11, 23) + "Z";

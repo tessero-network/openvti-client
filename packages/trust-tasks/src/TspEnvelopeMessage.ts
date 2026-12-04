@@ -8,7 +8,7 @@
  *
  * Deliberately NOT under the `trusttasks.org` binding namespace —
  * `TrustTaskMessage`'s type URI names an actual registered ecosystem binding
- * (0.2); this message type is Keyring-internal, wallet-to-wallet/wallet-to-
+ * (0.2); this message type is OpenVTI Client-internal, wallet-to-wallet/wallet-to-
  * witness only, and not an ecosystem binding (see the parent repo's
  * docs/plans/openvtc-integration-plan.md §5.4 stage-4 scope correction —
  * this proves the real TSP crypto stack live, it is not an interop claim).
@@ -26,8 +26,8 @@ import { DidCommMessage, DidCommAttachment, DidCommAttachmentData, IsValidMessag
 /** The reserved `~attach` entry id carrying the TSP envelope bytes. */
 export const TSP_ENVELOPE_ATTACHMENT_ID = 'tsp-envelope'
 
-/** Keyring-internal message type — not a registered Trust Tasks framework binding. */
-export const TSP_ENVELOPE_MESSAGE_TYPE = 'https://github.com/berkmancenter/keyring-bifold/tsp-envelope/0.1/task'
+/** OpenVTI Client-internal message type — not a registered Trust Tasks framework binding. */
+export const TSP_ENVELOPE_MESSAGE_TYPE = 'https://github.com/tessero-network/openvti-client/tsp-envelope/0.1/task'
 
 export interface TspEnvelopeMessageOptions {
   id?: string

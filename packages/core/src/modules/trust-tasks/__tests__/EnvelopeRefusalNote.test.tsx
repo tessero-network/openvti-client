@@ -1,6 +1,6 @@
 /**
  * A document refused unread says so on screen, with the reason in words
- * (keyring-bifold#128): on the applicant's request card for a refused
+ * (openvti-client-bifold#128): on the applicant's request card for a refused
  * acceptance or session, on the vetter's desk for a refused card.
  */
 import { render } from '@testing-library/react-native'

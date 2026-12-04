@@ -44,7 +44,7 @@ import {
  */
 
 export const LOG_PREFIX = '[TrustTasks:WalletMailbox]'
-export const WALLET_MAILBOX_RECORD_TYPE = 'keyring:walletMailbox'
+export const WALLET_MAILBOX_RECORD_TYPE = 'openvti-client:walletMailbox'
 const FORWARD = 'https://didcomm.org/routing/2.0/forward'
 /** The mediator's own management tasks (trust-tasks-rs `messaging/*`), as affinidi-messaging-mediator v0.53.0 serves them. */
 export const MEDIATOR_ACCOUNT_UPDATE = 'https://trusttasks.org/spec/messaging/account/update/0.1'
@@ -55,7 +55,7 @@ export const MEDIATOR_WAKE_REQUEST = 'https://trusttasks.org/spec/messaging/wake
  * (affinidi-messaging-sdk `ERROR_FORMAT_MEMBER` = `ERROR_FORMAT_DOCUMENT`, which upstream's own clients send from
  * 0.46.2): refuse this request with a `trust-task-error` document threaded to the envelope by `thid`, as an answer
  * is. From v0.54.0 the mediator refuses a request that does not ask with a DIDComm problem-report instead, threaded
- * by `pthid`; v0.52 and v0.53 (the mailbox's deployed version, deploy/keyring-messaging/mailbox) answer every refusal
+ * by `pthid`; v0.52 and v0.53 (the mailbox's deployed version, deploy/openvti-client-messaging/mailbox) answer every refusal
  * with the document and read the member as harmless (trust_task_error.rs at each tag). Upstream withdraws the ask in
  * its first release after 2027-02-07 and sends the document to all; carrying it then changes nothing. The type is
  * the literal, so no later key here can shadow one of the document's own.
@@ -175,7 +175,7 @@ async function askMediator(
 /**
  * Turn on this account's own forwarding right at the mediator. A phone's every send is a routing/2.0 forward, which
  * the mediator admits only from an account holding `SEND_FORWARDED`; an open-sign-up mailbox grants a new account
- * `SEND_FORWARDED_CHANGE` instead (deploy/keyring-messaging/mailbox/mailbox.toml), so the phone switches the right on
+ * `SEND_FORWARDED_CHANGE` instead (deploy/openvti-client-messaging/mailbox/mailbox.toml), so the phone switches the right on
  * itself with a signed `messaging/account/update`, and the mediator answers the account's realised ACL.
  *
  * Asked at EVERY open, never remembered on the phone: the right lives in the mediator's account, which a restore of

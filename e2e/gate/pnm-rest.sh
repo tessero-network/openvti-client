@@ -20,7 +20,7 @@ INNER=${PNM_INNER:?pnm-rest: PNM_INNER names the pnm this wraps}
 slug=$2
 for a in "$@"; do case "$a" in --transport | --transport=*) exec "$INNER" "$@" ;; esac; done
 [ "${PNM_TRANSPORT:-rest}" = rest ] || exec "$INNER" "$@"
-DIR=${GATE_PNM_TRANSPORT_DIR:-${GATE_HOME:-$HOME/.keyring-fleet/gate}/pnm-transport}
+DIR=${GATE_PNM_TRANSPORT_DIR:-${GATE_HOME:-$HOME/.openvti-client-fleet/gate}/pnm-transport}
 mark=$DIR/$slug
 # The mark's age from its mtime, by value, GNU first (as ci/pnm-ci.sh): on GNU `stat -f %m` succeeds (-f is
 # --file-system) and prints junk, so an exit-code fallback never fired and the arithmetic killed the script on the Linux

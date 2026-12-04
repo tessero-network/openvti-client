@@ -1,7 +1,7 @@
 /**
  * farmSignIn — signing in to a VTA Farm's website with an agent claimed from
  * that Farm (IN-388). The contract is the Farm's own: ic3software/vtafarm-api
- * `docs/keyring-app-sign-in-contract.md` at c437bfbb (sections cited as §n),
+ * `docs/openvti-client-app-sign-in-contract.md` at c437bfbb (sections cited as §n),
  * read with its server at the same commit (`internal/handler/trust_task_oob.go`,
  * `internal/walletauth/store.go`).
  *

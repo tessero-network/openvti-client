@@ -31,7 +31,7 @@ import Toast from 'react-native-toast-message'
 import { Config } from 'react-native-config'
 
 import Root from '@/Root'
-import { KeyRingThemeNames, surveyMonkeyExitUrl, surveyMonkeyUrl } from '@/constants'
+import { OpenVTIClientThemeNames, surveyMonkeyExitUrl, surveyMonkeyUrl } from '@/constants'
 import { ErrorAlertProvider } from '@/contexts/ErrorAlertContext'
 import { ErrorBoundaryWrapper } from '@/errors/components/ErrorBoundary'
 import { localization } from '@/localization'
@@ -41,7 +41,7 @@ import PushStartup from '@/push/PushStartup'
 import { initialState, reducer } from '@/store'
 import { themes } from '@/theme'
 import BCLogger from '@/utils/logger'
-import tours from '@keyring-theme/features/tours'
+import tours from '@openvti-client-theme/features/tours'
 import WebDisplay from '@screens/WebDisplay'
 import { useAppContainer } from './container-compose'
 import { registerDemoProfiles, selectDemoProfiles } from './src/demo-profiles'
@@ -127,7 +127,7 @@ const App = () => {
       <ContainerProvider value={bcwContainer}>
         <StoreProvider initialState={initialState} reducer={reducer}>
           <PushStartup />
-          <ThemeProvider themes={themes} defaultThemeName={KeyRingThemeNames.KeyRing}>
+          <ThemeProvider themes={themes} defaultThemeName={OpenVTIClientThemeNames.OpenVTIClient}>
             <NavContainer navigationRef={navigationRef}>
               <AnimatedComponentsProvider value={animatedComponents}>
                 <AuthProvider>
@@ -144,7 +144,7 @@ const App = () => {
                       {/*
                        * KeyboardProvider is required by react-native-keyboard-controller,
                        * which ScreenWrapper's keyboardActive branch reaches through
-                       * KeyboardView/KeyboardAwareScrollView. Keyring renders its own root
+                       * KeyboardView/KeyboardAwareScrollView. OpenVTI Client renders its own root
                        * instead of @bifold/core's App, so it must mount the provider itself —
                        * without it every keyboardActive screen (PINEnter, PINChange, ...) logged
                        * "Couldn't find real values for KeyboardContext" and ran with the

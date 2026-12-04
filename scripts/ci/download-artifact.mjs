@@ -4,7 +4,7 @@
  * An artifact download that a passing GitHub outage doesn't fail at once. 10-30: 276.10's post-release could not
  * download either bundle record ("HTTP 503: Egress is over the account limit", GitHub's account limit on artifact
  * storage reads), and the release had no bundle ids for the brake. The owner asked for every such 503 to be retried
- * with backoff and named, so each one is reported and logged (~/.keyring-gate/github-egress-503.md, kept by the OTA
+ * with backoff and named, so each one is reported and logged (~/.openvti-client-gate/github-egress-503.md, kept by the OTA
  * lane from these warnings).
  *
  *   node scripts/ci/download-artifact.mjs --run <run id> --name <artifact> --dir <dir> --where <label> [--repo owner/name]

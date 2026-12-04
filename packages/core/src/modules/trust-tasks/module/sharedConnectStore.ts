@@ -11,7 +11,7 @@ import type { Agent } from '@credo-ts/core'
 import { digestMultibase } from '../documentProof'
 
 /** Record metadata key holding the VRC exactly as it was received (the document its issuer signed). */
-export const RECEIVED_VRC_METADATA_KEY = '_keyring/sharedConnectReceivedVrc'
+export const RECEIVED_VRC_METADATA_KEY = '_openvti_client/sharedConnectReceivedVrc'
 
 /**
  * The credential a record holds, as signed. Credo's round trip (`JsonTransformer.toJSON(firstCredential)`) drops

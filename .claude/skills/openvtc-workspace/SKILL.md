@@ -5,7 +5,7 @@ description: Conventions and setup for the OpenVTC/TSP integration workstream â€
 
 # OpenVTC integration workstream
 
-Keyring is being made interoperable with the OpenVTC / First Person Project
+OpenVTI Client is being made interoperable with the OpenVTC / First Person Project
 infrastructure: **TSP** (the message envelope), **Trust Tasks** (the operation
 layer), and the **VTA** (the server-side agent a wallet enrols with).
 

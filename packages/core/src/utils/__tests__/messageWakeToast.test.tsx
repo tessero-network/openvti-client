@@ -47,7 +47,7 @@ const deliver = async (connectionId: string, content: string) => {
     if (type === DidCommBasicMessageEventTypes.DidCommBasicMessageStateChanged)
       await handler(received(connectionId, content))
 }
-/** A received keyring/chat message, stored: only the handlers for RecordSaved hear it, as in Credo. */
+/** A received openvti-client/chat message, stored: only the handlers for RecordSaved hear it, as in Credo. */
 let chatEvents = 0
 const deliverChat = async (connectionId: string, text: string) => {
   const record = new ChatEventRecord({
@@ -83,7 +83,7 @@ const wakeOpening = (opened: string | undefined, during: () => Promise<void>): M
 describe('a wake tap and the in-app toast', () => {
   it('no toast for the message whose chat the tap opens; a toast for another contact', async () => {
     render(<InAppMessageNotifier />)
-    // Every event a message arrives by is listened to: v1 and v2 basic messages, and a stored keyring/chat event.
+    // Every event a message arrives by is listened to: v1 and v2 basic messages, and a stored openvti-client/chat event.
     expect(handlers.map((h) => h.type).sort()).toEqual(
       [
         DidCommBasicMessageEventTypes.DidCommBasicMessageStateChanged,
@@ -108,7 +108,7 @@ describe('a wake tap and the in-app toast', () => {
     expect(messageWakeHold.isHolding()).toBe(false)
   })
 
-  // The same hold for a keyring/chat message as for a BasicMessage: no toast for the chat the tap opens.
+  // The same hold for a openvti-client/chat message as for a BasicMessage: no toast for the chat the tap opens.
   it('a chat message: no toast for the chat the tap opens; a toast for another contact', async () => {
     render(<InAppMessageNotifier />)
     await act(async () => {

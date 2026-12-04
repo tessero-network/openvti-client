@@ -1,10 +1,10 @@
-# From the WD02 witness credential to the VSC — Keyring on `dtg:witnessed`
+# From the WD02 witness credential to the VSC — OpenVTI Client on `dtg:witnessed`
 
-**Status:** Implemented and shipped from release 242 (first in build 251). V1–V4 — `@bifold/dtg-vocab`, the VSC JSON-LD terms, verification first and the issuance cutover behind `WITNESS_CREDENTIAL_SHAPE` — merged as keyring-bifold#403, and keyring-wallet#470 bundles it in the app. Still open: the reference rungs `ref-21`…`ref-23` (V0) are not built; V5 is partial (the capture harness is committed, `ref-07`'s check text and the flow documents are not updated); the shipped witness defaults to the `vsc` shape where §6 V4 says `wd02`; that §9 Q1 decision is recorded in [`2026-10-27-al.md`](./vsc-migration-plan/2026-10-27-al.md), and §6 V4 and §9 still need their text brought in line with it.
-**Scope:** moving every witness credential Keyring issues, carries, verifies and displays from the deprecated WD02 `WitnessCredential` *type* to the Working Draft 0.4.0 **Verifiable Statement Credential (VSC)** under the `dtg:witnessed` **predicate profile** — and standing up, inside this repository, the predicate vocabulary the specification now depends on and **which does not yet exist upstream**. The VRC itself is out of scope: it is an edge credential and WD 0.4.0 leaves its shape alone.
+**Status:** Implemented and shipped from release 242 (first in build 251). V1–V4 — `@bifold/dtg-vocab`, the VSC JSON-LD terms, verification first and the issuance cutover behind `WITNESS_CREDENTIAL_SHAPE` — merged as openvti-client-bifold#403, and openvti-client-wallet#470 bundles it in the app. Still open: the reference rungs `ref-21`…`ref-23` (V0) are not built; V5 is partial (the capture harness is committed, `ref-07`'s check text and the flow documents are not updated); the shipped witness defaults to the `vsc` shape where §6 V4 says `wd02`; that §9 Q1 decision is recorded in [`2026-10-27-al.md`](./vsc-migration-plan/2026-10-27-al.md), and §6 V4 and §9 still need their text brought in line with it.
+**Scope:** moving every witness credential OpenVTI Client issues, carries, verifies and displays from the deprecated WD02 `WitnessCredential` *type* to the Working Draft 0.4.0 **Verifiable Statement Credential (VSC)** under the `dtg:witnessed` **predicate profile** — and standing up, inside this repository, the predicate vocabulary the specification now depends on and **which does not yet exist upstream**. The VRC itself is out of scope: it is an edge credential and WD 0.4.0 leaves its shape alone.
 **Siblings:** [`openvtc-integration-plan.md`](./openvtc-integration-plan.md) owns the transport and the Trust Task operation layer this credential rides on, and its [`trust_tasks_subtask.md`](./openvtc-integration-plan/trust_tasks_subtask.md) owns the witness ceremony that mints the credential. [`locality-plan.md`](./locality-plan.md) owns the `locality*` members this plan has to find a conforming home for. Neither is blocked by this plan; this plan is blocked by neither.
 **Constraints:** [`vsc-migration-plan/cred-spec-constraints.md`](./vsc-migration-plan/cred-spec-constraints.md) — every normative requirement quoted with its citation, C1…C16, read at a stated commit. **The design below cites those, not the specification directly**, so that a spec advance is one file's worth of re-reading.
-**Reasoning:** [`vsc-migration-plan/2026-09-16-bm.md`](./vsc-migration-plan/2026-09-16-bm.md) — the measurements behind §3 and §4, the positions adopted, and what they supersede. [`vsc-migration-plan/2026-09-17-al.md`](./vsc-migration-plan/2026-09-17-al.md) — review of that draft: prior rungs on this subject that are not yet pushed, and gaps at Credo 0.7, the Trust Task carriages, the test surface and the farm line. [`vsc-migration-plan/2026-10-27-al.md`](./vsc-migration-plan/2026-10-27-al.md) — §9 Q1 as shipped: the witness defaults to `WITNESS_CREDENTIAL_SHAPE=vsc` since keyring-bifold #403, the reasoning given, and what it supersedes in §6 V4. This document states current design only; see [`CLAUDE.md`](./CLAUDE.md).
+**Reasoning:** [`vsc-migration-plan/2026-09-16-bm.md`](./vsc-migration-plan/2026-09-16-bm.md) — the measurements behind §3 and §4, the positions adopted, and what they supersede. [`vsc-migration-plan/2026-09-17-al.md`](./vsc-migration-plan/2026-09-17-al.md) — review of that draft: prior rungs on this subject that are not yet pushed, and gaps at Credo 0.7, the Trust Task carriages, the test surface and the farm line. [`vsc-migration-plan/2026-10-27-al.md`](./vsc-migration-plan/2026-10-27-al.md) — §9 Q1 as shipped: the witness defaults to `WITNESS_CREDENTIAL_SHAPE=vsc` since openvti-client-bifold #403, the reasoning given, and what it supersedes in §6 V4. This document states current design only; see [`CLAUDE.md`](./CLAUDE.md).
 **Baseline:** DTG Core Credentials **Working Draft 0.4.0** at `dtgwg-cred-spec` **`994a3d63`** (2026-09-15) — **28 commits ahead of `external/`'s pin `b89f389`**, read via `git show` without advancing the pin (§10 owns the advance). Codebase facts measured on `plan/vsc-migration`, forked from `feat/credo-0.7` at `17b6330`, on 2026-09-16.
 
 ---
@@ -94,7 +94,7 @@ Step 4's window is short because **both VRCs and VWCs carry a seven-day `validUn
 
 The tempting shortcut is to skip the placeholder and issue `dtg:witnessed` under a namespace we definitely control — `https://keyring.berkmancenter.org/vocab#witnessed`. #52 explicitly permits this: *"a community that publishes a predicate under a namespace it controls can issue under it, and verifiers can accept it, without waiting on or ever seeking admission"* (C13).
 
-**It is still wrong for this predicate**, for a reason that does not apply to the extension members of §3.5. `dtg:witnessed` is a **core profile defined by the specification itself** — *"Predicates defined by this specification live in the DTG namespace"* (C2). A Keyring-namespaced `witnessed` would be a second identifier for a concept that already has one, which #52's admission criterion 5 (*"has no existing term with the same meaning — one identifier per concept"*) exists to prevent. We would be forking the core vocabulary to avoid a rename we have already made cheap.
+**It is still wrong for this predicate**, for a reason that does not apply to the extension members of §3.5. `dtg:witnessed` is a **core profile defined by the specification itself** — *"Predicates defined by this specification live in the DTG namespace"* (C2). An OpenVTI Client-namespaced `witnessed` would be a second identifier for a concept that already has one, which #52's admission criterion 5 (*"has no existing term with the same meaning — one identifier per concept"*) exists to prevent. We would be forking the core vocabulary to avoid a rename we have already made cheap.
 
 Issue under the spec's placeholder, verbatim. Accept the migration; §2.3 is the mechanism.
 
@@ -160,7 +160,7 @@ What the wallet *does* check today, in `witnessCeremony.ts`, is the **Trust Task
 
 ### 3.3 What D6 lets us finally say
 
-The spec's own wording explains why D6 is worth the work rather than a box-tick: a VWC's subject and `taskContext` *"identify only the observed party and the trust task exchange, **not the edge being witnessed**"* (C5). Today a Keyring contact's witness badge is drawn from a VWC whose binding to the VRC on the same screen is **asserted by the witness and verified by nobody**. After D6 the wallet can state that this witness attested *this* credential — a stronger claim than the badge currently makes, from artifacts we already hold.
+The spec's own wording explains why D6 is worth the work rather than a box-tick: a VWC's subject and `taskContext` *"identify only the observed party and the trust task exchange, **not the edge being witnessed**"* (C5). Today an OpenVTI Client contact's witness badge is drawn from a VWC whose binding to the VRC on the same screen is **asserted by the witness and verified by nobody**. After D6 the wallet can state that this witness attested *this* credential — a stronger claim than the badge currently makes, from artifacts we already hold.
 
 ### 3.4 What carries over unchanged
 
@@ -172,7 +172,7 @@ We attach members no DTG profile defines: `hardwareAttestationIncluded`, the fou
 
 The specification's position is permissive and explicit: *"A verifier MUST ignore additional members a profile does not define, so that a profile can add optional members without invalidating credentials for older verifiers; strictness lives in the predicate, not in the payload"* (C10). **So carrying them is conforming.** The design question is only where they sit and under whose namespace.
 
-**Adopted: hoist the extension members to `credentialSubject`, siblings of `witnessContext`, under a Keyring-controlled JSON-LD namespace.** `witnessContext` keeps exactly the three members the profile defines — `event`, `sessionId`, `method` — and nothing else.
+**Adopted: hoist the extension members to `credentialSubject`, siblings of `witnessContext`, under an OpenVTI Client-controlled JSON-LD namespace.** `witnessContext` keeps exactly the three members the profile defines — `event`, `sessionId`, `method` — and nothing else.
 
 Three reasons, in order of weight:
 
@@ -180,7 +180,7 @@ Three reasons, in order of weight:
 2. **It is what `locality-plan.md` wanted anyway.** That plan requires flat `locality*` members because *"bbs-2023 discloses at the RDF-quad level, and a nested object is a blank node whose path must be revealed before disclosing anything under it"*. Today they are flat **inside** `witnessContext` — which is itself a nested object, so the blank-node problem is only pushed up one level and never solved. Hoisting to `credentialSubject` is the first arrangement that actually delivers what the locality plan asks for. **This is a locality-plan improvement the VSC migration makes free**, not a cost of it.
 3. **A community namespace is correct here, where it was wrong in §2.4.** These are *our* terms with no DTG equivalent, which is the case #52's tier C — *"terms a VTC or VTN defines under a namespace it controls"* — was written for.
 
-**Not adopted: a second VSC under a Keyring `coPresent` predicate.** It is the cleaner model on paper — locality is a distinct statement with a distinct evidentiary weight — but it doubles the artifacts in every witnessed exchange, needs its own taskContext binding and its own outcome evidence, and changes the ceremony's reply shape that [`trust_tasks_subtask.md`](./openvtc-integration-plan/trust_tasks_subtask.md) and four `ref-06p*` rungs are built around. The constraint that rules it out is not aesthetic: locality qualifies *the conditions under which the witnessing occurred*, and C5 makes those conditions part of what `dtg:witnessed` means (*"the meaning of a witness attestation depends on the conditions under which the witnessing occurred"*). A separate credential a verifier could drop would let a party present the witnessing without its conditions. Revisit only if a second consumer of locality evidence appears that has no witness in it.
+**Not adopted: a second VSC under an OpenVTI Client `coPresent` predicate.** It is the cleaner model on paper — locality is a distinct statement with a distinct evidentiary weight — but it doubles the artifacts in every witnessed exchange, needs its own taskContext binding and its own outcome evidence, and changes the ceremony's reply shape that [`trust_tasks_subtask.md`](./openvtc-integration-plan/trust_tasks_subtask.md) and four `ref-06p*` rungs are built around. The constraint that rules it out is not aesthetic: locality qualifies *the conditions under which the witnessing occurred*, and C5 makes those conditions part of what `dtg:witnessed` means (*"the meaning of a witness attestation depends on the conditions under which the witnessing occurred"*). A separate credential a verifier could drop would let a party present the witnessing without its conditions. Revisit only if a second consumer of locality evidence appears that has no witness in it.
 
 ### 3.6 Correlation scope is named and deferred
 
@@ -247,7 +247,7 @@ bifold/packages/vrc-reference/src/witnessedExchangeContext.ts            ⚠ see
 
 Prove the bytes before touching the product, which is what the ladder is for. Three new rungs, then the migration.
 
-**Numbering: `ref-21`, `ref-22`, `ref-23`.** The low numbers are exhausted and contested — `openvtc-integration-plan.md` reserves `ref-07…09`; `pnm_cnm_subtask.md` §6 takes `ref-10…15`; the DIDComm v2 line uses `ref-15…19` (local, unlanded, which is why nothing named `ref-14`…`ref-19` is on disk); `keyring-on-the-vta-farm.md` claims `ref-16-farm-membership` and collides; `community_vetting_subtask.md` takes `ref-20` and records the collision. **`ref-21` is the next genuinely free number.** Do not renumber anything to make room.
+**Numbering: `ref-21`, `ref-22`, `ref-23`.** The low numbers are exhausted and contested — `openvtc-integration-plan.md` reserves `ref-07…09`; `pnm_cnm_subtask.md` §6 takes `ref-10…15`; the DIDComm v2 line uses `ref-15…19` (local, unlanded, which is why nothing named `ref-14`…`ref-19` is on disk); `openvti-client-on-the-vta-farm.md` claims `ref-16-farm-membership` and collides; `community_vetting_subtask.md` takes `ref-20` and records the collision. **`ref-21` is the next genuinely free number.** Do not renumber anything to make room.
 
 Each rung follows the ladder's contract ([`tsp-reference/README.md`](../../tsp-reference/README.md)): pure TypeScript/JS with **no React Native imports**, frozen fixtures, `npm run -s check`, a README saying what it proves **and what it does not**.
 
@@ -299,7 +299,7 @@ Promote `ref-22`'s mirror and consumer into `bifold/packages/dtg-vocab` (§2.2 l
 
 ### V2 — The JSON-LD vocabulary
 
-Add the VSC terms to `@bifold/vrc-contexts`: `predicate` (`"@type": "@id"`), `object`, `object.digestMultibase`, `object.value` (`"@type": "@json"`), `object.id`, plus the §3.5 extension members under the Keyring namespace. The spec's editor's note states these expected typings (C3); adopting them now means the published DTG context, when it lands, agrees with what we already signed.
+Add the VSC terms to `@bifold/vrc-contexts`: `predicate` (`"@type": "@id"`), `object`, `object.digestMultibase`, `object.value` (`"@type": "@json"`), `object.id`, plus the §3.5 extension members under the OpenVTI Client namespace. The spec's editor's note states these expected typings (C3); adopting them now means the published DTG context, when it lands, agrees with what we already signed.
 
 Extend the vocabulary guard. `bifold/packages/core/src/modules/vrc/__tests__/unit/localityVocabulary.test.ts` already enforces that every issued member has a JSON-LD term by **counting quads** and proving the guard guards (deleting a term drops its member to zero quads). Generalise it to every VSC member. This is CI, not discipline — [`locality-plan.md`](./locality-plan.md) item 13 and [`docs/CRYPTO_SUITE_FOLLOWUP.md`](../CRYPTO_SUITE_FOLLOWUP.md) row 13 both already require it.
 
@@ -352,13 +352,13 @@ The ecosystem's own VTC service ships a default personhood policy that matches t
 "WitnessCredential" in cred.type
 ```
 
-It is **shipped policy, not a test fixture** — `policy/default.rs` embeds it with `include_str!`, and the `WitnessCredential` occurrences in that file's own source are all below its `#[cfg(test)]` boundary at line 323. A Keyring-issued VSC presented to a community running the default policy **fails the personhood assert**, because `cred.type` no longer contains the string.
+It is **shipped policy, not a test fixture** — `policy/default.rs` embeds it with `include_str!`, and the `WitnessCredential` occurrences in that file's own source are all below its `#[cfg(test)]` boundary at line 323. An OpenVTI Client-issued VSC presented to a community running the default policy **fails the personhood assert**, because `cred.type` no longer contains the string.
 
 Three things bound how much this matters, and they are the reason this is a §7 note rather than a blocker:
 
-1. **It is the personhood path, not the join path.** `WitnessCredential` appears in exactly one shipped rego across all ten default policies. `join.rego` does not reference witness credentials at all, so the community-join flow that [`keyring-on-the-vta-farm.md`](./keyring-on-the-vta-farm.md) cares about is not on this rule.
+1. **It is the personhood path, not the join path.** `WitnessCredential` appears in exactly one shipped rego across all ten default policies. `join.rego` does not reference witness credentials at all, so the community-join flow that [`openvti-client-on-the-vta-farm.md`](./openvti-client-on-the-vta-farm.md) cares about is not on this rule.
 2. **The policy is designed to be replaced.** Its own header calls it *"intentionally permissive"* and says *"operators replace it via `POST /v1/policies`"*. A community that cares can accept both shapes today, without waiting on upstream.
-3. **The witness can emit either shape** (V4's switch), so a Keyring witness serving such a community is not stranded.
+3. **The witness can emit either shape** (V4's switch), so an OpenVTI Client witness serving such a community is not stranded.
 
 **What is genuinely unknown:** this is our pin from 2026-08-17, and `sync-external.mjs` reports `verifiable-trust-infrastructure: FETCH FAILED` — so we cannot see whether upstream has already moved. **Fixing that fetch and re-reading `personhood.rego` is a precondition of V4**, not of the plan. Until then, treat the finding as true-at-the-pin and not as a claim about today's upstream, per [`docs/plans/README.md`](./README.md) rule 5.
 
@@ -382,7 +382,7 @@ Three things bound how much this matters, and they are the reason this is a §7 
 |---|---|---|
 | **Namespace** | Issue under the spec's placeholder `https://firstperson.network/credentials/dtg/v1#witnessed` verbatim, behind one constant, and treat #48 as a rolling cutover rather than a flag day | §2.3, §2.4 |
 | **DTG `@context`** | Switch from our `https://www.firstperson.network/dtg/v1` to the spec's `https://firstperson.network/credentials/dtg/v1` in V2. Both are unresolvable placeholders; one wrong URL beats two | §2.5 |
-| **Extension members** | `locality*`, `hardwareAttestationIncluded`, `parties`, `taskDigestMultibase` become siblings of `witnessContext` under a Keyring-controlled namespace. `witnessContext` keeps the profile's three members and nothing else | §3.5 |
+| **Extension members** | `locality*`, `hardwareAttestationIncluded`, `parties`, `taskDigestMultibase` become siblings of `witnessContext` under an OpenVTI Client-controlled namespace. `witnessContext` keeps the profile's three members and nothing else | §3.5 |
 | **Scope** | VDC, VAC and VIC are out, permanently for this plan | §8 |
 
 ### Open
@@ -393,15 +393,15 @@ Three things bound how much this matters, and they are the reason this is a §7 
 
 **Q3 — Who owns the witness's correlation-scope declaration when the property is named?** §3.6: it attaches to the witness's identifier across every credential it ever issues, so it is a deployment decision, not a credential-builder one. **Blocked on:** the DTGWG naming the property. Not on us.
 
-**Q4 — Do we propose the extension members upstream?** §3.5 puts `locality*` and `hardwareAttestationIncluded` under a Keyring namespace, which is conforming and needs nobody's permission. Whether to also propose them for the registry's `witness-context.schema.json` is a separate, later, optional question. *Decided by: Brendan. Not blocking.*
+**Q4 — Do we propose the extension members upstream?** §3.5 puts `locality*` and `hardwareAttestationIncluded` under an OpenVTI Client namespace, which is conforming and needs nobody's permission. Whether to also propose them for the registry's `witness-context.schema.json` is a separate, later, optional question. *Decided by: Brendan. Not blocking.*
 
 ---
 
 ## 10. Upstream — what we are positioned to move
 
-Two of this plan's three gaps are **ours to close**. `spec/header.md` lists Brendan A. Miller and Alberto Leon among the specification's editors, and the repository already carries a commit titled *"Implementation feedback from Keyring Wallet: VWC digest canonicalization and per-direction witnessing (#7)"*. We are not waiting on strangers.
+Two of this plan's three gaps are **ours to close**. `spec/header.md` lists Brendan A. Miller and Alberto Leon among the specification's editors, and the repository already carries a commit titled *"Implementation feedback from OpenVTI Client Wallet: VWC digest canonicalization and per-direction witnessing (#7)"*. We are not waiting on strangers.
 
-| Item | Where | What Keyring can contribute |
+| Item | Where | What OpenVTI Client can contribute |
 |---|---|---|
 | **The namespace** | cred-spec [#48](https://github.com/trustoverip/dtgwg-cred-spec/issues/48) | The measured cost of each option from a second implementation. §2.3's four-state rolling cutover, proven by `ref-22`, is evidence that the migration is survivable — which is exactly what the issue is weighing |
 | **The registry** | cred-spec [#52](https://github.com/trustoverip/dtgwg-cred-spec/issues/52) | `ref-22`'s mirror is a working implementation of the proposed format. If ours generates a byte-equal `accept-list.json`, that is a validated format rather than a proposed one, and `dtgwg-predicate-vocab` can be seeded from it |

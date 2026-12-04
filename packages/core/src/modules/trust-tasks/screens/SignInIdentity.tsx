@@ -28,7 +28,7 @@ export const shortPersonaDid = (did: string): string => {
 }
 
 /** The name a phone gives an identity when a join names none, from the time it was made (VtaClient `ensurePersona`). */
-const GENERATED_LABEL = /^keyring-[0-9a-z]{8}$/
+const GENERATED_LABEL = /^openvti-client-[0-9a-z]{8}$/
 
 /** The identity's name: its agent, with a label someone chose when it has one. */
 export function identityName(identity: PersonaSignInIdentity): string {

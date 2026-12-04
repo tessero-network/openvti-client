@@ -96,7 +96,7 @@ describe('the linked agents', () => {
     records.push({
       id: 'old',
       content: { ...link(HOME, '2026-09-01T00:00:00Z') },
-      tags: { recordType: 'keyring.vta-link' },
+      tags: { recordType: 'openvti-client.vta-link' },
     })
     const store = new GenericRecordsVtaLinkStore(agent as never)
     expect((await store.get())?.vtaDid).toBe(HOME)

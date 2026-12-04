@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * A member signs in to a community website with Keyring (auth/oob), end to end. The phone (Android emulator on the
- * dedicated Signin_API_33 AVD: device PIN plus an enrolled fingerprint, since Keyring's UV key is biometric-only) is
+ * A member signs in to a community website with OpenVTI Client (auth/oob), end to end. The phone (Android emulator on the
+ * dedicated Signin_API_33 AVD: device PIN plus an enrolled fingerprint, since OpenVTI Client's UV key is biometric-only) is
  * linked to an agent already (the leg runs run-vta-link.js first). This driver:
  *   1. joins the community by its review way, and the harness admin approves (the community lists the phone);
  *   2. plays the community's member portal (openvtc/signinPortal.js): auth/oob/request, then the trigger link the
@@ -65,7 +65,7 @@ async function tapBelow(d, key, { enabledWithin = 0 } = {}) {
   await tapTestId(d, key, 15000);
 }
 import { pasteLinkFromHome } from "./lib/flows.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { join } from "./lib/pages/join.js";
 import { createRows } from "./lib/rows.js";
 import { createHvAdmin, soleRequestSince } from "./openvtc/hvAdmin.js";
@@ -111,7 +111,7 @@ try {
     // One Continue when the screen says the agent didn't answer; the row then says it passed only after that retry.
     const { retry } = (await join.awaitSent(d, { required: true, retryNoAnswer: true })).value;
     const retried = (ok) => (retry ? `${ok ? "passed" : "failed"} after retry (Continue at ${retry.at}, after "${retry.error.slice(0, 60)}"); ` : "");
-    // The community is shared with legs beside this one (hv on keyring-hv-lab1 on the MacBook): approve only when this
+    // The community is shared with legs beside this one (hv on openvti-client-hv-lab1 on the MacBook): approve only when this
     // phone's request is the one new request on two reads, and remember only the member it made, so the cleanup never
     // removes someone else's (as run-agent-refused.mjs, #549).
     const { req, count } = await soleRequestSince(() => admin.joinRequests("pending"), since);
@@ -189,7 +189,7 @@ try {
     return { ok: fits && read, detail: `"${words.slice(0, 120)}" · x ${x}, width ${width} of ${win.width}` };
   });
 
-  // 4. Approve with the fingerprint: Keyring's UV key prompts for biometrics.
+  // 4. Approve with the fingerprint: OpenVTI Client's UV key prompts for biometrics.
   await tapBelow(d, "SignInApprove");
   let touched = 0;
   for (const until = Date.now() + 30000; Date.now() < until; await sleep(1000)) {

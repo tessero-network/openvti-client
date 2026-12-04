@@ -13,7 +13,7 @@
  * did:key + the DataIntegrityProof/eddsa-jcs-2022 shape here mirror
  * @bifold/trust-tasks/src/documentProof.ts exactly (same JCS-canonicalize,
  * same proof-config-hash || document-hash construction, same proofValue
- * encoding) — Keyring's own signer is this proof, just against a different
+ * encoding) — OpenVTI Client's own signer is this proof, just against a different
  * counterparty.
  *
  * Usage: node run.mjs <vtaUrl>  (vtaUrl from e2e/lib/vta.js's startVta())

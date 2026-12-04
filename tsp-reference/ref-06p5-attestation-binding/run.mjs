@@ -39,7 +39,7 @@ const prodFixture = JSON.parse(readFileSync(join(FIXTURES, "attestation-producti
 
 // The App ID this specific real attestation was captured against — baked
 // into the leaf certificate's RP-ID hash extension by the real device at
-// attestation time. Cannot be substituted for Keyring's own App ID without
+// attestation time. Cannot be substituted for OpenVTI Client's own App ID without
 // a new capture, which needs a real device (see README).
 const BUNDLE_IDENTIFIER = "io.uebelacker.AppAttestExample";
 const TEAM_IDENTIFIER = "V8H6LQ9448";
@@ -160,14 +160,14 @@ check("4 · the wrong App ID — the RP-ID hash in authData doesn't match team.b
       attestation: Buffer.from(devFixture.attestation, "base64"),
       challenge: Buffer.from(devFixture.challenge, "base64"),
       keyId: devFixture.keyId,
-      bundleIdentifier: "edu.harvard.seas.atl.keyring", teamIdentifier: TEAM_IDENTIFIER,
+      bundleIdentifier: "network.tessero.openvti", teamIdentifier: TEAM_IDENTIFIER,
       allowDevelopmentEnvironment: true,
     });
   } catch (e) { threw = e; }
   ok(threw?.message === "appId does not match", `expected an appId mismatch, got: ${threw?.message}`);
 });
 
-// ========================================= act 3: the Keyring binding, wired
+// ========================================= act 3: the OpenVTI Client binding, wired
 log("\n— act 3: the transcript binding as the App Attest challenge — the wiring, not a live round trip —");
 
 // Identical to ref-06p's §5.3 binding — the same five values the device
@@ -182,7 +182,7 @@ function jcs(v) {
   return JSON.stringify(v);
 }
 function bindingFor({ taskDigestMultibase, challenge, sensorNonce, sensorDid }) {
-  return jcs({ context: "keyring-locality-v1", taskDigestMultibase, challenge, sensorNonce, sensorDid });
+  return jcs({ context: "openvti-client-locality-v1", taskDigestMultibase, challenge, sensorNonce, sensorDid });
 }
 const TRANSCRIPT_FIELDS = {
   taskDigestMultibase: "zQmThPAfpiEuXaQYikrEdvtWJbtJSCcwYPrh9vWe2pTaoWZ",

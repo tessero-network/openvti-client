@@ -87,7 +87,7 @@ test('each try starts from an empty directory, so a half-written download never 
     }
     writeFileSync(path.join(d, 'app.zip'), 'whole')
   }
-  await downloadArtifact({ repo: 'owner/repo', run: 41102899638, name: 'keyring-ios-sim', dir, where: 'gate-smoke ios', gh, env: {}, sleep: async () => {}, warn: () => {}, log: () => {} })
+  await downloadArtifact({ repo: 'owner/repo', run: 41102899638, name: 'openvti-client-ios-sim', dir, where: 'gate-smoke ios', gh, env: {}, sleep: async () => {}, warn: () => {}, log: () => {} })
   assert.deepEqual(seen, [[], []])
   assert.deepEqual(readdirSync(dir), ['app.zip'])
 })

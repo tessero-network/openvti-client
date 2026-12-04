@@ -1,6 +1,6 @@
 /**
  * A document from the other side that was checked and not taken
- * (keyring-bifold#130): the vetter's desk says why a card was refused, the
+ * (openvti-client-bifold#130): the vetter's desk says why a card was refused, the
  * applicant's request card why a session was. The step does not move and the
  * other side is not told (openvtc refuses silently too), so the screen is the
  * only place a person learns why nothing happened. A later accepted document

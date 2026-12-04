@@ -1,9 +1,9 @@
 # ref-20 — the vetting ceremony against a local VTI stack
 
-Backs `docs/plans/keyring-on-the-vta-farm/community_vetting_subtask.md` P1–P2:
+Backs `docs/plans/openvti-client-on-the-vta-farm/community_vetting_subtask.md` P1–P2:
 a six-service local stack built from upstream `main`, the community-admin setup
 of the vetting runbook (steps 01–04), and the applicant's wire (manifest →
-submit) that Keyring performs as Alice.
+submit) that OpenVTI Client performs as Alice.
 
 ## What ran
 
@@ -24,7 +24,7 @@ HTTPS tunnel because upstream refuses `did:webvh` on non-public hosts.
 | Applicant `manifest/0.2` over DIDComm | `#response` with the criteria (`fixtures/manifest-0.2-response.log`) |
 | Applicant `submit/0.2` over DIDComm | **`requestMore`, needs `vetting:statements:1`**, signed `eddsa-jcs-2022` (`fixtures/submit-0.2-response.log`) |
 
-That last row is the contract Keyring is built against: the community enforces
+That last row is the contract OpenVTI Client is built against: the community enforces
 its vetting criterion, and says exactly what is missing.
 
 ## The two scripts
@@ -46,7 +46,7 @@ its vetting criterion, and says exactly what is missing.
 
 Both reuse `di-proof.mjs` from `ref-08`, which mirrors
 `@bifold/trust-tasks/src/documentProof.ts` — so the signer proven here is the
-signer Keyring ships.
+signer OpenVTI Client ships.
 
 ## Findings (see the subtask's §9)
 
@@ -100,7 +100,7 @@ signer Keyring ships.
    `issuer` is a different DID than the envelope's is refused with
    `permissionDenied: document issuer … does not match the authenticated
    holder`. An applicant's member DID *is* its messaging identity — so
-   Keyring's join persona needs one `did:key` Ed25519 identity whose derived
+   OpenVTI Client's join persona needs one `did:key` Ed25519 identity whose derived
    X25519 key carries authcrypt, which is what `join.mjs`'s
    `APPLICANT_ED25519_SECRET_KEY` mode does.
 9. **A community's advertised transports are fixed at mint** (`vtc setup`'s

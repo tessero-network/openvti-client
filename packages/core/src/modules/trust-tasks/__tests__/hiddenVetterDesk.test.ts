@@ -299,12 +299,13 @@ describe('vouching privately', () => {
       // A vetter whose engine is bound to the wrong DID cannot draw. Telling
       // them "draw tokens first" would send them round in a circle (32).
       const { desk: d } = desk([row({})])
-      ;(d as unknown as { hiddenRoundFailure?: string }).hiddenRoundFailure = 'keyring/hidden-vetter:memberMismatch'
+      ;(d as unknown as { hiddenRoundFailure?: string }).hiddenRoundFailure =
+        'openvti-client/hidden-vetter:memberMismatch'
       const code = await d
         .attest('r-1', { ...named, declaredRelationship: 'none' })
         .then(() => undefined)
         .catch((e: unknown) => (e as { code?: string }).code)
-      expect(code).toBe('keyring/hidden-vetter:memberMismatch')
+      expect(code).toBe('openvti-client/hidden-vetter:memberMismatch')
       expect(mockPcsAttest).not.toHaveBeenCalled()
     })
 

@@ -21,7 +21,7 @@
  */
 import { ensureAppium, stopAppium, tapTestId, existsTestId, scrollToTestId, screenshot, sleep, waitForTestId } from "./lib/driver.js";
 import { buttonsOnScreen } from "./lib/filledButtons.js";
-import { makeDriver } from "./lib/keyringRoles.js";
+import { makeDriver } from "./lib/openvtiClientRoles.js";
 import { unlockIfLocked } from "./lib/flows.js";
 
 const platform = process.env.PLATFORM ?? "android";
@@ -190,7 +190,7 @@ try {
   await must(driver, "AgentDetailsToggle", "status");
   await mustNot(driver, "AgentDetails", "status (before opening Details)");
 
-  // Where the banner leads: Manage's approvals card before keyring-bifold #260,
+  // Where the banner leads: Manage's approvals card before openvti-client-bifold #260,
   // the Requests screen since (then back to Your agent, where the banner stays
   // while the request waits).
   let requestsScreen = false;

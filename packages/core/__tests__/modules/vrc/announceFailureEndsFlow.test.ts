@@ -22,7 +22,7 @@ jest.mock('../../../src/modules/trust-tasks/ceremony', () => ({
 }))
 jest.mock('../../../src/modules/trust-tasks/services/TrustTasksService', () => ({
   TrustTasksService: class {},
-  KEYRING_CONSUME_CHECKS: {},
+  OPENVTI_CLIENT_CONSUME_CHECKS: {},
   respondWith: jest.fn(),
   rejectWith: jest.fn(),
   extendedCode: jest.fn(),

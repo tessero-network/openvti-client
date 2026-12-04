@@ -1,7 +1,7 @@
 /**
  * An independent shared-connect SCANNER for the inviter rungs (sharedConnectInviterRungs.test.ts): the mirror of
- * ./inviter.ts, written from the same specifications and NOT from Keyring's code, so that where Keyring-as-inviter
- * and the spec disagree the rungs fail. It imports nothing from Keyring: its did:peer, eddsa-jcs-2022, schemas and
+ * ./inviter.ts, written from the same specifications and NOT from OpenVTI Client's code, so that where OpenVTI Client-as-inviter
+ * and the spec disagree the rungs fail. It imports nothing from OpenVTI Client: its did:peer, eddsa-jcs-2022, schemas and
  * encodings come from ./inviter.ts (itself spec-only), and its wire from upstream's TSP 1.0 library with its
  * relationship state machine.
  *
@@ -61,8 +61,8 @@ export interface ScannerFaults {
   /** Every document after the propose (receipt, issue) is signed with a key that is not this VID's. */
   badProofLater?: boolean
   /**
-   * Not a fault: accept a document's proof ONLY under the sending VID (decision 3 as Keyring took it), instead of
-   * either the VID or the inviter's relationship DID. With it, a Keyring that signed with its relationship DID fails.
+   * Not a fault: accept a document's proof ONLY under the sending VID (decision 3 as OpenVTI Client took it), instead of
+   * either the VID or the inviter's relationship DID. With it, an OpenVTI Client that signed with its relationship DID fails.
    */
   strictVidProofs?: boolean
   /** Send a propose whose payload has no relationship DID. */

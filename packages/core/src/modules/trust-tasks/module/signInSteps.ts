@@ -2,7 +2,7 @@
  * signInSteps — what the sign-in screen calls, behind one object, so the
  * screen is tested with fakes and the protocol stays in `oobSignIn`.
  *
- * `community` reads Keyring's own records: whether this phone holds a
+ * `community` reads OpenVTI Client's own records: whether this phone holds a
  * current membership of the community, and the name it knows it by. For a
  * community the person belongs to (on this phone or on a linked agent) whose
  * name on record is missing or over a day old, it reads the name the community
@@ -46,7 +46,7 @@ import {
   approveSignInWithUvKey,
   ensureSignInVaultEntry,
   identifyAndProve,
-  KEYRING_SIGN_IN_LABEL,
+  OPENVTI_CLIENT_SIGN_IN_LABEL,
   signInAgentDeps,
   signInFailureFromAgent,
   type ProvedSignIn as AgentProvedSignIn,
@@ -181,12 +181,12 @@ async function memberOnThisPhone(agent: Agent, vtcDid: string): Promise<boolean>
 
 const isDidSelfIssued = (kind: unknown) => kind === 'did-self-issued' || kind === 'didSelfIssued'
 
-/** An entry Keyring made itself when a phone signed in (its label says so). */
-const keyringMade = (e: VtaVaultEntry) =>
-  typeof e.label === 'string' && e.label.startsWith(`${KEYRING_SIGN_IN_LABEL} · `)
+/** An entry OpenVTI Client made itself when a phone signed in (its label says so). */
+const openvtiClientMade = (e: VtaVaultEntry) =>
+  typeof e.label === 'string' && e.label.startsWith(`${OPENVTI_CLIENT_SIGN_IN_LABEL} · `)
 
 /** Why each agent's entries were or were not offered, for the device log. */
-export type SignInIdentityCounts = Record<string, { listed: number; matched: number; keyringMadeDropped: number }>
+export type SignInIdentityCounts = Record<string, { listed: number; matched: number; openvtiClientMadeDropped: number }>
 
 /**
  * Every identity for `vtcDid` among what the phone and its agents hold, the
@@ -197,15 +197,15 @@ export type SignInIdentityCounts = Record<string, { listed: number; matched: num
  * agent that could not be asked: its personas on this phone still count.
  *
  * One identity per persona: a persona this phone joined with and its own
- * sign-in entry are the same one. An entry Keyring made for a persona this
+ * sign-in entry are the same one. An entry OpenVTI Client made for a persona this
  * phone did not join with is not offered (IN-296, gate 1019-1815): on an agent
  * several phones have signed in through, those are other phones' — most often
  * members long gone, which only the community could tell apart, and it is not
  * asked before Continue. Entries made elsewhere (the browser plugin) are. An
  * entry's label is shown only when it names the persona, never the community.
  *
- * Keyring's own entries are told by their label alone, the one signal there is
- * locally: `Keyring sign-in · <community DID>`, which every entry this app makes
+ * OpenVTI Client's own entries are told by their label alone, the one signal there is
+ * locally: `OpenVTI Client sign-in · <community DID>`, which every entry this app makes
  * carries (ensureSignInVaultEntry's one caller passes no persona label). An
  * entry another client made under a persona's own label cannot be told from a
  * plugin entry, and is offered.
@@ -243,7 +243,7 @@ export function signInIdentitiesFrom(
     for (const e of forCommunity) {
       if (found.some((f) => f.vtaDid === a.vtaDid && f.did === e.principalDid)) continue
       // Another phone's persona is dropped; the agent itself, whose entry this phone made, never is (agentOwnIdentity).
-      if (keyringMade(e) && !isAgentsOwnDid(e.principalDid as string, a.vtaDid)) {
+      if (openvtiClientMade(e) && !isAgentsOwnDid(e.principalDid as string, a.vtaDid)) {
         dropped++
         continue
       }
@@ -260,7 +260,7 @@ export function signInIdentitiesFrom(
       counts[a.vtaDid] = {
         listed: listed.length,
         matched: forCommunity.length,
-        keyringMadeDropped: dropped,
+        openvtiClientMadeDropped: dropped,
       }
   }
   return found
@@ -340,7 +340,7 @@ async function findIdentities(agent: Agent, vtcDid: string): Promise<PersonaSign
   const found = signInIdentitiesFrom(vtcDid, agents, personas, Object.fromEntries(listed), counts)
   for (const [vtaDid, c] of Object.entries(counts))
     agent.config?.logger?.info?.(
-      `[SignIn] ${vtaDid.slice(0, 32)}…: ${c.listed} vault entries, ${c.matched} for the community, ${c.keyringMadeDropped} Keyring-made for personas not on this phone (not offered)`
+      `[SignIn] ${vtaDid.slice(0, 32)}…: ${c.listed} vault entries, ${c.matched} for the community, ${c.openvtiClientMadeDropped} OpenVTI Client-made for personas not on this phone (not offered)`
     )
   agent.config?.logger?.info?.(`[SignIn] ${found.length} identit${found.length === 1 ? 'y' : 'ies'} to sign in as`)
   const silentAgents = new Set(listed.filter(([, entries]) => !entries).map(([vtaDid]) => vtaDid))

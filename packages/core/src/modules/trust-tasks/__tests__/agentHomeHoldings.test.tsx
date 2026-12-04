@@ -57,7 +57,7 @@ const B = 'did:webvh:QmCommunityB:vtc.example.org:first-vtc'
 const keyOf = communityCardKey
 
 const persona = (communityDid: string): Rec => ({
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: {
     communityDid,
     vtaDid: 'did:webvh:example:vta',
@@ -69,11 +69,11 @@ const persona = (communityDid: string): Rec => ({
   },
 })
 const membership = (communityDid: string, grantedAt: string): Rec => ({
-  tags: { recordType: 'keyring/vti-community', kind: 'membership', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: communityDid },
   content: { communityDid, personaDid: `${communityDid}:p`, role: 'member', vmc: {}, grantedAt, via: 'vetting' },
 })
 const grant = (communityDid: string): Rec => ({
-  tags: { recordType: 'keyring/vti-community', kind: 'credential', key: `g-${communityDid}` },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: `g-${communityDid}` },
   content: {
     kind: 'vetter-grant',
     communityDid,
@@ -287,7 +287,7 @@ describe('what your agent holds, card by card', () => {
 
   it('row V5, control: a vetting whose request went to the community (deferred) has no Stop here', async () => {
     const deferred: Rec = {
-      tags: { recordType: 'keyring/vti-community', kind: 'submission', key: B },
+      tags: { recordType: 'openvti-client/vti-community', kind: 'submission', key: B },
       content: {
         communityDid: B,
         personaDid: `${B}:p`,
@@ -308,7 +308,7 @@ describe('what your agent holds, card by card', () => {
     const navigate = useNavigation().navigate as jest.Mock
     navigate.mockClear()
     const invitation: Rec = {
-      tags: { recordType: 'keyring/vti-community', kind: 'invitation', key: 'i1' },
+      tags: { recordType: 'openvti-client/vti-community', kind: 'invitation', key: 'i1' },
       content: { id: 'i1', communityDid: B, subjectDid: `${B}:p`, status: 'pending' },
     }
     const tree = await renderHome([persona(A), persona(B), invitation])

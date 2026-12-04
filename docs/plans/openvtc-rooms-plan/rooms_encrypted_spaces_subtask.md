@@ -6,7 +6,7 @@ built.
 **Reasoning:** [`./2026-10-06-bam.md`](./2026-10-06-bam.md) (the Encrypted Spaces assessment
 this builds on); [`./2026-10-13-bam.md`](./2026-10-13-bam.md) (re-baselining onto the VTI pin at the time); [`./2026-10-26-bam-rebaseline.md`](./2026-10-26-bam-rebaseline.md) (re-baselining onto fc157f76)
 **Baseline:** VTI `main` at `fc157f76` (2026-10-26), read from
-`/srv/dev/code/seas/verifiable-trust-infrastructure`; Keyring's pin in `scripts/openvtc/PINS.json`
+`/srv/dev/code/seas/verifiable-trust-infrastructure`; OpenVTI Client's pin in `scripts/openvtc/PINS.json`
 still names an earlier commit (`49f5f1be`) until bumped
 
 ## Sources

@@ -1,7 +1,7 @@
 /**
  * An independent shared-connect INVITER for the rungs (sharedConnectSpecRungs.test.ts), written from the
- * specifications, NOT from Keyring's code, so that where Keyring and the spec disagree the rungs fail. It imports
- * nothing from Keyring. Its schemas are ahead of the repository's pin on purpose: see ./schemas/SOURCE.txt.
+ * specifications, NOT from OpenVTI Client's code, so that where OpenVTI Client and the spec disagree the rungs fail. It imports
+ * nothing from OpenVTI Client. Its schemas are ahead of the repository's pin on purpose: see ./schemas/SOURCE.txt.
  *
  * - the flow and the link: trust-tasks #1034 and dtgwg-vti-spec#86, both as revised 2026-11-05
  *   (`_from` = a fresh did:peer:2, `_id` 16 random bytes, `_exp`, `_type=/vti/flow/shared-connect/0.1`,
@@ -270,7 +270,7 @@ export interface Faults {
   definitionWithoutDigest?: boolean
   /** Our VRC names someone else as its subject. */
   vcSubjectWrong?: boolean
-  /** Our receipt carries a digest of nothing Keyring sent. */
+  /** Our receipt carries a digest of nothing OpenVTI Client sent. */
   receiptWrongDigest?: boolean
 }
 

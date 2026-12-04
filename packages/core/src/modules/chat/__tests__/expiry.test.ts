@@ -100,7 +100,7 @@ describe('the expiry sweep', () => {
 
   test('backstop: a received message never reported shown but marked seen starts its clock at the seen time', async () => {
     const m = message('SEEN', 'received', { expiresIn: HOUR })
-    m.metadata.set('_keyring/chatSeen', { at: at(0).toISOString() })
+    m.metadata.set('_openvti_client/chatSeen', { at: at(0).toISOString() })
     events = [m]
 
     expect(await sweepExpired(agent, at(min(30)))).toBe(0)
@@ -113,7 +113,7 @@ describe('the expiry sweep', () => {
 
   test('a record the other sweep deleted meanwhile is not a failure: this sweep goes on and deletes what is due', async () => {
     const gone = message('GONE', 'received', { expiresIn: HOUR })
-    gone.metadata.set('_keyring/chatSeen', { at: at(0).toISOString() })
+    gone.metadata.set('_openvti_client/chatSeen', { at: at(0).toISOString() })
     events = [gone, message('DUE', 'sent', { expiresIn: HOUR, expiresAt: at(min(10)) })]
     repository.update.mockRejectedValueOnce(Object.assign(new Error('gone'), { name: 'RecordNotFoundError' }))
     await expect(sweepExpired(agent, at(min(20)))).resolves.toBe(1)
@@ -122,7 +122,7 @@ describe('the expiry sweep', () => {
 
   test('a store that cannot be written still fails the sweep, so it is logged and retried', async () => {
     const m = message('SEEN', 'received', { expiresIn: HOUR })
-    m.metadata.set('_keyring/chatSeen', { at: at(0).toISOString() })
+    m.metadata.set('_openvti_client/chatSeen', { at: at(0).toISOString() })
     events = [m]
     repository.update.mockRejectedValueOnce(new Error('the store could not be written'))
     await expect(sweepExpired(agent, at(min(20)))).rejects.toThrow('could not be written')
@@ -137,7 +137,7 @@ describe('the expiry sweep', () => {
 
   test('a message with no timer is never deleted', async () => {
     const plain = message('PLAIN', 'received')
-    plain.metadata.set('_keyring/chatSeen', { at: at(0).toISOString() })
+    plain.metadata.set('_openvti_client/chatSeen', { at: at(0).toISOString() })
     events = [plain, message('MINE', 'sent')]
     expect(await sweepExpired(agent, at(min(60 * 24 * 365)))).toBe(0)
     expect(ids()).toEqual(['PLAIN', 'MINE'])

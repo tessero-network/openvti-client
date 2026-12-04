@@ -70,7 +70,7 @@ describe('RCE protocol version handshake', () => {
     // v5 = the hardware-evidence context: a VC 2.0 VRC issued to a v5+ peer
     // lists the dedicated evidence context instead of the legacy DTG
     // context; v5 implies v4 and changes no other behavior.
-    // v6 = keyring/chat/1.0: chat events instead of plain BasicMessages for
+    // v6 = openvti-client/chat/1.0: chat events instead of plain BasicMessages for
     // chat; v6 implies v5 and changes nothing about credentials.
     expect(RCE_PROTOCOL_VERSION).toBe(6)
   })

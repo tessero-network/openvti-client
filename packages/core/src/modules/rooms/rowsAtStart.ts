@@ -37,7 +37,7 @@ export function isRowsAtStartOn(): boolean {
 }
 
 /** The wallet record the rows are kept in: one per wallet. */
-export const ROWS_AT_START_RECORD_ID = 'keyring.rooms.rowsAtStart'
+export const ROWS_AT_START_RECORD_ID = 'openvti-client.rooms.rowsAtStart'
 
 /** How many rows are kept at most, the most recently active first. */
 export const ROWS_AT_START_MAX = 64

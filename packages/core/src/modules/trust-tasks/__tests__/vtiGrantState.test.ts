@@ -100,7 +100,7 @@ describe("the phone's own vetter standing", () => {
  * Which grant the phone acts under — the choice that used to be "whichever the
  * store returned first". A vetter re-granted after a revocation holds both, and
  * signing under the dead one produced statements the community discounted while
- * the vetter's own screens said nothing (keyring-test, 2026-09-22).
+ * the vetter's own screens said nothing (openvti-client-test, 2026-09-22).
  */
 // UI-smoothness plan, Phase 3: a vetter's desk waited for the status list on every visit with nothing kept.
 describe("the phone's own vetter standing, read locally", () => {

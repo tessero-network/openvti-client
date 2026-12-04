@@ -1,7 +1,7 @@
 {
   "title": "One-scan trigger links: conformance vectors",
   "status": "DRAFT",
-  "spec": "keyring-qr-and-links.md",
+  "spec": "openvti-client-qr-and-links.md",
   "config": {
     "now": 1791460800,
     "nowIso": "2026-10-08T12:00:00Z",

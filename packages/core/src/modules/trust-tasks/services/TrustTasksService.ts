@@ -74,11 +74,11 @@ export interface ConsumeOptions {
  * keeps no acceptance window and no duplicate record: the consequential posture's five-minute
  * window would refuse a message picked up after a longer absence. The freshness floor still
  * refuses a future-dated document and one whose validity interval is empty. Its skew is
- * Keyring's own five-minute clock allowance (the card and relationship-credential builders
+ * OpenVTI Client's own five-minute clock allowance (the card and relationship-credential builders
  * backdate by it), not the spec's typical 60 s, so a peer whose clock runs a few minutes fast is
  * not refused.
  */
-export const KEYRING_CONSUME_CHECKS: ConsumeChecks = {
+export const OPENVTI_CLIENT_CONSUME_CHECKS: ConsumeChecks = {
   ...notConsequentialChecks(),
   freshness: { ...DEFAULT_FRESHNESS, skewMs: 5 * 60_000 },
 }
@@ -110,7 +110,7 @@ export class TrustTasksService {
       now: Date.now(),
       newErrorId: () => `err-${Date.now()}-${++errorSequence}`,
       handler: options.handler as never,
-      checks: KEYRING_CONSUME_CHECKS,
+      checks: OPENVTI_CLIENT_CONSUME_CHECKS,
     })
 
     // Retain the document regardless of outcome — rejected documents are

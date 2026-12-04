@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * My devices, driven as a person would (#10; keyring-bifold #174): on a phone
+ * My devices, driven as a person would (#10; openvti-client-bifold #174): on a phone
  * already linked to an agent, open My devices and read every row, rename this
  * phone, or remove another device. For the #10 lab check: two linked phones,
  * list on both, rename one and read it from the other, remove one from the
@@ -31,7 +31,7 @@ import "./lib/cli-guard.js";
 import { execFileSync } from "node:child_process";
 
 import { dumpSource, ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { unlockIfLocked } from "./lib/flows.js";
 import { deviceKey } from "./lib/testIdKeys.js";
 import { printFailure, printSuccess } from "./lib/banner.js";

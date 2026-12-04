@@ -14,11 +14,11 @@
  * pending. A further gap the detail names when it shows: a new install holds no identity for C until it adopts its
  * agent's identities (GetCardsFromAgent renders nothing without one), so AgentGetCards may be absent altogether.
  * A failure of any kind, the driver's own start included, is the tracked row's detail, never a broken leg.
- *   E2E_APP_ID=… UDID=emulator-5572 C_DID=… C_NAME="Keyring Lab Community" node run-cards-back.mjs
+ *   E2E_APP_ID=… UDID=emulator-5572 C_DID=… C_NAME="OpenVTI Client Lab Community" node run-cards-back.mjs
  */
 import "./lib/cli-guard.js";
 import { ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
-import { makeDriver, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { communityCardKey } from "./lib/testIdKeys.js";
 import { createRows } from "./lib/rows.js";
 

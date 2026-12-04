@@ -146,9 +146,9 @@ describe('a room, on sample data', () => {
 })
 
 describe('posts', () => {
-  test('a keyring.chat/1 message shows its text, not its JSON; anything else shows as written', async () => {
+  test('a openvti-client.chat/1 message shows its text, not its JSON; anything else shows as written', async () => {
     const chat = JSON.stringify({
-      profile: 'keyring.chat/1',
+      profile: 'openvti-client.chat/1',
       eventId: EVENT_ID,
       type: 'message',
       content: { format: 'text/plain', text: 'Agenda v2 is up.' },

@@ -8,7 +8,7 @@ import PasteUrl from '../../src/screens/PasteUrl'
 import { testIdWithKey } from '../../src/utils/testable'
 import { BasicAppContext } from '../helpers/app'
 import * as helpers from '../../src/utils/helpers'
-import { KeyringLinkError } from '../../src/modules/trust-tasks/module/vtiLinks'
+import { OpenVTIClientLinkError } from '../../src/modules/trust-tasks/module/vtiLinks'
 import { deviceCodeScan } from '../../src/modules/trust-tasks/module/deviceCodeScan'
 
 const waitTimeMs = 300
@@ -99,11 +99,11 @@ describe('PasteUrl Screen', () => {
     })
   })
 
-  // keyring-bifold#139 gate: a used console invitation QR, pasted, said "URL
-  // not recognized" for a link Keyring did recognize. Ours is said in words.
-  test('a Keyring link that cannot be used says why, not "URL not recognized"', async () => {
+  // openvti-client-bifold#139 gate: a used console invitation QR, pasted, said "URL
+  // not recognized" for a link OpenVTI Client did recognize. Ours is said in words.
+  test('an OpenVTI Client link that cannot be used says why, not "URL not recognized"', async () => {
     mockConnectFromScanOrDeepLink.mockRejectedValueOnce(
-      new KeyringLinkError('This invitation has already been used, or the admin replaced it.')
+      new OpenVTIClientLinkError('This invitation has already been used, or the admin replaced it.')
     )
     const tree = render(
       <BasicAppContext>
@@ -215,12 +215,12 @@ describe('PasteUrl Screen', () => {
   })
 
   test('Paste fills the box and says what it read', async () => {
-    (Clipboard.getString as jest.Mock).mockResolvedValueOnce('keyring://vti/invite?x=1')
+    (Clipboard.getString as jest.Mock).mockResolvedValueOnce('openvti://vti/invite?x=1')
     const tree = renderScreen()
     await act(async () => {
       fireEvent.press(tree.getByTestId(testIdWithKey('PasteFromClipboard')))
     })
-    expect(tree.getByTestId(testIdWithKey('PastedUrl')).props.value).toBe('keyring://vti/invite?x=1')
+    expect(tree.getByTestId(testIdWithKey('PastedUrl')).props.value).toBe('openvti://vti/invite?x=1')
     expect(tree.getByTestId(testIdWithKey('PasteRead'))).toBeTruthy()
   })
 

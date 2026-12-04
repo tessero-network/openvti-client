@@ -4,7 +4,7 @@
  *
  * The relationship handshake announces the RCE version once per relationship,
  * and re-sending it would restart the relationship exchange. So a contact made
- * before this build learns that the other phone now speaks `keyring/chat/1.0`
+ * before this build learns that the other phone now speaks `openvti-client/chat/1.0`
  * from this separate message, which only raises the stored version.
  *
  * `reply` marks an answer to a notice, so an answer is never answered.

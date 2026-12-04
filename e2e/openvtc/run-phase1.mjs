@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // Phase 1 of the openvtc interop harness (docs/plans/openvtc-interop-harness-plan.md):
-// the real openvtc TUI as vetter, a Keyring build as applicant, every step
+// the real openvtc TUI as vetter, an OpenVTI Client build as applicant, every step
 // asserted on both sides and at the community.
 //
 //   node e2e/openvtc/run-phase1.mjs --label A|B --expect red|green \
-//     --apk <keyring apk> --udid emulator-5560 \
+//     --apk <openvti-client apk> --udid emulator-5560 \
 //     --openvtc-bin <openvtc> --openvtc-version ed13d29 \
 //     --fixture-dir ~/vti-stack/openvtc-harness --profile harness-vetter-ed13d29
 //
 // Writes runs/<run-id>/steps.jsonl (both sides' records) and report.json.
-// Expect "red" for a Keyring build without keyring-bifold#116: the statement
-// is signed and sent by openvtc, and Keyring does not accept it. "green" runs
+// Expect "red" for an OpenVTI Client build without openvti-client-bifold#116: the statement
+// is signed and sent by openvtc, and OpenVTI Client does not accept it. "green" runs
 // through to a member in the community's own list.
 
 import { execFileSync } from 'node:child_process';
@@ -25,7 +25,7 @@ import { parseArgs } from 'node:util';
 
 import { androidCaps, iosCaps } from '../lib/config.js';
 import { createSession } from '../lib/driver.js';
-import { applicant, installedHash, unlockToHome } from '../lib/keyringRoles.js';
+import { applicant, installedHash, unlockToHome } from '../lib/openvtiClientRoles.js';
 import { launchListening } from './tuiListeners.js';
 import { allMembers } from './communityMembers.js';
 import { p1OwnMember } from './p1Member.mjs';
@@ -50,15 +50,15 @@ const { values: a } = parseArgs({
     // The TUI persona that must be listening (the vetter); without it, every listener must be up.
     'tui-persona': { type: 'string' },
     'community-did': { type: 'string', default: 'did:webvh:QmdervYcngPtJnKGuZSzH2tvDe8q274cty8324G4finFnV:dids-keyring-stack.ic3.dev:keyring-test-vtc' },
-    'community-name': { type: 'string', default: 'keyring-test' },
+    'community-name': { type: 'string', default: 'openvti-client-test' },
     via: { type: 'string', default: 'deeplink' },
     'vtc-base': { type: 'string', default: 'https://vtc-keyring-test.ic3.dev/v1' },
-    'admin-credential': { type: 'string', default: path.join(process.env.HOME, 'vti-stack/keyring-test-admin-credential.json') },
+    'admin-credential': { type: 'string', default: path.join(process.env.HOME, 'vti-stack/openvti-client-test-admin-credential.json') },
     'no-install': { type: 'boolean', default: false },
     // Resume an application an earlier attempt left at the ticket step.
     'allow-in-progress': { type: 'boolean', default: false },
     // A red build must fail at this step, not anywhere: the maintainers' report is a
-    // statement signed and sent by openvtc that Keyring does not accept.
+    // statement signed and sent by openvtc that OpenVTI Client does not accept.
     'expect-fail-at': { type: 'string', default: 'awaitStatement' },
   },
 });
@@ -90,7 +90,7 @@ const apkSha = createHash('sha256')
   .digest('hex')
   .slice(0, 12);
 // --no-install: the build was installed, onboarded and linked beforehand (the
-// Keyring side's own tooling); the run only checks it is the build named.
+// OpenVTI Client side's own tooling); the run only checks it is the build named.
 if (!a['no-install']) {
   if (a.platform === 'ios') throw new Error('iOS runs need --no-install: the simulator is prepared beforehand');
   // Never on a person's own phone with the production id (prodGuard.js).
@@ -145,18 +145,18 @@ try {
   await tuiRoles.awaitRequest(tui);
   await applicant.awaitAccepted(d, {}, opts);
   const tuiCode = await tuiRoles.openSession(tui);
-  const keyringCode = (await applicant.readMatchCode(d, {}, opts)).value;
-  report.matchCode = { tui: tuiCode, keyring: keyringCode };
-  if (tuiCode !== keyringCode) throw new Error(`match codes differ: TUI ${tuiCode}, Keyring ${keyringCode}`);
+  const openvtiClientCode = (await applicant.readMatchCode(d, {}, opts)).value;
+  report.matchCode = { tui: tuiCode, 'openvti-client': openvtiClientCode };
+  if (tuiCode !== openvtiClientCode) throw new Error(`match codes differ: TUI ${tuiCode}, OpenVTI Client ${openvtiClientCode}`);
   await applicant.confirmMatch(d, { match: true }, opts);
   const { cardSentMs } = (await applicant.sendCard(d, opts)).value ?? {};
   await tuiRoles.awaitCard(tui);
   await tuiRoles.attest(tui);
   await applicant.awaitStatement(d, { cardSentMs }, opts);
   const outcome = (await applicant.apply(d, {}, opts)).value;
-  report.keyringOutcome = outcome;
+  report.openvtiClientOutcome = outcome;
   report.communityHasMember = communityListsMember();
-  if (!report.communityHasMember) throw new Error(`Keyring says "${outcome}", but the community lists no new member`);
+  if (!report.communityHasMember) throw new Error(`OpenVTI Client says "${outcome}", but the community lists no new member`);
 } catch (e) {
   failure = e;
   report.failedAt = e.record ? `${e.record.role}.${e.record.step}` : e.message.split('\n')[0];

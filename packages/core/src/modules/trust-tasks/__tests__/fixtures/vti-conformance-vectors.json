@@ -88,7 +88,7 @@
       "sessionDocumentId": "urn:uuid:session-conformance"
     }
   ],
-  "note": "Golden vectors computed by upstream code (wallet scripts/openvtc/card-verify vectors). Keyring's tests check its own functions against these; never regenerate them with Keyring's code.",
+  "note": "Golden vectors computed by upstream code (wallet scripts/openvtc/card-verify vectors). OpenVTI Client's tests check its own functions against these; never regenerate them with OpenVTI Client's code.",
   "sources": {
     "cardDigest": "dtg-credentials digest_multibase_json (lib.rs:534), via vta-sdk vetting/mod.rs digest",
     "identityCommitment": "vta-sdk vetting/card.rs identity_commitment",

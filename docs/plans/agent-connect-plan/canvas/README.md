@@ -8,7 +8,7 @@ are the checked source for the copy, and only that. Re-export when a new canvas 
 
 | # | File | Board | Size |
 |---|---|---|---|
-| 1 | `01-terminal.png` | T The terminal meanwhile (the plugin, not Keyring) | 560×340 |
+| 1 | `01-terminal.png` | T The terminal meanwhile (the plugin, not OpenVTI Client) | 560×340 |
 | 2 | `02-main.png` | 1 Connect: name, memories, what it can use them for, 4 hours | 390×1060 |
 | 3 | `03-new-memory.png` | 1b New memory: name it | 390×844 |
 | 4 | `04-scan.png` | 2 Scan the code in your terminal | 390×844 |
@@ -47,14 +47,14 @@ are the checked source for the copy, and only that. Re-export when a new canvas 
 | 37 | `37-room-agents.png` | 15 Room details: Agents in this room | 390×844 |
 | 38 | `38-room-members.png` | 16 Members: the Agents section, with another member's agent | 390×844 |
 | 39 | `39-other-agent-sheet.png` | 20a Another member taps the agent: whose it is, with proof (D30) | 390×844 |
-| 40 | `40-other-agent-unknown.png` | 20b The same tap with no proof: Keyring can't tell | 390×844 |
+| 40 | `40-other-agent-unknown.png` | 20b The same tap with no proof: OpenVTI Client can't tell | 390×844 |
 | 41 | `41-credential-give.png` | 24a Wallet: a credential's "Give to an agent" | 390×844 |
 | 42 | `42-credential-pick-agent.png` | 24c Give "Degree" to an agent: the agent and its memory | 390×844 |
 | 43 | `43-agent-add-credential.png` | 24b "Add a credential", from the agent details | 390×844 |
 | 44 | `44-give-credential.png` | 24 Give "Degree" to "Notes helper": what to share, and what it's for | 390×844 |
 | 45 | `45-share-credential.png` | 25 Approve: "Share these with "Notes helper"?" | 390×844 |
 | 46 | `46-memory-credentials.png` | 26 What a memory holds: credentials, valid and revoked | 390×844 |
-| 47 | `47-revoked-credential-chat.png` | 26b Agent chat: Keyring says a credential was revoked | 390×844 |
+| 47 | `47-revoked-credential-chat.png` | 26b Agent chat: OpenVTI Client says a credential was revoked | 390×844 |
 | 48 | `48-ask-each-time-chat.png` | P1 PROPOSED, not in the plan: the agent asks in its chat | 390×844 |
 | 49 | `49-ask-each-time-share.png` | P2 PROPOSED, not in the plan: the phone shares straight with the clinic | 390×844 |
 | 50 | `50-hcp-approve.png` | H1 Approve, the demo variant | 390×900 |

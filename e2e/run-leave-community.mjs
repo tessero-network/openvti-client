@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Leave a community from the phone (220, keyring-bifold#105): the community is
+ * Leave a community from the phone (220, openvti-client-bifold#105): the community is
  * told (members/self-remove), not only the phone. On a phone that is already a
  * member (E2E_KEEP_STATE=1, after an invite or a vetting run):
  *
@@ -13,7 +13,7 @@
  * person must be on it before and gone after a purge.
  *
  *   E2E_KEEP_STATE=1 PLATFORM=ios IOS_DEVICE_NAME="…" IOS_APP=… \
- *   KEYRING_COMMUNITY_DID=… KEYRING_COMMUNITY_REST=… KEYRING_COMMUNITY_ADMIN_CRED=… \
+ *   OPENVTI_CLIENT_COMMUNITY_DID=… OPENVTI_CLIENT_COMMUNITY_REST=… OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED=… \
  *   MEMBER_DID=… LEAVE_KEEP=purge|tombstone node run-leave-community.mjs
  */
 import "./lib/cli-guard.js";
@@ -35,7 +35,7 @@ const ADMIN = path.resolve(here, "../tsp-reference/ref-20-local-vetting/vtc-admi
 
 /** Whether the community lists this DID as a member (read-only, as its admin). */
 function communityLists(did) {
-  const { KEYRING_COMMUNITY_REST: rest, KEYRING_COMMUNITY_DID: vtc, KEYRING_COMMUNITY_ADMIN_CRED: cred } = process.env;
+  const { OPENVTI_CLIENT_COMMUNITY_REST: rest, OPENVTI_CLIENT_COMMUNITY_DID: vtc, OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED: cred } = process.env;
   if (!did || !rest || !vtc || !cred) return undefined;
   const out = execFileSync("node", [ADMIN, rest, vtc, cred, "members"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   return out.includes(did);

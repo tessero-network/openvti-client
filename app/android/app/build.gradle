@@ -116,9 +116,9 @@ android {
         applicationId "asml.bkc.harvard.wallet"
         // The push-test variant (scripts/push-test/build-android.sh,
         // docs/plans/push-notifications-plan.md §6): only a build run with
-        // -PkeyringPushTest gets its own application ID and installs beside the
+        // -PopenvtiClientPushTest gets its own application ID and installs beside the
         // release app. Every other build is unchanged.
-        if (project.hasProperty("keyringPushTest")) {
+        if (project.hasProperty("openvtiClientPushTest")) {
             applicationIdSuffix ".pushtest"
             // react-native-config finds BuildConfig by the application ID. With
             // the suffix that class does not exist (BuildConfig stays in the

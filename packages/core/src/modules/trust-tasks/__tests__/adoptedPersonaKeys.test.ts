@@ -58,7 +58,12 @@ function identities() {
 }
 type Identities = ReturnType<typeof identities>
 
-const listed = { did: PERSONA_DID, contextId: 'keyring', scid: 'Qm', serverId: 'serverless' } as unknown as VtaMintedDid
+const listed = {
+  did: PERSONA_DID,
+  contextId: 'openvti-client',
+  scid: 'Qm',
+  serverId: 'serverless',
+} as unknown as VtaMintedDid
 
 const adopt = (store: Identities, extra: Partial<Parameters<typeof adoptAgentIdentities>[0]> = {}) =>
   adoptAgentIdentities({

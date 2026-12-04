@@ -64,7 +64,7 @@ async function communityOfRequest(agent: Agent, requestId: string): Promise<stri
   const found = desk.find((r) => r.requestId === requestId)
   if (!found) {
     throw Object.assign(new Error(`no request ${requestId} on this phone`), {
-      code: 'keyring/hidden-vetter:noSuchRequest',
+      code: 'openvti-client/hidden-vetter:noSuchRequest',
     })
   }
   return found.communityDid
@@ -75,7 +75,7 @@ async function hiddenCriterionOf(agent: Agent, communityDid: string): Promise<Vt
   const criterion = await currentHiddenCriterion(agent, communityDid)
   if (!criterion) {
     throw Object.assign(new Error('this community publishes no hidden criterion'), {
-      code: 'keyring/hidden-vetter:notHiddenCommunity',
+      code: 'openvti-client/hidden-vetter:notHiddenCommunity',
     })
   }
   return criterion
@@ -86,7 +86,7 @@ async function deskFor(agent: Agent, communityDid: string): Promise<VtiVetterDes
   const persona = await new GenericRecordsIdentityStore(agent).getPersona(communityDid)
   if (!persona) {
     throw Object.assign(new Error('no persona for this community'), {
-      code: 'keyring/hidden-vetter:noPersona',
+      code: 'openvti-client/hidden-vetter:noPersona',
     })
   }
   return new VtiVetterDesk(
@@ -163,7 +163,7 @@ const seam: HiddenVetterSeam = {
     const parameters = publishedOf(criterion)
     if (!parameters) {
       throw Object.assign(new Error('this community no longer publishes hidden vetting'), {
-        code: 'keyring/hidden-vetter/attest:noParameters',
+        code: 'openvti-client/hidden-vetter/attest:noParameters',
       })
     }
 
@@ -179,7 +179,7 @@ const seam: HiddenVetterSeam = {
       const current = criterion.requirementsDigest
       if (current && meta.requirementsDigest && current !== meta.requirementsDigest) {
         throw Object.assign(new Error('the community changed what it asks since this application was made'), {
-          code: 'keyring/hidden-vetter/attest:requirementsChanged',
+          code: 'openvti-client/hidden-vetter/attest:requirementsChanged',
         })
       }
       return client.pcsAttest({ contextId, community: communityDid, parameters, applicantId, meta })

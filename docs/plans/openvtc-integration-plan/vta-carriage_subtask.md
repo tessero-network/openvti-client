@@ -64,7 +64,7 @@ minutes waiting on a device's decision, but runs immediately when policy
 allows it outright — this is a real always-on decision loop. It is also,
 today, scoped entirely to Trust Tasks addressed to *your own* VTA: keys, ACL,
 vault, config, credential issuance/verification, DID management, community
-join. **Nothing anywhere — not in Keyring, not upstream — routes a
+join. **Nothing anywhere — not in OpenVTI Client, not upstream — routes a
 peer-to-peer relationship or witness exchange through it.**
 [`trust_tasks_subtask.md`](./trust_tasks_subtask.md) §8.5 already found why:
 `openvtc`'s relationship protocol predates Trust Tasks (built Feb–Jun 2026)
@@ -72,7 +72,7 @@ and was simply never migrated, unlike the sibling VMC membership flow built
 alongside it in the same codebase, which was. This is a real, unbuilt gap —
 named and delegated by the DTG Core Credentials specification itself to "the
 governing VTC/VTN," and the Trust Tasks framework editor has personally
-invited Keyring to co-author the missing specification
+invited OpenVTI Client to co-author the missing specification
 (dtgwg-trust-tasks-tf#173). This document is that contribution's topology and
 authorization half; the wire-shape half is already mostly done in
 `trust_tasks_subtask.md` §4 Layer A/C.
@@ -95,7 +95,7 @@ what they say; this document adds the layer between them.
 **Decentralized stays first-class by construction, not by fallback.** Nothing
 in this design requires a VTA to exist — the discovery ladder in §4 tries a
 VTA-delegate address and, absent one, addresses the counterparty's persona
-directly, exactly as `openvtc` and Keyring's current bifold VRC module do
+directly, exactly as `openvtc` and OpenVTI Client's current bifold VRC module do
 today. A user who never enrols with a VTA loses nothing; they simply never
 populate the "VTA-delegate" branch of that ladder, for themselves or as seen
 by anyone resolving their identity.
@@ -146,7 +146,7 @@ different and weaker kind of constraint.
 honestly this time:** the DTG-credential/VP-construction logic (JCS
 canonicalization, `eddsa-jcs-2022` proofs, VRC/VWC shape assembly,
 outcome-evidence pairing per `trust_tasks_subtask.md` §4.6) already lives in
-the PNM — Keyring's bifold VRC module, `pnm-core`, `openvtc-core`. Porting it
+the PNM — OpenVTI Client's bifold VRC module, `pnm-core`, `openvtc-core`. Porting it
 into `vta-service` would mean a second, independently-audited implementation
 of crypto-critical logic with no capability gain for the case that most needs
 "always on" (locally-witnessed exchange, which the physical constraint rules
@@ -341,7 +341,7 @@ this list.
 ## 8. What changes in `openvtc`
 
 Scoped down deliberately, per the research: `openvtc` needs **no** VTA-hosting
-capability and **no** daemon mode for this design to work, because Keyring's
+capability and **no** daemon mode for this design to work, because OpenVTI Client's
 own PNM — not `openvtc` — is what will exercise the VTA-mediated path. Its
 only role here is remaining a valid **decentralized-mode** interop
 counterparty:
@@ -360,7 +360,7 @@ counterparty:
    for the VTA-mediated path. Foreseeable if `openvtc` itself later wants to
    demonstrate always-on behavior, but not on this plan's critical path.
 
-## 9. What changes in Keyring
+## 9. What changes in OpenVTI Client
 
 1. **The discovery ladder (§4), client-side** — lands wherever `pnm_cnm_subtask.md`
    §3 ends up putting PNM relationship logic (the `pnm-core`-derived

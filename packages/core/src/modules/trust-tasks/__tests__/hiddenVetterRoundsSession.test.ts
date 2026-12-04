@@ -174,7 +174,7 @@ describe('never bound to another DID', () => {
       return fn(OTHER)
     })
     await expect(enrolVetter(fakeAgent(), COMMUNITY, criterion)).rejects.toMatchObject({
-      code: 'keyring/hidden-vetter:noIdentity',
+      code: 'openvti-client/hidden-vetter:noIdentity',
     })
     expect(mockPcsRootRequest).not.toHaveBeenCalled()
     expect(mockAsk).not.toHaveBeenCalled()
@@ -183,7 +183,7 @@ describe('never bound to another DID', () => {
   it('no persona for the community: says so, and signs nothing in', async () => {
     mockPersona = undefined
     await expect(enrolVetter(fakeAgent(), COMMUNITY, criterion)).rejects.toMatchObject({
-      code: 'keyring/hidden-vetter:noPersona',
+      code: 'openvti-client/hidden-vetter:noPersona',
     })
     expect(mockHolding).not.toHaveBeenCalled()
     expect(mockAsk).not.toHaveBeenCalled()
@@ -208,7 +208,7 @@ describe('a round inside a hold', () => {
     const inner = jest.fn(async () => 'inner')
     await expect(
       asVetter(fakeAgent(), COMMUNITY, () => asVetter(fakeAgent(), COMMUNITY, inner, other), vetter)
-    ).rejects.toMatchObject({ code: 'keyring/hidden-vetter:noPersona' })
+    ).rejects.toMatchObject({ code: 'openvti-client/hidden-vetter:noPersona' })
     expect(inner).not.toHaveBeenCalled()
     expect(mockSession.heldAs).toEqual([VETTER])
   })
@@ -221,7 +221,7 @@ describe('a round inside a hold', () => {
   })
 
   it('a round that fails lets go too: the next round reads the store again', async () => {
-    const failed = Object.assign(new Error('refused'), { code: 'keyring/hidden-vetter:noIdentity' })
+    const failed = Object.assign(new Error('refused'), { code: 'openvti-client/hidden-vetter:noIdentity' })
     await expect(asVetter(fakeAgent(), COMMUNITY, async () => Promise.reject(failed))).rejects.toBe(failed)
     mockHolding.mockRejectedValueOnce(new Error('sign-in failed'))
     await expect(asVetter(fakeAgent(), COMMUNITY, async () => undefined)).rejects.toThrow('sign-in failed')

@@ -14,8 +14,8 @@ fin() {
   [ -n "${C_MEDIATOR_HOST:-}" ] && for t in iptables ip6tables; do adb -s $E shell $t -D OUTPUT -d "$C_MEDIATOR_HOST" -j REJECT >/dev/null 2>&1; done
   # IN-258's hosts-file cut (run-card-status.mjs removes its lines itself; this is for a driver that was killed, or a
   # stopped leg: fin runs on exit and on TERM/INT, leg_begin's traps). Then its earlier server-name rules, as before.
-  adb -s $E shell "sed -i '/# keyring-gate-cut\$/d' /system/etc/hosts" >/dev/null 2>&1
-  echo "  hosts after cleanup: $(adb -s $E shell md5sum /system/etc/hosts 2>/dev/null | awk '{print $1}') · keyring-gate-cut lines left: $(adb -s $E shell grep -c keyring-gate-cut /system/etc/hosts 2>/dev/null | tr -d '\r')"
+  adb -s $E shell "sed -i '/# openvti-client-gate-cut\$/d' /system/etc/hosts" >/dev/null 2>&1
+  echo "  hosts after cleanup: $(adb -s $E shell md5sum /system/etc/hosts 2>/dev/null | awk '{print $1}') · openvti-client-gate-cut lines left: $(adb -s $E shell grep -c openvti-client-gate-cut /system/etc/hosts 2>/dev/null | tr -d '\r')"
   # IN-258's cut of the status-list host (run-card-status.mjs puts it back itself; this is for a driver that was killed).
   local h; for h in $(grep -oE '^STATUS_BLOCK_HOST [^ ]+' "$LEG_DIR/card.out" 2>/dev/null | awk '{print $2}' | sort -u); do for t in iptables ip6tables; do
     adb -s $E shell $t -D OUTPUT -p tcp -m string --string "$h" --algo bm -j REJECT --reject-with tcp-reset >/dev/null 2>&1; adb -s $E shell $t -D OUTPUT -d "$h" -j REJECT >/dev/null 2>&1; done; done

@@ -237,7 +237,7 @@ describe("the controller, on Jordan's phone", () => {
         taskType: 'https://trusttasks.org/spec/vault/credentials/present/0.1',
         payloadDigest: DIGEST,
         requester: 'did:peer:2.sams-phone',
-        approverSet: 'keyring-trusted-approvers',
+        approverSet: 'openvti-client-trusted-approvers',
         minApprovals: 1,
         expiresAt: '2099-01-01T00:00:00Z',
       },

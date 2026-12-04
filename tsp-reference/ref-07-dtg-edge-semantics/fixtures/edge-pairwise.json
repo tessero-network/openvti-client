@@ -1,5 +1,5 @@
 {
-  "description": "A Keyring-style DTG edge: two self-issued VRC halves under pairwise did:peer:2 identifiers (R-DIDs). This is the shape the Keyring wallet emits today (bifold/packages/core/src/modules/vrc/credentialTypes.ts) and the shape of the spec's own §VRC example (spec/body.md:209-222 @ fc2276b). Proofs are REAL eddsa-jcs-2022 Ed25519 signatures over deterministic test keys (sign-fixtures.mjs), verified by run.mjs Check 0. For an edge minted by the actual Credo exchange, see edge-pairwise-captured.json.",
+  "description": "An OpenVTI Client-style DTG edge: two self-issued VRC halves under pairwise did:peer:2 identifiers (R-DIDs). This is the shape the OpenVTI Client wallet emits today (bifold/packages/core/src/modules/vrc/credentialTypes.ts) and the shape of the spec's own §VRC example (spec/body.md:209-222 @ fc2276b). Proofs are REAL eddsa-jcs-2022 Ed25519 signatures over deterministic test keys (sign-fixtures.mjs), verified by run.mjs Check 0. For an edge minted by the actual Credo exchange, see edge-pairwise-captured.json.",
   "declaredScopes": {
     "half1": "pairwise",
     "half2": "pairwise"

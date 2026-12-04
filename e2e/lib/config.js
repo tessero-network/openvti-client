@@ -70,7 +70,7 @@ export const IOS_APP =
   process.env.IOS_APP ||
   path.join(
     repoRoot,
-    "app/ios/build/e2e-dd/Build/Products/Debug-iphonesimulator/KeyRing.app"
+    "app/ios/build/e2e-dd/Build/Products/Debug-iphonesimulator/OpenVTIClient.app"
   );
 
 export const ANDROID_AVD = process.env.ANDROID_AVD || "Pixel_8_API_33";
@@ -95,7 +95,7 @@ export const IOS_DEVICE_APP =
   process.env.IOS_DEVICE_APP ||
   path.join(
     repoRoot,
-    "app/ios/build/device-dd/Build/Products/Debug-iphoneos/KeyRing.app"
+    "app/ios/build/device-dd/Build/Products/Debug-iphoneos/OpenVTIClient.app"
   );
 
 // UiAutomator2 waits for the UI thread to go "idle" before every action; RN
@@ -221,7 +221,7 @@ export function androidDeviceCaps(udid) {
  * passes its own path, as the two-device runners do.
  */
 const WDA_DERIVED_DATA_BASE =
-  process.env.WDA_DERIVED_DATA || path.join(os.homedir(), "Library/Developer/Xcode/DerivedData/keyring-wda");
+  process.env.WDA_DERIVED_DATA || path.join(os.homedir(), "Library/Developer/Xcode/DerivedData/openvti-client-wda");
 const REBUILD_WDA = process.env.E2E_REBUILD_WDA === "1";
 
 /** Is this platform's WDA already built in `derivedDataPath`? */

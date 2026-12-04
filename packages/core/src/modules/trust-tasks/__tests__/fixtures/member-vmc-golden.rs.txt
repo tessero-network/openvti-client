@@ -1,5 +1,5 @@
 // Prints a community grant and the member acknowledgement dtg-credentials 0.13
-// mints for it (the library VTI 49f5f1be verifies with), for Keyring's golden test.
+// mints for it (the library VTI 49f5f1be verifies with), for OpenVTI Client's golden test.
 use chrono::TimeZone;
 use dtg_credentials::{DTGCredential, IssuerScope};
 use serde_json::{json, Value};

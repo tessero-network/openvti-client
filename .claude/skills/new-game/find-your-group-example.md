@@ -10,11 +10,11 @@ game, this is exactly the shape to start from.
 ## What the game is
 
 Find Your Group is a party/mixer game for an event where everyone already
-has (or installs) the Keyring app.
+has (or installs) the OpenVTI Client app.
 
 One person — the host — runs the "gamemaster": a laptop showing a control
 page with a QR code. Everyone else connects to it, the same way they'd
-connect to any Keyring witness at any other event.
+connect to any OpenVTI Client witness at any other event.
 
 Once enough people have joined, the host picks how many groups to split into
 and clicks one button. Behind the scenes, everyone gets randomly assigned to
@@ -22,7 +22,7 @@ a group — but **nobody is told who else is in their group.** You only ever
 learn your own group number, in private.
 
 From there, it plays like a structured icebreaker: you go around the room
-making ordinary Keyring connections with people near you, the same way you'd
+making ordinary OpenVTI Client connections with people near you, the same way you'd
 exchange a card with anyone. The instant you connect with someone, your app
 tells you — right on their trading card — whether they're in your group
 ("🎉 TEAMMATE") or not ("NOT YOUR GROUP"). You don't find out any other way;
@@ -40,7 +40,7 @@ after the event.
 
 ## How you'd build it
 
-Nothing about the underlying Keyring connection or credential exchange needs
+Nothing about the underlying OpenVTI Client connection or credential exchange needs
 to change. Everything below is new code layered on top, split across the two
 halves of the system: the witness (which the host runs) and the wallet (the
 app everyone else uses).

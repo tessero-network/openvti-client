@@ -1,8 +1,8 @@
-# ref-06v1b — the binding through the real Keyring mediator
+# ref-06v1b — the binding through the real OpenVTI Client mediator
 
 Escalation of [ref-06v1](../ref-06v1-didcomm-v1-binding/): same document, same
 binding, but the network is back. Two Credo 0.6.3 agents each **enrol with the
-production Keyring mediator** (`credo-mediator.asml.berkmancenter.org`), the
+production OpenVTI Client mediator** (`credo-mediator.asml.berkmancenter.org`), the
 connection between them is mediator-routed, and the Trust Task document rides
 the full real path: sender → HTTPS/WSS to the mediator → store-and-forward →
 receiver's implicit-pickup session. 7 checks.

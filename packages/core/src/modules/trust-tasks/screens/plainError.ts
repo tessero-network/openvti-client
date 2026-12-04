@@ -81,8 +81,8 @@ const JOIN_REFUSALS: Record<string, string> = {
  * not shown (`directoryDisclosure`). Neither is worth retrying as it stands.
  */
 const DIRECTORY_FAILURES: Record<string, string> = {
-  'keyring/join/disclosureMalformed': 'Errors.DirectoryUnreadable',
-  'keyring/join/disclosureNotShown': 'Errors.DirectoryNotShown',
+  'openvti-client/join/disclosureMalformed': 'Errors.DirectoryUnreadable',
+  'openvti-client/join/disclosureNotShown': 'Errors.DirectoryNotShown',
 }
 
 /**

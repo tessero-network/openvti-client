@@ -1,4 +1,4 @@
-# Keyring & Witness Capabilities
+# OpenVTI Client & Witness Capabilities
 
 ## Key Definitions
 
@@ -31,9 +31,9 @@ Our approach is guided by these principles:
 - **Interoperability**: Identity credentials are portable and usable across systems and services
 - **Minimum Disclosure**: Share only the information necessary to complete verification tasks
 
-## About Keyring
+## About OpenVTI Client
 
-Keyring is an open-source digital wallet developed at the Applied Social Media Lab (ASML) at Harvard's Berkman Klein Center. It enables individuals to:
+OpenVTI Client is an open-source digital wallet developed at the Applied Social Media Lab (ASML) at Harvard's Berkman Klein Center. It enables individuals to:
 
 - Create and manage decentralized identifiers (DIDs)
 - Store verifiable credentials securely on their device
@@ -43,7 +43,7 @@ Keyring is an open-source digital wallet developed at the Applied Social Media L
 
 ### The Two-Layer Trust System
 
-Keyring enables a two-layer approach to digital identity:
+OpenVTI Client enables a two-layer approach to digital identity:
 
 1. **Proof-of-Personhood Credentials**: Establish unique human identity through peer-to-peer verification
 2. **Verifiable Relationship Credentials**: Enable trusted social and professional relationships within the network
@@ -88,7 +88,7 @@ This mitigates risks of device theft, unauthorized access, or impersonation.
 1. **Connect to Witness**: Scan the QR code to establish a DIDComm connection
 2. **Meet Someone**: Find another participant you want to connect with
 3. **Scan Each Other's QR Codes**: Exchange connection invitations
-4. **Exchange Credentials**: Keyring automatically creates relationship credentials
+4. **Exchange Credentials**: OpenVTI Client automatically creates relationship credentials
 5. **Witness Verification**: The witness verifies the exchange and issues VWCs to both parties
 
 ## Security & Privacy
@@ -108,7 +108,7 @@ This mitigates risks of device theft, unauthorized access, or impersonation.
 
 ## Ecosystem Alignment
 
-Keyring is designed to interoperate with broader decentralized identity and trust ecosystems:
+OpenVTI Client is designed to interoperate with broader decentralized identity and trust ecosystems:
 
 - Linux Foundation Decentralized Trust
 - First Person Project
@@ -116,12 +116,12 @@ Keyring is designed to interoperate with broader decentralized identity and trus
 
 ## Open Source & Technical Foundation
 
-Keyring is Apache 2.0 licensed open source software, built with React Native to support both iOS and Android.
+OpenVTI Client is Apache 2.0 licensed open source software, built with React Native to support both iOS and Android.
 
 **Source Code:**
 
-- [Keyring Wallet](https://github.com/berkmancenter/keyring-wallet) – The wallet interface and user experience
-- [Keyring Bifold](https://github.com/berkmancenter/keyring-bifold) – Core logic and reusable components
+- [OpenVTI Client Wallet](https://github.com/tessero-network/openvti-client) – The wallet interface and user experience
+- [OpenVTI Client Bifold](https://github.com/tessero-network/openvti-client) – Core logic and reusable components
 
 The application builds on proven open source foundations:
 

@@ -23,7 +23,7 @@ import type { ClaimedSignIn } from '../module/oobSignIn'
 import type { ProvedSignIn, SignInSteps } from '../module/signInSteps'
 import type { ClaimedVta } from '../module/vtaClaim'
 import type { VtaClaimSteps } from '../module/vtaClaimSteps'
-import { myAgentLinkParams, routeKeyringAgentLink, type MyAgentDestination } from '../module/vtiLinks'
+import { myAgentLinkParams, routeOpenVTIClientAgentLink, type MyAgentDestination } from '../module/vtiLinks'
 import { SignInIds } from '../screens/SignIn.ids'
 import { VtaClaimIds } from '../screens/VtaClaim.ids'
 
@@ -130,7 +130,7 @@ const focused = (state: any): { name: string; params?: { link?: string } } => {
 /** A scan, as the scanner and TabStack.tsx navigate it. */
 const scan = (navRef: React.RefObject<any>, code: string) =>
   act(async () => {
-    await routeKeyringAgentLink(code, {} as never, (destination: MyAgentDestination) =>
+    await routeOpenVTIClientAgentLink(code, {} as never, (destination: MyAgentDestination) =>
       navRef.current.navigate('TabStack', { screen: TabStacks.MyAgentStack, params: myAgentLinkParams(destination) })
     )
   })

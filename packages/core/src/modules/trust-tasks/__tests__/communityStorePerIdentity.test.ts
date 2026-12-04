@@ -105,7 +105,7 @@ describe('records kept by community alone, before', () => {
     records.push({
       id: `legacy-${m.personaDid}`,
       content: { ...m },
-      tags: { recordType: 'keyring/vti-community', kind: 'membership', key: m.communityDid },
+      tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: m.communityDid },
       createdAt: new Date(0),
     })
 
@@ -116,7 +116,9 @@ describe('records kept by community alone, before', () => {
     expect((await store.getMembership(C))?.vmc.id).toBe('urn:vmc:a')
 
     await store.saveMembership({ ...membership(ME_AT_A, 'urn:vmc:a'), role: 'admin' })
-    const kept = records.filter((r) => r.tags.recordType === 'keyring/vti-community' && r.tags.kind === 'membership')
+    const kept = records.filter(
+      (r) => r.tags.recordType === 'openvti-client/vti-community' && r.tags.kind === 'membership'
+    )
     expect(kept.map((r) => r.tags.key)).toEqual([`${ME_AT_A}|${C}`])
     expect((await store.getMembership(C))?.role).toBe('admin')
   })

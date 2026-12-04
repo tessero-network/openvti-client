@@ -219,11 +219,11 @@ describe('quietly', () => {
 
   it('keeps the failure code for a screen to word, and clears it after a round that finishes', async () => {
     mockDraw.mockRejectedValueOnce(
-      Object.assign(new Error('bound to another DID'), { code: 'keyring/hidden-vetter:memberMismatch' })
+      Object.assign(new Error('bound to another DID'), { code: 'openvti-client/hidden-vetter:memberMismatch' })
     )
     const d = desk()
     await d.keepHiddenVetterReady('request')
-    expect(d.hiddenVetterBlockedBy).toBe('keyring/hidden-vetter:memberMismatch')
+    expect(d.hiddenVetterBlockedBy).toBe('openvti-client/hidden-vetter:memberMismatch')
     await d.keepHiddenVetterReady('request')
     expect(d.hiddenVetterBlockedBy).toBeUndefined()
   })

@@ -13,7 +13,7 @@ import type { Agent } from '@credo-ts/core'
 import { getChatEventRepository } from './ChatModule'
 import type { ChatEventRecord } from './records/ChatEventRecord'
 
-const SEEN_METADATA_KEY = '_keyring/chatSeen'
+const SEEN_METADATA_KEY = '_openvti_client/chatSeen'
 
 /** When the chat marked this message seen (epoch ms), or undefined if it never did. */
 export function seenAt(record: ChatEventRecord): number | undefined {

@@ -44,7 +44,7 @@ const id = (key: string) => testIdWithKey(key)
 const cardOf = (did: string) => id(`AgentCommunityCard_${communityCardKey(did)}`)
 
 const persona = (communityDid: string, vtaDid: string): Rec => ({
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: {
     communityDid,
     vtaDid,
@@ -56,7 +56,7 @@ const persona = (communityDid: string, vtaDid: string): Rec => ({
   },
 })
 const membership = (communityDid: string): Rec => ({
-  tags: { recordType: 'keyring/vti-community', kind: 'membership', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: communityDid },
   content: {
     communityDid,
     personaDid: `${communityDid}:p`,
@@ -251,7 +251,7 @@ describe('the agent home paints only the state it is in', () => {
 // join not read yet, an applicant whose request was already sent was offered "Continue vetting" until it was.
 describe("the agent home's next step", () => {
   const submission = (communityDid: string): Rec => ({
-    tags: { recordType: 'keyring/vti-community', kind: 'submission', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-community', kind: 'submission', key: communityDid },
     content: { communityDid, sentAt: '2026-09-23T00:00:00Z', withInvitation: false, via: 'join' },
   })
   const primaryOf = (did: string) => id(`AgentCommunityPrimary_${communityCardKey(did)}`)

@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // Phase 2 of the openvtc interop harness (docs/plans/openvtc-interop-harness-plan.md):
-// the mirror of Phase 1 — a Keyring build as VETTER, the real openvtc TUI as
+// the mirror of Phase 1 — an OpenVTI Client build as VETTER, the real openvtc TUI as
 // APPLICANT, every step asserted on both sides and at the community. The gate
 // runs it from e2e/gate/legs/p2.sh.
 //
 //   node e2e/openvtc/run-phase2.mjs --label A \
-//     --apk <keyring apk or .app> --platform ios --udid <seated vetter sim> --no-install \
-//     --vetter-did <the Keyring vetter's persona DID on C> \
+//     --apk <openvti-client apk or .app> --platform ios --udid <seated vetter sim> --no-install \
+//     --vetter-did <the OpenVTI Client vetter's persona DID on C> \
 //     --openvtc-bin <openvtc> --openvtc-version ed13d29 \
 //     --fixture-dir ~/vti-stack/openvtc-applicant --profile harness-applicant-ed13d29 \
 //     --community-did <C> --vtc-base <C's REST base> --admin-credential <C's admin credential>
 //
-// The Keyring side is a SEATED vetter of the community: installed, linked and
+// The OpenVTI Client side is a SEATED vetter of the community: installed, linked and
 // granted beforehand (the community's vetter grant to --vetter-did); the run
 // only checks it is the build named, and (with --vetter-did) that the
 // community lists a live grant for it.
@@ -26,13 +26,13 @@
 //
 // Rows (lib/rows.js; each needs the one before it, the first two stand alone):
 //   p2-tui-applicant-ready  the TUI persona exists, listens, has an application to C and wears a face
-//   p2-vetter-seated        Keyring's desk opens (a seat on C), and C lists a live vetter grant for --vetter-did
-//   p2-ticket-issued        Keyring cuts a ticket; the TUI pastes it and sends its request
-//   p2-request-received     Keyring's desk shows the request; the TUI shows it accepted
-//   p2-session-opened       Keyring opens the session; both show the same match code; Keyring says they match
-//   p2-card-received        the TUI sends its card; Keyring's desk shows its claim
-//   p2-statement-signed     Keyring signs and sends the statement; the TUI receives it
-//   p2-keyring-vets         the TUI joins with the statement, and C's own member list holds the persona's DID
+//   p2-vetter-seated        OpenVTI Client's desk opens (a seat on C), and C lists a live vetter grant for --vetter-did
+//   p2-ticket-issued        OpenVTI Client cuts a ticket; the TUI pastes it and sends its request
+//   p2-request-received     OpenVTI Client's desk shows the request; the TUI shows it accepted
+//   p2-session-opened       OpenVTI Client opens the session; both show the same match code; OpenVTI Client says they match
+//   p2-card-received        the TUI sends its card; OpenVTI Client's desk shows its claim
+//   p2-statement-signed     OpenVTI Client signs and sends the statement; the TUI receives it
+//   p2-openvti-client-vets         the TUI joins with the statement, and C's own member list holds the persona's DID
 // Exit codes: 0 every row passed or was skipped as asked, 3 a row failed, 1 the
 // run broke outside its rows (no session, the wrong build, no TUI).
 //
@@ -54,7 +54,7 @@ import { parseArgs } from 'node:util';
 
 import { androidCaps, iosCaps } from '../lib/config.js';
 import { createSession } from '../lib/driver.js';
-import { installedHash, unlockToHome, vetter } from '../lib/keyringRoles.js';
+import { installedHash, unlockToHome, vetter } from '../lib/openvtiClientRoles.js';
 import { createRows } from '../lib/rows.js';
 import { awaitListener, launchListening } from './tuiListeners.js';
 import { allMembers } from './communityMembers.js';
@@ -77,11 +77,11 @@ const { values: a } = parseArgs({
     'fixture-dir': { type: 'string' },
     profile: { type: 'string' },
     'community-did': { type: 'string', default: 'did:webvh:QmdervYcngPtJnKGuZSzH2tvDe8q274cty8324G4finFnV:dids-keyring-stack.ic3.dev:keyring-test-vtc' },
-    'community-name': { type: 'string', default: 'keyring-test' },
+    'community-name': { type: 'string', default: 'openvti-client-test' },
     'vtc-base': { type: 'string', default: 'https://vtc-keyring-test.ic3.dev/v1' },
-    'admin-credential': { type: 'string', default: path.join(process.env.HOME, 'vti-stack/keyring-test-admin-credential.json') },
+    'admin-credential': { type: 'string', default: path.join(process.env.HOME, 'vti-stack/openvti-client-test-admin-credential.json') },
     'no-install': { type: 'boolean', default: false },
-    // The Keyring vetter's persona DID on the community: with it, p2-vetter-seated
+    // The OpenVTI Client vetter's persona DID on the community: with it, p2-vetter-seated
     // also asks the community for a live vetter grant to it.
     'vetter-did': { type: 'string' },
     // The TUI applicant: a new persona by name, or an existing one by label + DID.
@@ -103,9 +103,9 @@ if (!['android', 'ios'].includes(a.platform)) throw new Error('--platform androi
 a['openvtc-bin'] ??= path.join(os.homedir(), 'vti-stack/bin/openvtc');
 for (const k of ['label', 'apk', 'openvtc-bin', 'openvtc-version', 'fixture-dir', 'profile']) if (!a[k]) throw new Error(`--${k} is required`);
 if (!['red', 'green'].includes(a.expect)) throw new Error('--expect red|green');
-// The Keyring vetter needs a vetter grant from the community, which only its
+// The OpenVTI Client vetter needs a vetter grant from the community, which only its
 // own tooling sets up (onboard, link, grant): a fresh install could not vet.
-if (!a['no-install']) throw new Error('--no-install is required: the Keyring vetter is installed, linked and granted beforehand');
+if (!a['no-install']) throw new Error('--no-install is required: the OpenVTI Client vetter is installed, linked and granted beforehand');
 if (Boolean(a['persona-label']) !== Boolean(a['persona-did'])) throw new Error('--persona-label and --persona-did go together (reuse), or neither (a new persona)');
 
 const ADMIN = fileURLToPath(new URL('../../tsp-reference/ref-20-local-vetting/vtc-admin.mjs', import.meta.url));
@@ -120,7 +120,7 @@ const report = { runId, phase: 2, label: a.label, expect: a.expect, startedAt, o
 const say = (m) => console.log(`[phase2 ${a.label}] ${m}`);
 
 // Each row needs the one before it; the TUI's setup and the vetter's seat stand alone.
-const ROWS = ['p2-tui-applicant-ready', 'p2-vetter-seated', 'p2-ticket-issued', 'p2-request-received', 'p2-session-opened', 'p2-card-received', 'p2-statement-signed', 'p2-keyring-vets'];
+const ROWS = ['p2-tui-applicant-ready', 'p2-vetter-seated', 'p2-ticket-issued', 'p2-request-received', 'p2-session-opened', 'p2-card-received', 'p2-statement-signed', 'p2-openvti-client-vets'];
 const rows = createRows({
   label: 'p2',
   needs: {
@@ -129,7 +129,7 @@ const rows = createRows({
     'p2-session-opened': ['p2-request-received'],
     'p2-card-received': ['p2-session-opened'],
     'p2-statement-signed': ['p2-card-received'],
-    'p2-keyring-vets': ['p2-statement-signed'],
+    'p2-openvti-client-vets': ['p2-statement-signed'],
   },
 });
 
@@ -216,7 +216,7 @@ try {
     report.persona = { label: personaLabel, did: personaDid, reused: Boolean(a['persona-did']) };
     say(`persona ${personaDid}`);
     report.requirements = (await tuiRoles.startApplication(tui, { communityDid: a['community-did'], personaDid, personaLabel })).requires;
-    // The card is read from the face the application wears, and the Keyring
+    // The card is read from the face the application wears, and the OpenVTI Client
     // vetter's session asks for name.legal. Faces are the holder's (any context);
     // wearing one binds it in the application's own context, so chooseFace comes
     // after startApplication. --face wears an existing face instead of making one.
@@ -226,7 +226,7 @@ try {
     return { ok: true, detail: `persona ${report.persona.reused ? 'reused' : 'minted'}${report.personaListenerAt === 'relaunched' ? ' (TUI relaunched for its listener)' : ''}, application to ${a['community-name']}, face "${face}"` };
   });
 
-  // The seat: Keyring's desk opens (it waits for "You vet for"), and the community itself lists the grant.
+  // The seat: OpenVTI Client's desk opens (it waits for "You vet for"), and the community itself lists the grant.
   await step('p2-vetter-seated', async () => {
     // A new session relaunches the app onto its PIN screen.
     await unlockToHome(d);
@@ -234,49 +234,49 @@ try {
     if (!a['vetter-did']) return { ok: true, detail: `desk open ("${youVetFor.slice(0, 60)}"); the community's grant not checked (no --vetter-did)` };
     const live = vetterGrants().filter((v) => v.memberDid === a['vetter-did'] && v.live && !v.revoked);
     return live.length
-      ? { ok: true, detail: `desk open ("${youVetFor.slice(0, 60)}"); C lists a live vetter grant for the Keyring vetter` }
-      : { ok: false, detail: `desk open, but C lists no live vetter grant for the Keyring vetter (…${a['vetter-did'].slice(-24)})` };
+      ? { ok: true, detail: `desk open ("${youVetFor.slice(0, 60)}"); C lists a live vetter grant for the OpenVTI Client vetter` }
+      : { ok: false, detail: `desk open, but C lists no live vetter grant for the OpenVTI Client vetter (…${a['vetter-did'].slice(-24)})` };
   });
 
   await step('p2-ticket-issued', async () => {
     const ticketLink = (await vetter.issueTicket(d, opts)).value;
     say(`ticket ${ticketLink.slice(0, 60)}…`);
     report.vetterDid = await tuiRoles.requestVetter(tui, { ticketLink, personaDid });
-    return { ok: true, detail: `Keyring issued a ticket (${ticketLink.length} chars); the TUI sent its request` };
+    return { ok: true, detail: `OpenVTI Client issued a ticket (${ticketLink.length} chars); the TUI sent its request` };
   });
 
   await step('p2-request-received', async () => {
     await vetter.awaitRequest(d, {}, opts);
     const accepted = await tuiRoles.awaitAccepted(tui, { personaDid, debugLog });
-    return { ok: true, detail: `Keyring's desk shows the request; the TUI reads "${String(accepted ?? '').slice(0, 80)}"` };
+    return { ok: true, detail: `OpenVTI Client's desk shows the request; the TUI reads "${String(accepted ?? '').slice(0, 80)}"` };
   });
 
   await step('p2-session-opened', async () => {
-    const keyringCode = (await vetter.openSession(d, opts)).value;
+    const openvtiClientCode = (await vetter.openSession(d, opts)).value;
     const tuiCode = await tuiRoles.awaitSession(tui, { personaDid, debugLog });
-    report.matchCode = { keyring: keyringCode, tui: tuiCode };
+    report.matchCode = { 'openvti-client': openvtiClientCode, tui: tuiCode };
     // The two read their codes to each other: the vetter says whether they match.
-    await vetter.confirmMatch(d, { match: tuiCode === keyringCode }, opts);
-    if (tuiCode !== keyringCode) return { ok: false, detail: `match codes differ: Keyring ${keyringCode}, TUI ${tuiCode}` };
-    return { ok: true, detail: 'both show the same match code; Keyring confirmed it' };
+    await vetter.confirmMatch(d, { match: tuiCode === openvtiClientCode }, opts);
+    if (tuiCode !== openvtiClientCode) return { ok: false, detail: `match codes differ: OpenVTI Client ${openvtiClientCode}, TUI ${tuiCode}` };
+    return { ok: true, detail: 'both show the same match code; OpenVTI Client confirmed it' };
   });
 
   await step('p2-card-received', async () => {
     report.card = await tuiRoles.sendCard(tui, { personaDid, matchCode: report.matchCode.tui });
     const claim = (await vetter.awaitCard(d, {}, opts)).value ?? '';
-    report.cardClaimOnKeyring = claim;
+    report.cardClaimOnOpenVTIClient = claim;
     const named = report.face?.legalName ? `; legal name shown: ${claim.includes(report.face.legalName) ? 'yes' : 'no'}` : '';
-    return { ok: true, detail: `the TUI sent its card; Keyring's desk shows "${claim.slice(0, 80)}"${named}` };
+    return { ok: true, detail: `the TUI sent its card; OpenVTI Client's desk shows "${claim.slice(0, 80)}"${named}` };
   });
 
   await step('p2-statement-signed', async () => {
     const issued = (await vetter.attest(d, opts))?.observed?.statementIssued ?? '';
     await tuiRoles.awaitStatement(tui, { personaDid, debugLog });
-    return { ok: true, detail: `Keyring signed and sent it ("${issued.slice(0, 60)}"); the TUI received it` };
+    return { ok: true, detail: `OpenVTI Client signed and sent it ("${issued.slice(0, 60)}"); the TUI received it` };
   });
 
   // The verdict: the community's own member list, not either side's screen.
-  await step('p2-keyring-vets', async () => {
+  await step('p2-openvti-client-vets', async () => {
     report.membershipStored = await tuiRoles.joinWithStatements(tui, { communityDid: a['community-did'], personaDid, personaLabel, debugLog });
     report.communityMember = communityMember(personaDid);
     const m = report.communityMember;

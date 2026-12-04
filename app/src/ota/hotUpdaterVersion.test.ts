@@ -18,14 +18,14 @@ const CHECKED_VERSION = '0.36.18'
 const RECHECK =
   `The "no network request at app start" property was checked for hot-updater ${CHECKED_VERSION} only. ` +
   'Before changing this version, re-walk the launch path and the download call sites as ' +
-  'deploy/keyring-ota/README.md "Upgrading hot-updater" describes, record the result in the PR, ' +
+  'deploy/openvti-client-ota/README.md "Upgrading hot-updater" describes, record the result in the PR, ' +
   'run the OTA gate leg, and only then update CHECKED_VERSION here.'
 
 // The app's own packages: the loader, the bundle builder, the publisher's
 // storage/database plugin and the CLI.
 const APP_PACKAGES = ['@hot-updater/react-native', '@hot-updater/bare', '@hot-updater/standalone', 'hot-updater']
 
-// The server (deploy/keyring-ota) is its own npm package with its own lockfile;
+// The server (deploy/openvti-client-ota) is its own npm package with its own lockfile;
 // its update-check routes and the loader are one protocol, so they move together.
 const SERVER_PACKAGES = ['@hot-updater/server', 'hot-updater']
 
@@ -51,7 +51,9 @@ const installedVersion = (name: string): string => {
 }
 
 const serverLockedVersion = (name: string): string | undefined => {
-  const lock = JSON.parse(fs.readFileSync(path.join(repoRoot, 'deploy', 'keyring-ota', 'package-lock.json'), 'utf8'))
+  const lock = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'deploy', 'openvti-client-ota', 'package-lock.json'), 'utf8')
+  )
   return lock.packages?.[`node_modules/${name}`]?.version
 }
 
@@ -67,7 +69,7 @@ describe('hot-updater version tripwire', () => {
     const version = serverLockedVersion(name)
     if (version !== CHECKED_VERSION) {
       throw new Error(
-        `deploy/keyring-ota/package-lock.json has ${name} at ${
+        `deploy/openvti-client-ota/package-lock.json has ${name} at ${
           version ?? 'nothing'
         }, not ${CHECKED_VERSION}. ${RECHECK}`
       )

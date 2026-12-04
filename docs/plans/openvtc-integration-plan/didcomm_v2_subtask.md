@@ -1,4 +1,4 @@
-# DIDComm v2 in Keyring — subtask plan
+# DIDComm v2 in OpenVTI Client — subtask plan
 
 *Owned by [`../openvtc-integration-plan.md`](../openvtc-integration-plan.md)
 (§5.4 stage 3, §1.6 coexistence, §4.2 envelope selection). Reasoning and the
@@ -24,7 +24,7 @@ first, and the Prague date is not a constraint on this plan.
 
 ## 1. What this adds
 
-The parent plan requires Keyring to run **DIDComm v1, DIDComm v2 and TSP side
+The parent plan requires OpenVTI Client to run **DIDComm v1, DIDComm v2 and TSP side
 by side behind one transport abstraction** (§1.6) and names Trust Tasks over
 DIDComm v2 as stage 3 of the delivery ladder (§5.4), "the only Trust-Task
 carriage with a live peer today". The abstraction already exists and has two
@@ -35,7 +35,7 @@ counterparties with different requirements:
 
 | Counterparty | What it needs | Who serves it |
 |---|---|---|
-| **Another Keyring wallet** (VRC/witness exchange, Trust Task documents) | a v2 envelope, a v2 connection, a mediator that routes v2 | entirely ours — no ecosystem party involved |
+| **Another OpenVTI Client wallet** (VRC/witness exchange, Trust Task documents) | a v2 envelope, a v2 connection, a mediator that routes v2 | entirely ours — no ecosystem party involved |
 | **A VTA through the VTI mediator** (PNM, the VTA-carriage path, TSP as a sibling frame) | envelope byte-compat with `affinidi-messaging-didcomm`, `did:peer:2`, Affinidi's ATM mediator authentication, one WebSocket per DID carrying DIDComm and TSP frames | upstream's shape; we conform |
 
 The first is reachable with a Credo-native v2 and our own mediator. The second
@@ -61,7 +61,7 @@ turns on (§6, ref-18).
   `bifold/packages/core/src/modules/trust-tasks/module/TspCarriage.ts:52`.
   Packs the document into a real HPKE-Auth TSP envelope (`tsp.pack`, Askar
   identity via `@bifold/credo-tsp-adapter`) and carries the bytes as a
-  `TspEnvelopeMessage` (Keyring-internal `@type`,
+  `TspEnvelopeMessage` (OpenVTI Client-internal `@type`,
   `bifold/packages/trust-tasks/src/TspEnvelopeMessage.ts:24`) over the same
   v1 connection. Its header names it "deliberately double-wrapped crypto".
 - **Selection** — `bifold/packages/core/src/modules/trust-tasks/ceremony.ts:451`
@@ -141,7 +141,7 @@ against the VTI mediator, which nobody has measured.
 ### 3.3 The version hop the PR implies
 
 npm `latest` for `@credo-ts/core` is **0.7.0**; the PR snapshots are 0.7.1-pr.
-Keyring and upstream bifold (3.0.22) are both on **0.6.3**. Consuming the PR
+OpenVTI Client and upstream bifold (3.0.22) are both on **0.6.3**. Consuming the PR
 means the 0.6 → 0.7 migration first ([guide](https://credo.js.org/guides/updating/versions/0.6-to-0.7)):
 `Buffer` gone from `@credo-ts/core` (`Uint8Array` only), `TypedArrayEncoder`
 renames (`fromString` → `fromUtf8String`, `toBase64URL` → `toBase64Url`),
@@ -180,7 +180,7 @@ From the pinned clones (`external/`, all verified at their pins):
 
 ## 4. Design
 
-**Keyring's DIDComm v2 envelope and connection layer is Credo's own, from PR
+**OpenVTI Client's DIDComm v2 envelope and connection layer is Credo's own, from PR
 #2704, consumed as a pinned npm snapshot, on both legs: wallet-to-wallet
 through our own mediator, and wallet-to-VTA through the VTI mediator via one
 custom Credo transport (ref-18 proved it; `@openvtc/vti-didcomm-js` supplies
@@ -206,10 +206,10 @@ Why this and not the alternatives — the standing constraints, not the history:
   identity mapping would have to be rebuilt.
 - **Wallet-to-wallet needs no ecosystem counterparty** — the same argument
   `2026-09-02-bam.md` made for `TspCarriage`. Credo's v2 mediator mode gives
-  our own `mediator-server` v2 routing; two Keyring wallets exchange real
+  our own `mediator-server` v2 routing; two OpenVTI Client wallets exchange real
   v2 envelopes with nothing upstream involved.
 - **Hermes.** `vti-didcomm-js` needs `crypto.subtle` for AES-KW, AES-CBC,
-  HMAC-SHA-512 and SHA-256 (`src/aes.js`, `src/a256cbc-hs512.js`); Keyring
+  HMAC-SHA-512 and SHA-256 (`src/aes.js`, `src/a256cbc-hs512.js`); OpenVTI Client
   polyfills `subtle.digest` only (`app/index.js`). Porting it is a noble
   rewrite of its symmetric layer — real work with an upstream review cycle,
   the same play as the HPKE contribution. Credo's path needs none of it.
@@ -304,7 +304,7 @@ it proves and does not.
 
 | Rung | Does | Done when |
 |---|---|---|
-| **ref-15-credo-didcomm-v2-hello** ✅ | Two `@credo-ts/node` agents on `0.7.1-pr-2704-20260909134930`, `didcommVersions: ['v1','v2']`, OOB 2.0 with `peerDidNumAlgoForV2OOB = did:peer:2`; BasicMessage 2.0 both ways; a v1 connection and a v2 connection alive in the same agent | **Met, 20/20 (2026-09-13, Node 20).** JWE header frozen: `ECDH-1PU+A256KW` / `A256CBC-HS512` / `application/didcomm-encrypted+json`, `skid` on `did:peer:2`; v1 and v2 deliver interleaved on one agent. Findings for V2: (1) the inviter gets **no** connection from the invitee's first v2 message *with the default config* — corrected 2026-09-14: `connections.autoCreateConnectionOnFirstMessage: true` makes `DidCommMessageReceiver` create it (role Responder, DID rotated on reusable invitations); the rung ran with the default `false`, which is what forces the PR's **return invitation** pattern. Every Keyring party sets the option (§6 V2 status); (2) BasicMessage 2.0 emits a separate `DidCommBasicMessageV2StateChanged` event; (3) `json-canonicalize@2.0.1` is a broken publish under npm — pin 2.0.0 (V1 step 1 must carry this) |
+| **ref-15-credo-didcomm-v2-hello** ✅ | Two `@credo-ts/node` agents on `0.7.1-pr-2704-20260909134930`, `didcommVersions: ['v1','v2']`, OOB 2.0 with `peerDidNumAlgoForV2OOB = did:peer:2`; BasicMessage 2.0 both ways; a v1 connection and a v2 connection alive in the same agent | **Met, 20/20 (2026-09-13, Node 20).** JWE header frozen: `ECDH-1PU+A256KW` / `A256CBC-HS512` / `application/didcomm-encrypted+json`, `skid` on `did:peer:2`; v1 and v2 deliver interleaved on one agent. Findings for V2: (1) the inviter gets **no** connection from the invitee's first v2 message *with the default config* — corrected 2026-09-14: `connections.autoCreateConnectionOnFirstMessage: true` makes `DidCommMessageReceiver` create it (role Responder, DID rotated on reusable invitations); the rung ran with the default `false`, which is what forces the PR's **return invitation** pattern. Every OpenVTI Client party sets the option (§6 V2 status); (2) BasicMessage 2.0 emits a separate `DidCommBasicMessageV2StateChanged` event; (3) `json-canonicalize@2.0.1` is a broken publish under npm — pin 2.0.0 (V1 step 1 must carry this) |
 | **ref-15b-crossimpl-envelope** ✅ | Credo's v2 authcrypt JWE unpacked by `@openvtc/vti-didcomm-js@0.6.2` `unpack`, and its JWE unpacked by Credo; ConcatKDF `SuppPrivInfo` framing checked explicitly | **Met, 11/11 (2026-09-13).** Both directions on the first attempt, `legacyKekUsed: false` (spec-correct KDF), kids agree (`#key-N`), both reject tampering. **§4's envelope condition is closed**: what ref-18 still has to show is the Affinidi mediator's login and socket, not crypto |
 | **ref-16-trust-task-over-v2** ✅ | The binding-0.2 envelope as a Credo v2 message class (pattern: `DidCommBasicMessageV2`), body = document, `thid`/`pthid` mapped per §5; the `ref-06v1c` task-layer checks rerun over it | **Met, 16/16.** Document canonical bytes identical over v1 and v2; pipeline handles request and `#response` with real ajv payload validation; thread rule and `identityMismatch` routing as §5 states; anoncrypt refused before the pipeline. **Finding for C10**: Credo's v2→v1 normaliser spreads `body` beside `@id`/`@type` — a document's `id`/`type` overwrite the envelope's and `threadId` hits a getter-only accessor and throws; the carriage's message class must expose renamed properties for those four keys (done in the rung, inherited by `DidCommV2Carriage`). Candidate #2704 issue |
 | **ref-17-v2-mediated** ✅ | A Credo mediator on the snapshot in v2 mode — real localhost HTTP/WS, `QueueOnly` like production, routing DID self-derived — two outbound-only recipients, pickup 4.0 polling, the ref-16 document through store-and-forward; and one agent holding **v1 mediation to a v1-only mediator and v2 mediation to the v2 one** at once | **Met, 14/14.** First end-to-end run of Credo v2 mediation anywhere (upstream's own e2e is `it.skip`). Send→receive ≈ 300 ms at a 300 ms poll. **Q3 answered yes**: two mediation records coexist, `getRouting({ mediatorId })` selects the route per invitation, two pickup loops deliver. Findings for C12/C13: (1) a wallet whose default mediator is v1 **cannot accept a v2 invitation** without explicit `routing: getRouting({ useDefaultMediator: false })` — every existing install is in that state; (2) the newest provision **silently becomes the default mediator** — reset it deliberately; (3) the mediator side of a v2 pairing needs the return invitation (ref-15 finding 1) — resolved by the same option: `mediator-server` in v2 mode sets `autoCreateConnectionOnFirstMessage` and mints a reusable out-of-band/2.0 invitation, so a wallet provisions with one invitation |
@@ -315,7 +315,7 @@ favour of Credo-native v2 on both legs; §4 and D15 below are worded
 accordingly. Not exercised in Stage A and carried into V3's acceptance: a
 VTA reply and a TSP frame on the Credo-held socket in one run.
 
-### V1 — The version hop (a branch in Keyring + the bifold fork)
+### V1 — The version hop (a branch in OpenVTI Client + the bifold fork)
 
 The hop itself is small. 0.7.0's breaking changes are three mechanical ones
 (`Buffer` → `Uint8Array` with the `TypedArrayEncoder` renames, DIDComm
@@ -343,7 +343,7 @@ self-check pass, since they verify party membership themselves.
    patches (check first whether the `DcqlService` `ldp_vc` filter bug and the
    VCDM 2.0 `issuanceDate` requirement are fixed upstream in 0.7; drop patches
    that are). Measure Node 20 first; bump to 22 only if something breaks.
-   **Done 2026-09-14** on `feat/credo-0.7` (worktree `../keyring-credo-0.7`,
+   **Done 2026-09-14** on `feat/credo-0.7` (worktree `../openvti-client-credo-0.7`,
    bifold branch of the same name): `yarn typecheck` 0 errors, `yarn lint`
    clean, app jest 117/117, bifold core 1,757 passing (three RN screen tests
    time out only under machine load and pass in isolation), trust-tasks,
@@ -409,7 +409,7 @@ self-check pass, since they verify party membership themselves.
    `pr-2704` snapshot carries this restructure (the Aug 27 one already has
    `w3c-di`), so there is no older snapshot to hide behind. Consequence for
    the parent plan's Data Integrity work: **whatever Credo release ships
-   DIDComm v2 will also ship `w3c-di`**, and Keyring's DI signing and
+   DIDComm v2 will also ship `w3c-di`**, and OpenVTI Client's DI signing and
    verification should move onto that module rather than rely on this
    overlay — a scoped item for the DI thread
    ([`CRYPTO_SUITE_FOLLOWUP.md`](../../CRYPTO_SUITE_FOLLOWUP.md)), not for
@@ -729,7 +729,7 @@ Answering `2026-09-07-al.md` Finding 1 for the modes this plan owns:
 
 | Mode | Mediator | Why |
 |---|---|---|
-| Wallet ↔ wallet, v1 (today) | Keyring's Credo mediator | unchanged |
+| Wallet ↔ wallet, v1 (today) | OpenVTI Client's Credo mediator | unchanged |
 | Wallet ↔ wallet, v2 | the Affinidi mediator, one mailbox per phone (§7.2) | the migration plan's D1; it has no Coordinate Mediation 2.0, so Credo's v2 mediation client does not apply |
 | Wallet ↔ VTA (V3 / P1) | the VTI stack's Affinidi mediator | the VTA's `DIDCommMessaging` entry names it; ATM auth; TSP on the same socket |
 
@@ -737,12 +737,12 @@ Answering `2026-09-07-al.md` Finding 1 for the modes this plan owns:
 
 ### 7.1 Two codebases, and the production one is never upgraded in place
 
-This section governs any v2 mode of Keyring's **Credo** mediator. That mediator
+This section governs any v2 mode of OpenVTI Client's **Credo** mediator. That mediator
 is not the wallet-to-wallet v2 route (§7.2); the rules stand because the
 development mediator still carries ref-17 and the lab's v2 runs, and because
 they are the reason the production v1 mediator is never touched.
 
-"Keyring's Credo mediator" is two deployments of two codebases:
+"OpenVTI Client's Credo mediator" is two deployments of two codebases:
 
 | | Code | Runs where | Store |
 |---|---|---|---|
@@ -844,8 +844,8 @@ design assumes one mailbox, only that each contact DID names the mailbox that
 receives for it.
 
 **Which mediator hosts mailboxes is a deployment decision, not made here.**
-The phone's VTI mediator today is the Farm's shared one, which Keyring does
-not operate; Keyring's own Affinidi deployment refuses public sign-in until the
+The phone's VTI mediator today is the Farm's shared one, which OpenVTI Client does
+not operate; OpenVTI Client's own Affinidi deployment refuses public sign-in until the
 migration plan's M3. A build opens the mailbox only at a mediator it is
 configured with; with none, it has nowhere for a v2 reply to land and mints v1
 invitations.
@@ -892,7 +892,7 @@ the options are the migration plan's D2.
 | Q2 | Does Credo 0.7 run on our Node 20 toolchain, or does the hop force Node 22? | V1 | measured in V1 step 1 (0.7.0 publishes no `engines`) |
 | Q3 | ~~Does the PR support one agent holding v1 mediation to one mediator and v2 to another?~~ **Answered yes by ref-17 (2026-09-13)**, with two conditions: explicit routing when accepting the v2 mediator's invitation, and resetting the default mediator afterwards | — | ref-17 |
 | Q4 | ~~Does Credo's v2 envelope cross the Affinidi mediator and the VTA?~~ **Mediator: yes, both directions (ref-18). VTA: by composition (ref-08 over vti envelopes + ref-15b byte-compat); a single-run proof is V3 acceptance** | — | ref-18 |
-| Q5 | ~~Do `did:peer:2` v2 invitations survive Keyring's QR/deep-link flow (URL length, `oob` parameter shape)?~~ **Paste/deep-link: yes (devices, 2026-09-15)** — a 1145-character `_oob` invitation was accepted on both an iPhone and an iPad. The camera/QR leg is still unmeasured: the device runners paste | V2 step 3 | device runs; QR outstanding |
+| Q5 | ~~Do `did:peer:2` v2 invitations survive OpenVTI Client's QR/deep-link flow (URL length, `oob` parameter shape)?~~ **Paste/deep-link: yes (devices, 2026-09-15)** — a 1145-character `_oob` invitation was accepted on both an iPhone and an iPad. The camera/QR leg is still unmeasured: the device runners paste | V2 step 3 | device runs; QR outstanding |
 | Q6 | Mixed-fleet attachment encoding after 0.7 (base64 vs base64url) | V1 step 2 | measured |
 | Q7 | ~~Does a v1 appended attachment survive Credo's v1→v2→v1 normalisation byte-exact?~~ **Yes (ref-19, 2026-09-14):** a 4 KiB envelope arrives byte-exact both ways, on the wire as a v2 JWE; no v2-native message class | — | ref-19 |
 | Q8 | ~~Is accepting the connection's previous DIDs enough on a reusable v2 invitation?~~ **Yes (ref-19):** Credo keeps the invitation DID in the inviter's `previousDids`; an envelope sealed to it opens, and the inviter's reply lands the rotation on the invitee before the handler runs | — | ref-19 |
@@ -912,4 +912,4 @@ Nothing in V0 waits on any of these.
 - Pinned clones in `external/` (`scripts/openvtc/PINS.json`): `vti-didcomm-js@2365c86`,
   `vta-browser-plugin@89d70c4`, `verifiable-trust-infrastructure@187ad9cd`,
   `dtgwg-trust-tasks-tf@7e0d755` (`bindings/didcomm/0.2/spec.md`)
-- Keyring code named in §2, all at `main` `fc0a440`
+- OpenVTI Client code named in §2, all at `main` `fc0a440`

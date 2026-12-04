@@ -22,16 +22,16 @@ const RUNS = {
   relReal: { push: [], dispatch: ['77', '88', '99', '12'] }, // real-clocks builds newest, then the usual two
 };
 const ART = {
-  9: ['!keyring-ios-sim-rel241-bfX', '!keyring-android-rel241-bfX'], // "!" = expired
-  11: ['keyring-ios-sim-rel240-bfX', 'keyring-android-rel240-bfX'],
-  66: ['keyring-android-relAndroid-bfX'],
-  22: ['keyring-android-rel240-bfX-push-on'],
-  44: ['keyring-android-main1-bfX-push-on'],
-  55: ['keyring-android-head2-bfX-push-on'],
-  77: ['keyring-ios-sim-relReal-bfX-real-clocks', 'keyring-android-relReal-bfX-real-clocks'],
-  88: ['keyring-android-relReal-bfX-push-on-real-clocks'],
-  99: ['keyring-ios-sim-relReal-bfX', 'keyring-android-relReal-bfX'],
-  12: ['keyring-android-relReal-bfX-push-on'],
+  9: ['!openvti-client-ios-sim-rel241-bfX', '!openvti-client-android-rel241-bfX'], // "!" = expired
+  11: ['openvti-client-ios-sim-rel240-bfX', 'openvti-client-android-rel240-bfX'],
+  66: ['openvti-client-android-relAndroid-bfX'],
+  22: ['openvti-client-android-rel240-bfX-push-on'],
+  44: ['openvti-client-android-main1-bfX-push-on'],
+  55: ['openvti-client-android-head2-bfX-push-on'],
+  77: ['openvti-client-ios-sim-relReal-bfX-real-clocks', 'openvti-client-android-relReal-bfX-real-clocks'],
+  88: ['openvti-client-android-relReal-bfX-push-on-real-clocks'],
+  99: ['openvti-client-ios-sim-relReal-bfX', 'openvti-client-android-relReal-bfX'],
+  12: ['openvti-client-android-relReal-bfX-push-on'],
 };
 
 function buildRuns(sha, { pushOnSha = '', override = '', call = '' } = {}) {

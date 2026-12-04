@@ -32,11 +32,11 @@ import { looksLikeAppAttestAssertion, parseAppAttestAssertion, verifyAppAttestAs
 // ------------------------------------------------------------- the namespace
 
 /** Reverse-DNS of atl.seas.harvard.edu — the ext namespace root (plan §6). */
-export const LOCALITY_EXT_NAMESPACE = 'edu.harvard.seas.atl.keyring'
+export const LOCALITY_EXT_NAMESPACE = 'network.tessero.openvti'
 
 // -------------------------------------------------------------- the EID (§5.3)
 
-const EID_SALT = 'keyring-locality-eid-v1'
+const EID_SALT = 'openvti-client-locality-eid-v1'
 const EID_BYTES = 12
 /** "KRL1" — the fixed prefix that survives 128-bit-service-UUID formatting on iOS. */
 export const EID_UUID_PREFIX = '4b524c31'
@@ -111,7 +111,7 @@ export function bindingFor(t: {
 }): Uint8Array {
   return new TextEncoder().encode(
     jcsCanonicalize({
-      context: 'keyring-locality-v1',
+      context: 'openvti-client-locality-v1',
       taskDigestMultibase: t.taskDigestMultibase,
       challenge: t.challenge,
       sensorNonce: t.sensorNonce,

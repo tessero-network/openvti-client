@@ -205,7 +205,7 @@ const VtiInvited: React.FC<VtiInvitedProps> = ({ config }) => {
   // community admin console's QR scanned from here (the scan comes back to
   // this screen, already open), or its Send, which the persona inbox takes
   // and announces. Look again whenever the screen comes back and whenever the
-  // inbox stores something for this community (gate for keyring-bifold#139).
+  // inbox stores something for this community (gate for openvti-client-bifold#139).
   const reload = useCallback(() => {
     void load().catch(() => undefined)
   }, [load])

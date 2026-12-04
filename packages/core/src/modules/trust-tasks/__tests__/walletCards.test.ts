@@ -1,5 +1,5 @@
 /**
- * Community cards in the Wallet (226, option (a) on keyring-bifold#167): a
+ * Community cards in the Wallet (226, option (a) on openvti-client-bifold#167): a
  * W3C copy of each card the store holds and that still stands, made and
  * removed by one reconcile, so the two cannot drift.
  */

@@ -8,8 +8,8 @@
 //   - with --runner-list <slug>=<file> (a saved `pnm --vta <slug> --full-display did-mgmt dids list`), that runner
 //     still manages it; the slug is printed so a later delete knows where it lives. Without runner lists the slug is "?".
 //
-//   node e2e/gate/personas-dry.mjs --runs ~/.keyring-fleet/gate/runs --fixtures ~/.keyring-fleet/gate/env \
-//     [--runner-list keyring-mini-gate-farm3-runner-prague=/tmp/prague-dids.txt …] [--min-age-days 7] [--now <iso>]
+//   node e2e/gate/personas-dry.mjs --runs ~/.openvti-client-fleet/gate/runs --fixtures ~/.openvti-client-fleet/gate/env \
+//     [--runner-list openvti-client-mini-gate-farm3-runner-prague=/tmp/prague-dids.txt …] [--min-age-days 7] [--now <iso>]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +31,7 @@ export const didsIn = (text) => [...new Set(String(text).match(DID) ?? [])];
 /** Whether a DID is an agent's own (a runner, a community, a mediator) rather than a persona. */
 export function isAgentDid(did) {
   const [, , , host, name = ''] = did.split(':');
-  return /-(vta|vtc)$/.test(name) || /mediator/.test(name) || /keyring-test|keyring-stack/.test(host);
+  return /-(vta|vtc)$/.test(name) || /mediator/.test(name) || /openvti-client-test|openvti-client-stack/.test(host);
 }
 
 /** The DIDs each saved `dids list` output names: Map did -> slug. */

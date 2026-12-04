@@ -69,7 +69,7 @@ describe('the invitation link, as it is shared and as it arrives', () => {
   test('the v1 link is handed on as before, and a join code (_oobid) is not taken for an invitation', () => {
     expect(deepLinkCarriesInvitation(invitation().toUrl({ domain }))).toBe(true)
     expect(deepLinkCarriesInvitation('https://example.org/join?_oobid=2b7c0f1e')).toBe(false)
-    expect(deepLinkCarriesInvitation('https://wallet.asml.berkmancenter.org/invite')).toBe(false)
+    expect(deepLinkCarriesInvitation('https://invite.openvti.tessero.network/invite')).toBe(false)
   })
 
   test('a v2 invitation link cut on its way is told as incomplete, as a v1 one is', () => {
@@ -96,8 +96,8 @@ describe('the invitation link, as it is shared and as it arrives', () => {
   })
 
   test.each([
-    ['keyring://messages'],
-    ['https://wallet.asml.berkmancenter.org/invite'],
+    ['openvti://messages'],
+    ['https://invite.openvti.tessero.network/invite'],
     ['https://example.org/i/2b7c0f1e?_oobid=2b7c0f1e'],
     ['openid-credential-offer://?credential_offer=%7B%7D'],
   ])('a link that carries no inline invitation is left alone: %s', (link) => {

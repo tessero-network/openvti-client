@@ -38,7 +38,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ensureAppium, existsTestId, screenshot, sleep, stopAppium, tapTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { createRows, selectedRows } from "./lib/rows.js";
 import { communityCardKey } from "./lib/testIdKeys.js";
 import { join } from "./lib/pages/join.js";
@@ -112,7 +112,7 @@ async function main() {
   const BID = process.env.E2E_APP_ID || "asml.bkc.harvard.wallet";
   const UDID = process.env.UDID;
   const C_DID = process.env.C_DID;
-  const C_NAME = process.env.C_NAME || "Keyring Lab Community";
+  const C_NAME = process.env.C_NAME || "OpenVTI Client Lab Community";
   const OBSERVE_MS = Number(process.env.OBSERVE_MS || 180000);
   const strict = process.env.CARD_STATUS_STRICT === "1";
   const host = statusHostOf(process.env.C_REST, process.env.STATUS_LIST_HOST);
@@ -176,7 +176,7 @@ async function main() {
   // lines in the phone's hosts file. The server-name rule below never held: the host offers ECH, and it shares its
   // Cloudflare addresses with C's messaging host, so neither SNI nor an address can cut it alone (1015-0312 diagnostic).
   const HOSTS = "/system/etc/hosts";
-  const MARK = "# keyring-gate-cut";
+  const MARK = "# openvti-client-gate-cut";
   const hostsMode = process.env.CARD_STATUS_CUT === "hosts";
   const hostsSum = () => { try { return adb(`md5sum ${HOSTS}`).split(/\s+/)[0]; } catch { return "?"; } };
   let sumBefore = "";

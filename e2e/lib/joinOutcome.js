@@ -10,7 +10,7 @@
  * both here.
  */
 
-/** The outcome screens after "Join", by testID (keyring-bifold, 220). */
+/** The outcome screens after "Join", by testID (openvti-client-bifold, 220). */
 export const OUTCOME_SCREENS = {
   InvitedJoined: "member",
   InvitedDeferred: "deferred",

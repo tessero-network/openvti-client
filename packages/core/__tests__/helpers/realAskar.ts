@@ -22,7 +22,7 @@ import { dirname } from 'path'
 type Make = ((...args: unknown[]) => unknown) & { [REUSES]?: true }
 type Koffi = Record<'struct' | 'proto', Make> & { resolve: (name: string) => unknown }
 
-const REUSES = Symbol.for('keyring.koffi.reusesNamedTypes')
+const REUSES = Symbol.for('openvti-client.koffi.reusesNamedTypes')
 
 const askarPackageJson = require.resolve('@openwallet-foundation/askar-nodejs/package.json')
 const askarDir = dirname(askarPackageJson)
@@ -41,7 +41,7 @@ const defined = (name: string): boolean => {
   }
 }
 
-const marker = `keyring_askar_types_${createHash('sha256').update(askarSource).digest('hex').slice(0, 16)}`
+const marker = `openvti_client_askar_types_${createHash('sha256').update(askarSource).digest('hex').slice(0, 16)}`
 const definedByThisAskar = defined(marker)
 
 for (const make of ['struct', 'proto'] as const) {

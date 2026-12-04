@@ -66,7 +66,7 @@ beforeEach(() => {
       ? [
           {
             content: { communityDid: COMMUNITY, name: NAME, at: '2026-11-25T00:00:00.000Z' },
-            getTags: () => ({ recordType: 'keyring/vti-community', kind: 'community-name', key: COMMUNITY }),
+            getTags: () => ({ recordType: 'openvti-client/vti-community', kind: 'community-name', key: COMMUNITY }),
             updatedAt: new Date(Date.UTC(2026, 10, 25)),
           },
         ]

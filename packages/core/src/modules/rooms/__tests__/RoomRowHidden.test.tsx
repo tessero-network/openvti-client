@@ -20,7 +20,7 @@ const ROOM: RoomSummary = {
   nameFrom: 'community',
   source: 'community',
   communityDid: 'did:webvh:c',
-  communityName: toInertText('Keyring Lab'),
+  communityName: toInertText('OpenVTI Client Lab'),
   tier: 'attributed',
   standing: 'member',
   validUntil: '2027-01-30T00:00:00Z',

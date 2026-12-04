@@ -17,11 +17,11 @@ describe('the Android wake notification channel', () => {
   const app = fs.readFileSync(path.join(ANDROID, 'java', 'ca', 'bc', 'gov', 'BCWallet', 'MainApplication.kt'), 'utf8')
 
   it("is Firebase's default channel, so a wake with no channel of its own uses it", () => {
-    expect(firebase['react-native'].messaging_android_notification_channel_id).toBe('keyring_wake')
+    expect(firebase['react-native'].messaging_android_notification_channel_id).toBe('openvti_client_wake')
   })
 
   it('is created by the app with that id, at high importance, at start-up', () => {
-    expect(app).toContain('const val WAKE_CHANNEL_ID = "keyring_wake"')
+    expect(app).toContain('const val WAKE_CHANNEL_ID = "openvti_client_wake"')
     expect(app).toMatch(/NotificationChannel\(\s*WAKE_CHANNEL_ID,[\s\S]*?NotificationManager\.IMPORTANCE_HIGH/)
     const onCreate = app.slice(app.indexOf('override fun onCreate()'))
     expect(onCreate.slice(0, onCreate.indexOf('\n    }'))).toContain('createWakeChannel()')

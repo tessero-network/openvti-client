@@ -71,7 +71,7 @@ export interface DirectoryDisclosure {
 
 /** A disclosure that cannot be shown as it stands: the join stops. */
 export class MalformedDisclosure extends Error {
-  readonly code = 'keyring/join/disclosureMalformed'
+  readonly code = 'openvti-client/join/disclosureMalformed'
   constructor(readonly reason: string) {
     super(`The community's directory statement could not be read: ${reason}`)
     this.name = 'MalformedDisclosure'
@@ -169,7 +169,7 @@ export function readDirectoryDisclosure(raw: unknown): DirectoryDisclosure {
  * shown). Nothing is sent; the screen shows the current statement again.
  */
 export class DisclosureNotShown extends Error {
-  readonly code = 'keyring/join/disclosureNotShown'
+  readonly code = 'openvti-client/join/disclosureNotShown'
   constructor(readonly statementDigest: string) {
     super("The community's directory statement must be shown before the request is sent")
     this.name = 'DisclosureNotShown'

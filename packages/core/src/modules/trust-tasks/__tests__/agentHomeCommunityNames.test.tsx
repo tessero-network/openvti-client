@@ -65,7 +65,7 @@ const NOW = Date.parse('2026-10-21T18:00:00Z')
 const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString()
 
 const persona = (communityDid: string, vtaDid = VTA): Rec => ({
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: {
     communityDid,
     vtaDid,
@@ -77,7 +77,7 @@ const persona = (communityDid: string, vtaDid = VTA): Rec => ({
   },
 })
 const membership = (communityDid: string, over: Record<string, unknown> = {}): Rec => ({
-  tags: { recordType: 'keyring/vti-community', kind: 'membership', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: communityDid },
   content: {
     communityDid,
     personaDid: `${communityDid}:p`,
@@ -89,7 +89,7 @@ const membership = (communityDid: string, over: Record<string, unknown> = {}): R
   },
 })
 const storedName = (communityDid: string, name: string, at?: string): Rec => ({
-  tags: { recordType: 'keyring/vti-community', kind: 'community-name', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'community-name', key: communityDid },
   content: { communityDid, name, ...(at ? { at } : {}) },
 })
 

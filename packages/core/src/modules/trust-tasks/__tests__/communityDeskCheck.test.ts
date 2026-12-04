@@ -4,7 +4,7 @@
  * #697). It carries none of the vetter-only members — identityCommitment,
  * cardDigestMultibase, declaredRelationship: all three or none (the schema's
  * dependentRequired) — and cites the request in which the community recorded
- * the check, not a vetting session. It is not a vetter's statement: Keyring
+ * the check, not a vetting session. It is not a vetter's statement: OpenVTI Client
  * keeps it as evidence, as it keeps a community's other cards, and never runs
  * the vetter's checks on it.
  *
@@ -195,7 +195,7 @@ describe('in the Wallet', () => {
     const vc = copy()
     expect(vc.id).toBeUndefined()
     const key = walletCardKey(vc)!
-    expect(key).toMatch(/^urn:keyring:card:[0-9a-f]{64}$/)
+    expect(key).toMatch(/^urn:openvti-client:card:[0-9a-f]{64}$/)
     // Stable: the same card, members in another order, has the same key.
     const reversed = (o: Json): Json => Object.fromEntries(Object.entries(o).reverse())
     const reordered = { ...reversed(vc), proof: reversed(vc.proof as Json) }

@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/berkmancenter/keyring-bifold.git",
+    "url": "git+https://github.com/tessero-network/openvti-client.git",
     "directory": "packages/vrc-contexts"
   },
   "publishConfig": {
@@ -26,9 +26,9 @@
     "access": "public"
   },
   "bugs": {
-    "url": "https://github.com/berkmancenter/keyring-bifold/issues"
+    "url": "https://github.com/tessero-network/openvti-client/issues"
   },
-  "homepage": "https://github.com/berkmancenter/keyring-bifold/",
+  "homepage": "https://github.com/tessero-network/openvti-client/",
   "devDependencies": {
     "rimraf": "~5.0.10",
     "typescript": "~5.5.4"

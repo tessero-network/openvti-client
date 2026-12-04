@@ -1,10 +1,10 @@
 # Storing Room Records in S3 — Subtask
 
 **Status:** Draft — a subtask of [`openvtc-rooms-plan.md`](../openvtc-rooms-plan.md), sketched from reading the code. Nothing here has been built or tested, and it is not a commitment to implement.
-**Scope:** The **host side** of rooms: where `room-host` (and `vti-rooms`) could keep **record bodies**. File ciphertext is out of scope: it already has pluggable object storage upstream (below). This is outside the parent plan's own scope, which treats the host operator as a non-role (plan §4, "Host operator: No") and `room-host` as a lab binary (plan §8). It is kept as a separate subtask so that boundary stays visible. Keyring is a member client and is not changed by anything below (§7).
+**Scope:** The **host side** of rooms: where `room-host` (and `vti-rooms`) could keep **record bodies**. File ciphertext is out of scope: it already has pluggable object storage upstream (below). This is outside the parent plan's own scope, which treats the host operator as a non-role (plan §4, "Host operator: No") and `room-host` as a lab binary (plan §8). It is kept as a separate subtask so that boundary stays visible. OpenVTI Client is a member client and is not changed by anything below (§7).
 **Parent:** [`openvtc-rooms-plan.md`](../openvtc-rooms-plan.md). Section references (§) to that plan are marked "plan §"; bare § references are to this document.
 **Reasoning:** [`2026-10-13-bam.md`](./2026-10-13-bam.md) (re-baselining against the pin at the time), [`2026-10-26-bam-rebaseline.md`](./2026-10-26-bam-rebaseline.md) (re-baselining onto fc157f76). A decision in §9 belongs in a further dated companion.
-**Baseline:** every claim is measured against `verifiable-trust-infrastructure` `main` at **fc157f76** (2026-10-26; read from `/srv/dev/code/seas/verifiable-trust-infrastructure`) unless marked otherwise, and carries a file path where it can. Keyring's pin in `scripts/openvtc/PINS.json` still names an earlier commit (49f5f1be) until bumped.
+**Baseline:** every claim is measured against `verifiable-trust-infrastructure` `main` at **fc157f76** (2026-10-26; read from `/srv/dev/code/seas/verifiable-trust-infrastructure`) unless marked otherwise, and carries a file path where it can. OpenVTI Client's pin in `scripts/openvtc/PINS.json` still names an earlier commit (49f5f1be) until bumped.
 
 **References:** the `[[…]]` tags are those defined in the plan's header.
 
@@ -139,7 +139,7 @@ Separately, no code was found that deletes a room's data when it becomes reclaim
 
 ## 7. Where it should live
 
-This is a `room-host` and `vti-rooms` change, **not a Keyring one**. The wallet reaches records only through host calls via its VTA (plan §2.1, §3.2), so nothing in plan R1–R5 changes. Contributing upstream is cleaner than forking: a fork carries a storage patch that drifts whenever the `Record` shape changes.
+This is a `room-host` and `vti-rooms` change, **not an OpenVTI Client one**. The wallet reaches records only through host calls via its VTA (plan §2.1, §3.2), so nothing in plan R1–R5 changes. Contributing upstream is cleaner than forking: a fork carries a storage patch that drifts whenever the `Record` shape changes.
 
 The parent plan does not take on this work; it stays in this subtask.
 

@@ -272,7 +272,7 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
   }
 
   // The notifications switch, only when the app supplies a push configuration
-  // (Keyring does so only in a build that names a push gateway).
+  // (OpenVTI Client does so only in a build that names a push gateway).
   if (enablePushNotifications) {
     settingsSections
       .find((item) => item.header.title === t('Settings.AppSettings'))

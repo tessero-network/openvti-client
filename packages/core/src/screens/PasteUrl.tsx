@@ -16,7 +16,7 @@ import { useStore } from '../contexts/store'
 import { useTheme } from '../contexts/theme'
 import { ConnectStackParams } from '../types/navigators'
 import { deviceCodeScan } from '../modules/trust-tasks/module/deviceCodeScan'
-import { KeyringLinkError, keyringLinkErrorText } from '../modules/trust-tasks/module/vtiLinks'
+import { OpenVTIClientLinkError, openvtiClientLinkErrorText } from '../modules/trust-tasks/module/vtiLinks'
 import { connectFromScanOrDeepLink } from '../utils/helpers'
 import { findUsedInvitation, openUsedInvitation, usedInvitationToast } from '../utils/usedInvitation'
 import { testIdWithKey } from '../utils/testable'
@@ -105,9 +105,9 @@ const PasteUrl: React.FC<PasteProps> = ({ navigation }) => {
     } catch (e: unknown) {
       // Ours, and already in words — a used invitation code, an expired link —
       // said as it is, as the scanner does, instead of "URL not recognized"
-      // for a link Keyring did recognize (keyring-bifold#139 gate).
-      if (e instanceof KeyringLinkError) {
-        setErrorMessage({ title: t('Scan.CodeNotUsable'), message: keyringLinkErrorText(e, (k) => t(k)) })
+      // for a link OpenVTI Client did recognize (openvti-client-bifold#139 gate).
+      if (e instanceof OpenVTIClientLinkError) {
+        setErrorMessage({ title: t('Scan.CodeNotUsable'), message: openvtiClientLinkErrorText(e, (k) => t(k)) })
         return
       }
       // An invitation taken before: open the contact it made, or say a new one is needed.

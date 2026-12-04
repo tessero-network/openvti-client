@@ -12,7 +12,7 @@ import {
   setSharedConnectLabelEnabled,
 } from '../module/sharedConnectFlag'
 import { SHARED_CONNECT_REMOTE_OFF } from '../module/sharedConnectRemoteOff'
-import { routeKeyringAgentLink } from '../module/vtiLinks'
+import { routeOpenVTIClientAgentLink } from '../module/vtiLinks'
 
 import { sharedConnectLink } from './fixtures/sharedConnectFixtures'
 
@@ -79,7 +79,7 @@ describe('the remote off for connecting from a shared code', () => {
     SHARED_CONNECT_REMOTE_OFF.connect = true
     const navigate = jest.fn()
     const resolve = jest.fn()
-    await expect(routeKeyringAgentLink(live(), { dids: { resolve } } as never, navigate)).rejects.toMatchObject({
+    await expect(routeOpenVTIClientAgentLink(live(), { dids: { resolve } } as never, navigate)).rejects.toMatchObject({
       messageKey: 'Scan.TriggerLinkUpdate',
     })
     expect(navigate).not.toHaveBeenCalled()
@@ -89,7 +89,7 @@ describe('the remote off for connecting from a shared code', () => {
   it('and once lifted, the same link opens its confirm screen again', async () => {
     setSharedConnectEnabled(true)
     const navigate = jest.fn()
-    await routeKeyringAgentLink(live(), { dids: { resolve: jest.fn() } } as never, navigate)
+    await routeOpenVTIClientAgentLink(live(), { dids: { resolve: jest.fn() } } as never, navigate)
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ screen: 'SharedConnect' }))
   })
 })
@@ -109,7 +109,7 @@ describe('the remote off for showing a code', () => {
     expect(isSharedConnectInviteEnabled()).toBe(false)
     expect(isSharedConnectEnabled()).toBe(true)
     const navigate = jest.fn()
-    await routeKeyringAgentLink(live(), { dids: { resolve: jest.fn() } } as never, navigate)
+    await routeOpenVTIClientAgentLink(live(), { dids: { resolve: jest.fn() } } as never, navigate)
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ screen: 'SharedConnect' }))
   })
 

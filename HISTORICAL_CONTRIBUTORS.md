@@ -1,8 +1,8 @@
-## Keyring-wallet
+## OpenVTI Client-wallet
 
-Below are the historical contributors to Keyring-wallet from the Applied Social Media Lab at Harvard University, and their contributions as produced by [Git Fame](https://github.com/casperdcl/git-fame).
+Below are the historical contributors to OpenVTI Client-wallet from the Applied Social Media Lab at Harvard University, and their contributions as produced by [Git Fame](https://github.com/casperdcl/git-fame).
 
-| Keyring-wallet Author  |   loc  |   coms  |   fils |  distribution   |
+| OpenVTI Client-wallet Author  |   loc  |   coms  |   fils |  distribution   |
 |:-----------------------|-------:|--------:|-------:|:----------------|
 | Alberto L              |  9332  |    283  |    163 | 9.8/19.0/15.0   |
 | Alberto Leon           |     0  |     12  |      0 | 0.0/ 0.8/ 0.0   |
@@ -11,7 +11,7 @@ Below are the historical contributors to Keyring-wallet from the Applied Social 
 
 
 ## bc-wallet-mobile
-Keyring-bifold was forked from [bc-wallet-mobile](https://github.com/bcgov/bc-wallet-mobile). Here are historical contributors to that codebase.
+OpenVTI Client-bifold was forked from [bc-wallet-mobile](https://github.com/bcgov/bc-wallet-mobile). Here are historical contributors to that codebase.
 
 | bc-wallet-mobile Author    |   loc |   coms |   fils |  distribution   |
 |:---------------------------|------:|-------:|-------:|:----------------|

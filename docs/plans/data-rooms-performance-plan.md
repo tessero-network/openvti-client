@@ -2,9 +2,9 @@
 
 **Status:** Brainstorm. The product owner's requirements are recorded (§3) and nothing is designed or decided; Phase 0 (§7) measures the loading chain before any design is written. Not scheduled.
 **Roadmap epic:** none yet.
-**Scope:** How fast a data room reaches the screen and how it stays current: the chain from Keyring's start, through the person's VTA, the community and the room, to drawn messages; what the phone keeps, in what order it refreshes, how it hears about new records, and how several identities are loaded. The end state the owner wants is a room that works like a group chat.
+**Scope:** How fast a data room reaches the screen and how it stays current: the chain from OpenVTI Client's start, through the person's VTA, the community and the room, to drawn messages; what the phone keeps, in what order it refreshes, how it hears about new records, and how several identities are loaded. The end state the owner wants is a room that works like a group chat.
 **Companions:** [`data-rooms-performance-plan/`](./data-rooms-performance-plan/) — review index in §12
-**Parent / related:** [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (Keyring as a member client of rooms), [`rooms-chat-plan.md`](./rooms-chat-plan.md) (the conversation format; its slice F is the upstream new-record signal), [`agent-connect-plan.md`](./agent-connect-plan.md) (an AI agent in a room rides on the room's loading), [`message-protection-plan.md`](./message-protection-plan.md) (the mediator's queue contract)
+**Parent / related:** [`openvtc-rooms-plan.md`](./openvtc-rooms-plan.md) (OpenVTI Client as a member client of rooms), [`rooms-chat-plan.md`](./rooms-chat-plan.md) (the conversation format; its slice F is the upstream new-record signal), [`agent-connect-plan.md`](./agent-connect-plan.md) (an AI agent in a room rides on the room's loading), [`message-protection-plan.md`](./message-protection-plan.md) (the mediator's queue contract)
 
 ## Overview
 <!-- plan-part: human -->
@@ -14,11 +14,11 @@
 > numbered precision part below is authoritative, and if the two disagree, the
 > precision part wins and this part is the bug.
 
-A person opens Keyring and taps a room. Today the room's recent messages come from a small encrypted copy on the phone while the room is re-read from its host, the list of rooms is re-read about every two minutes while the Messages screen is in view, and nothing tells the phone that a new message exists (§2). The owner wants a room that behaves like a group chat: it shows at once, even before the phone has reconnected, refreshes in the background in a sensible order, hears about new messages instead of asking, loads only what is on screen, and handles a person who holds several identities without loading all of them at once (§3). This document records those requirements and what exists; it decides nothing yet (§5).
+A person opens OpenVTI Client and taps a room. Today the room's recent messages come from a small encrypted copy on the phone while the room is re-read from its host, the list of rooms is re-read about every two minutes while the Messages screen is in view, and nothing tells the phone that a new message exists (§2). The owner wants a room that behaves like a group chat: it shows at once, even before the phone has reconnected, refreshes in the background in a sensible order, hears about new messages instead of asking, loads only what is on screen, and handles a person who holds several identities without loading all of them at once (§3). This document records those requirements and what exists; it decides nothing yet (§5).
 
 ```mermaid
 flowchart LR
-    start["Keyring starts"] --> vta["connects to the person's VTA"]
+    start["OpenVTI Client starts"] --> vta["connects to the person's VTA"]
     vta --> vtc["reads the community (VTC)"]
     vtc --> room["lists the room's records"]
     room --> open["opens the records it will draw"]
@@ -56,7 +56,7 @@ The chain a room's messages travel today, and the one shortcut that exists: the 
 
 ### 1.1 Scope
 
-The time from Keyring's start to a room's messages on screen, and the time from a new record at the host to its appearance on a member's screen; what the phone keeps between runs and how it is protected and removed; the order in which rooms, communities and identities are refreshed; how the phone learns of a new record; and the loading of a person who holds several identities. The requirements are the product owner's brainstorm of 2026-11-22 (§3), recorded here so that a design can be written against them.
+The time from OpenVTI Client's start to a room's messages on screen, and the time from a new record at the host to its appearance on a member's screen; what the phone keeps between runs and how it is protected and removed; the order in which rooms, communities and identities are refreshed; how the phone learns of a new record; and the loading of a person who holds several identities. The requirements are the product owner's brainstorm of 2026-11-22 (§3), recorded here so that a design can be written against them.
 
 ### 1.2 Non-goals and non-claims
 
@@ -68,7 +68,7 @@ The time from Keyring's start to a room's messages on screen, and the time from 
 
 ### 1.3 Baseline
 
-Measured at Keyring `origin/main` `7856855ed` (2026-11-22), after the fold of keyring-bifold into this repository (#970); paths are under `bifold/packages/core/src/modules/rooms/`. A move of `bifold/packages/*` to `packages/*` is open (#978, #979); after it the same paths read `packages/core/src/modules/rooms/`. Upstream: the rooms specifications and `docs/02-vta/data-rooms.md` in `external/verifiable-trust-infrastructure` at the pin `f7b78e29d`.
+Measured at OpenVTI Client `origin/main` `7856855ed` (2026-11-22), after the fold of openvti-client-bifold into this repository (#970); paths are under `bifold/packages/core/src/modules/rooms/`. A move of `bifold/packages/*` to `packages/*` is open (#978, #979); after it the same paths read `packages/core/src/modules/rooms/`. Upstream: the rooms specifications and `docs/02-vta/data-rooms.md` in `external/verifiable-trust-infrastructure` at the pin `f7b78e29d`.
 
 ## 2. Current state
 
@@ -91,7 +91,7 @@ What each switch turns on, and the measured time of each hop, are not recorded h
 
 The product owner's list of 2026-11-22, in his order and words (quoted), each followed by a reading of what it asks for. The readings are the recorder's, not decisions; the companion [`2026-11-22-al.md`](./data-rooms-performance-plan/2026-11-22-al.md) carries the list whole.
 
-1. **"Keyring startup → Keyring → VTA connect → VTA → VTC → VTA → Data room."** The chain to measure and shorten: each hop in order, each a round trip through the person's VTA. The design works on the chain, not on one screen.
+1. **"OpenVTI Client startup → OpenVTI Client → VTA connect → VTA → VTC → VTA → Data room."** The chain to measure and shorten: each hop in order, each a round trip through the person's VTA. The design works on the chain, not on one screen.
 2. **"No caching yet."** Read as: beyond what §2 lists (recent posts, listings, rows), nothing is cached; in particular the community and the VTA connection are not. To confirm in Phase 0.
 3. **"Optimistic."** The screen draws what it expects (a sent post, a known room) before the host confirms it, and corrects afterwards.
 4. **"Encrypted."** Everything kept on the phone is encrypted at rest, as the message cache is (§2).
@@ -105,7 +105,7 @@ The product owner's list of 2026-11-22, in his order and words (quoted), each fo
 12. **"Also consider parallel loading (e.g. adding new messages before seeing any messages deletion)."** Independent reads in parallel, and a stated rule for the order in which their effects are applied (an addition may show before a deletion is known).
 13. **"Role of the mediator and its influence."** How much of the chain's time is the mediator (queueing, pickup, the per-sender limits in [`message-protection-plan.md`](./message-protection-plan.md)), and what a live signal would cost there.
 
-**Two early goals**, in the owner's words: "to have something so it's like the Signal Keyring feedback group and work similar to a group chat but within a data room/VTC"; and "to prove that context moves with you, like between VTCs, like a colleague and something else", read as: what a person (or their agent) knows travels with them from one community to another.
+**Two early goals**, in the owner's words: "to have something so it's like the Signal OpenVTI Client feedback group and work similar to a group chat but within a data room/VTC"; and "to prove that context moves with you, like between VTCs, like a colleague and something else", read as: what a person (or their agent) knows travels with them from one community to another.
 
 ## 4. Constraints (cited)
 

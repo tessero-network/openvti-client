@@ -2,7 +2,7 @@
  * The one place a room file's temporary copies live, and the one rule that clears them. A copy on the way into a room
  * (the picked file) or out of one (the opened file) is the file itself, in the clear, so it never outlasts its use.
  *
- * - Every copy is `<caches>/keyring-room-files/<random id>/<name>`. The random id is what tells copies apart; the name
+ * - Every copy is `<caches>/openvti-client-room-files/<random id>/<name>`. The random id is what tells copies apart; the name
  *   is there only for the system's share sheet, and is untrusted text.
  * - iOS: the folder is excluded from backups and each file is `NSFileProtectionCompleteUnlessOpen`, as a chat photo is
  *   (`chat/media/store.ts`). Android: app-private storage, as there.
@@ -22,7 +22,7 @@ import RNFS from 'react-native-fs'
 
 import { WALLET_LOCKED_EVENT } from '../../../../utils/walletLocked'
 
-const COPIES_DIR = `${RNFS.CachesDirectoryPath}/keyring-room-files`
+const COPIES_DIR = `${RNFS.CachesDirectoryPath}/openvti-client-room-files`
 const MAX_NAME_LENGTH = 120
 /** The protection class for a copy on iOS, passed by its string value as `chat/media/store.ts` does. */
 const COPY_PROTECTION = 'NSFileProtectionCompleteUnlessOpen'

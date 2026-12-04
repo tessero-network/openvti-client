@@ -1,11 +1,11 @@
 # Nearby VRC exchange — two phones, Bluetooth, no witness
 
-**Roadmap epic:** [keyring-wallet#698](https://github.com/berkmancenter/keyring-wallet/issues/698)
+**Roadmap epic:** [openvti-client-wallet#698](https://github.com/berkmancenter/keyring-wallet/issues/698)
 
 **Scope.** Two people standing together form a relationship by finding each
 other's phone over Bluetooth Low Energy instead of scanning a QR code. Each picks the
 short code shown on the other phone, then exchanges Verifiable Relationship Credentials
-through the ceremony Keyring already runs. No witness is needed; when one is
+through the ceremony OpenVTI Client already runs. No witness is needed; when one is
 available, the exchange hands off to the witnessed ceremony (§4.1). **Nearby is
 optional:** the QR code stays the default way to exchange, and every nearby screen
 offers it. The plan keeps
@@ -24,7 +24,7 @@ is an existing decision, not a choice made here. The locality plan settles it:
 
 > "In a two-party exchange with no witness, **the set of observers is exactly the
 > set of interested parties** … both parties can produce the same artifact by
-> agreement, from anywhere." … "Keyring does **not** offer a witness-free locality
+> agreement, from anywhere." … "OpenVTI Client does **not** offer a witness-free locality
 > claim, and does not emit an evidence member that could be read as one."
 > — [`locality-plan.md`](./locality-plan.md) §2.1, and §11 ("Not open, recorded so
 > it is not reopened: witness-free peer-to-peer locality")
@@ -43,11 +43,11 @@ What Bluetooth buys here is different and still real:
 | What this plan needs | Owner | Status |
 |---|---|---|
 | The Trust Task relationship ceremony: `vrc/relationships/propose`/`#response`, `vrc/relationships/issue`, deterministic proposer, the unwitnessed path | [`openvtc-integration-plan.md`](./openvtc-integration-plan.md), shipped in `bifold/packages/core/src/modules/trust-tasks/ceremony.ts` | Shipped. The unwitnessed path is the default whenever no witness is connected (`openRelationshipExchange`, `witnessed: false`) |
-| Hardware-key VRC evidence, one biometric prompt per exchange | [`docs/HARDWARE_ATTESTATION_FLOW.md`](../HARDWARE_ATTESTATION_FLOW.md) | Shipped. Keyring verifies it on the receiving phone only; nothing verifies it server-side |
+| Hardware-key VRC evidence, one biometric prompt per exchange | [`docs/HARDWARE_ATTESTATION_FLOW.md`](../HARDWARE_ATTESTATION_FLOW.md) | Shipped. OpenVTI Client verifies it on the receiving phone only; nothing verifies it server-side |
 | A BLE peripheral on the phone: advertising, a GATT server, long reads across two characteristics, a hardware-key signature inside the radio window | [`locality-plan.md`](./locality-plan.md) §10.3, `bifold/packages/react-native-locality-peripheral` | Shipped for Android; the iOS peripheral is proven on a device (locality-plan companion 2026-09-13-al). **Its API is witness-shaped:** one `respondToSensor()` call, a single turn. The host role here needs a new API surface for `hello`/`join`/`reveal`/`sealed` and several turns, which is new native work (§3) |
 | A BLE **central** on the phone (scan, connect, write, read) | this plan, Phase 0 | **Does not exist.** No phone scans today; the only central is the witness server |
-| The Android Bluetooth runtime permissions helper | keyring-bifold #327 (`bluetoothPermissions.ts`) | Open draft, last pushed 2026-10-07, and it now conflicts with `main`. Meanwhile `main`'s `LocalityPreflightModal` still asks for `BLUETOOTH_ADVERTISE` + `BLUETOOTH_SCAN` and never `BLUETOOTH_CONNECT`, the bug #327 fixes. **#327 is rebased or replaced before Phase 1**, and this plan adds `BLUETOOTH_SCAN` to what it requests |
-| Upgrading a relationship on an existing connection | keyring-bifold #471 (`upgradeRelationship` in `ceremony.ts`, merged 2026-10-22) | Shipped. Used for confirming an existing contact nearby (§2.7) |
+| The Android Bluetooth runtime permissions helper | openvti-client-bifold #327 (`bluetoothPermissions.ts`) | Open draft, last pushed 2026-10-07, and it now conflicts with `main`. Meanwhile `main`'s `LocalityPreflightModal` still asks for `BLUETOOTH_ADVERTISE` + `BLUETOOTH_SCAN` and never `BLUETOOTH_CONNECT`, the bug #327 fixes. **#327 is rebased or replaced before Phase 1**, and this plan adds `BLUETOOTH_SCAN` to what it requests |
+| Upgrading a relationship on an existing connection | openvti-client-bifold #471 (`upgradeRelationship` in `ceremony.ts`, merged 2026-10-22) | Shipped. Used for confirming an existing contact nearby (§2.7) |
 
 **Reviews.** See [`nearby-vrc-exchange-plan/`](./nearby-vrc-exchange-plan/):
 
@@ -171,7 +171,7 @@ used in ZRTP (RFC 6189, the Short Authentication String):
    - a 32-byte nonce `nH`.
 
    Its `hello` characteristic exposes `{v, EH, commitH}`, where
-   `commitH = SHA-256("keyring-nearby-v1" ‖ EH ‖ nH)`, so the commitment also fixes
+   `commitH = SHA-256("openvti-client-nearby-v1" ‖ EH ‖ nH)`, so the commitment also fixes
    the protocol version and the host's key.
 2. The **joiner**, the phone in "Find" mode, connects. It writes
    `{EJ, nJ}` to `join`, where `nJ` is its own fresh 32-byte nonce.
@@ -180,7 +180,7 @@ used in ZRTP (RFC 6189, the Short Authentication String):
    colliding code.
 4. Both sides derive the following, where `t = SHA-256(JCS({v, EH, EJ, nH, nJ}))` is
    the transcript hash:
-   - `k = HKDF-SHA256(X25519(e, E'), salt=t, info="keyring-nearby-v1")`;
+   - `k = HKDF-SHA256(X25519(e, E'), salt=t, info="openvti-client-nearby-v1")`;
    - `sas = first 20 bits of HKDF(k, info="sas")`, shown as **6 digits**.
 
    20 bits gives a one-in-a-million chance per attempt. The ceremony allows one
@@ -267,7 +267,7 @@ mirroring `locality-plan.md` §5.4:
 - **From the task to the radio.**
   - Each side keeps the nearby session digest `t`.
   - The proposer's `propose` carries an extension member
-    `ext["edu.harvard.seas.atl.keyring"].nearby = {sessionDigest: t}`, in the same
+    `ext["network.tessero.openvti"].nearby = {sessionDigest: t}`, in the same
     namespace the locality extension uses.
   - The responder refuses a `propose` on that connection whose `sessionDigest` does
     not equal its own `t`, with `trust-task-error` code `nearby:mismatch`. A
@@ -284,7 +284,7 @@ mirroring `locality-plan.md` §5.4:
 - **Signed by hardware.** Inside the one biometric window the ceremony already
   opens, each phone signs, with the hardware key that signs its VRC evidence:
 
-  `JCS({context:"keyring-nearby-v1", role, t, exchangeId, myRelationshipDid,
+  `JCS({context:"openvti-client-nearby-v1", role, t, exchangeId, myRelationshipDid,
   theirRelationshipDid, vrcDigest, issuedAt})`
 
   - It sends the signature in `issue`'s `ext`.
@@ -334,7 +334,7 @@ VRC.
 
 ### 2.6 What a BLE peer or bystander can learn
 
-- **Before the code is confirmed.** They learn that a Keyring phone is in "Show" mode,
+- **Before the code is confirmed.** They learn that an OpenVTI Client phone is in "Show" mode,
   from the fixed prefix, together with a random per-session id, an ephemeral public
   key, and signal strength. They learn no name, no DID, no profile and nothing stable.
   The OS rotates the device's Bluetooth address.
@@ -342,7 +342,7 @@ VRC.
   the person.
 - **After the code is confirmed,** only the confirmed peer can read anything. That
   peer receives the out-of-band invitation, which today's QR code already gives them.
-- **Residual.** The fixed prefix shows "someone here has Keyring's nearby screen open"
+- **Residual.** The fixed prefix shows "someone here has OpenVTI Client's nearby screen open"
   for up to 120 s. **Rejected:** removing the prefix by deriving the UUID from a
   shared secret. The phones have no shared secret before they meet, and a joiner must
   recognise the advert.
@@ -376,7 +376,7 @@ existing connection):
 | Hardware-signature verification | `hardware-signing/verify.ts` (`HardwareSignatureVerifier.verifyEvidence`, App Attest CBOR included) | Verifies the nearby binding (§2.4) |
 | Hardware-key VRC evidence and the one-prompt window | `vrc-hardware-signing.ts`, `EvidenceBuilder`; HARDWARE_ATTESTATION_FLOW | Unchanged. The nearby binding is signed inside the same window, adding no second prompt |
 | The unwitnessed ceremony | `ceremony.ts` (`openRelationshipExchange`, `deliverVrcViaTrustTaskForExchange`) | Unchanged, apart from carrying and checking `ext.nearby` (§2.4) |
-| The Android permission helper and the diagnosis of a missing permission (`lastFailure: permissionMissing`) | keyring-bifold #327 (`bluetoothPermissions.ts`) | Extended with `BLUETOOTH_SCAN`, declared with `android:usesPermissionFlags="neverForLocation"` (API 31+). Below API 31, location is required to scan; that gap is already noted in `locality-plan.md` §10.3 |
+| The Android permission helper and the diagnosis of a missing permission (`lastFailure: permissionMissing`) | openvti-client-bifold #327 (`bluetoothPermissions.ts`) | Extended with `BLUETOOTH_SCAN`, declared with `android:usesPermissionFlags="neverForLocation"` (API 31+). Below API 31, location is required to scan; that gap is already noted in `locality-plan.md` §10.3 |
 | A sheet that asks for permission before the flow starts, once per install | `LocalityPreflightModal`, `hasSeenLocalityPreflight` | The same pattern on the first "Show" or "Find", so the OS dialog never lands mid-exchange. This was the iOS failure the 2026-09-13 run found |
 | A status store that drives the flow | `witnessStatusStore.ts` (`VrcFlowStatus`) | New states `nearby-searching`, `nearby-confirm`, `nearby-connecting` placed before `connecting`. The exchange's stall timers (the 120 s stall, the 180 s stop, the 60 s witness wait) start at Connecting, never while people are still choosing a code |
 | Retaining outcome evidence | `trust-tasks/outcomeEvidence.ts` | Retains `t` and both binding signatures with the propose/issue pair |
@@ -405,7 +405,7 @@ Contacts → Add contact (QRCodeExchangeSlider)
        air, "never your location") → OS permission dialog.
 
        Person A: [Show]                        Person B: [Find]
-       "Look for 🦊🌵 Fox Cactus               "Nearby Keyring phones"
+       "Look for 🦊🌵 Fox Cactus               "Nearby OpenVTI Client phones"
         on their phone" (advertising, 120 s)    🦊🌵 Fox Cactus ▂▄▆ (strongest first)
                                                 ↓ tap
        ┌──────────────────────────────┐       ┌──────────────────────────────┐
@@ -432,7 +432,7 @@ Contacts → Add contact (QRCodeExchangeSlider)
 - **What the pre-flight sheet says.** It names what goes over the air: a random
   session id, a short code tag, and, only after the codes are confirmed and
   encrypted, an invitation to connect. Never a name, a photo or a location.
-- **The iOS permission text** is new: "Keyring uses Bluetooth to find a phone near you
+- **The iOS permission text** is new: "OpenVTI Client uses Bluetooth to find a phone near you
   when you exchange cards or confirm a relationship."
 - **The code.** Digits are grouped in threes and read by the screen reader digit by
   digit; the code can be enlarged. The emoji tag always has a text name beside it
@@ -475,7 +475,7 @@ offers or requires one (`locality-plan.md` §5).
   a witnessed ceremony cannot start on a connection the two people did not confirm.
 - **The witness decides any co-presence claim.** If the witness confirms locality, the
   contact shows "Confirmed in person"; otherwise the witness's existing outcome note
-  applies (keyring-bifold #327: unwitnessed, or nearby not confirmed). The nearby code
+  applies (openvti-client-bifold #327: unwitnessed, or nearby not confirmed). The nearby code
   adds nothing to that claim.
 - **A witness that fails or drops out** leaves the exchange unwitnessed, as today
   ("continuing unwitnessed"), and the contact falls back to the "Cards exchanged
@@ -523,7 +523,7 @@ physical phones (§6).
   - The single-use invitation that expires with the session, and the host's check
     that a nearby `propose` arrives on that invitation's connection (§2.4).
   - The hand-off to the witnessed ceremony when a witness is available (§4.1).
-  - Keyring-bifold #327 rebased or replaced first (Dependencies).
+  - OpenVTI Client-bifold #327 rebased or replaced first (Dependencies).
 - **Acceptance:**
   - Jest tests cover the flow store, the permission gating, and the failure paths
     (wrong pick, timeout, permission missing, Bluetooth off, background, biometric

@@ -27,7 +27,7 @@ const device = (did: string, extra: Partial<AgentDevice> = {}): AgentDevice => (
   isThisPhone: false,
   accessRevoked: false,
   wipePending: false,
-  kind: 'keyring',
+  kind: 'openvti-client',
   platform: 'ios',
   ...extra,
 })
@@ -101,11 +101,11 @@ describe('the offer after a new phone links', () => {
     wentToAgent()
   })
 
-  test('only phones that registered as Keyring are offered; other admins stay on My devices', async () => {
+  test('only phones that registered as OpenVTI Client are offered; other admins stay on My devices', async () => {
     const oldAclPhone = device('did:peer:2.Vz6MkAclOnly000000003', {
       source: 'aclOnly',
       kind: undefined,
-      label: 'keyring-admin',
+      label: 'openvti-client-admin',
     })
     const computer = device('did:key:z6MkComputer', { source: 'aclOnly', kind: undefined })
     jest.spyOn(vtaAgent, 'agentDevices').mockResolvedValue([THIS, OLD, oldAclPhone, computer])

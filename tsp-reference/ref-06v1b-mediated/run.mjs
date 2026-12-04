@@ -1,4 +1,4 @@
-// ref-06v1b — the didcomm-v1 Trust Task binding through the REAL Keyring
+// ref-06v1b — the didcomm-v1 Trust Task binding through the REAL OpenVTI Client
 // mediator (credo-mediator.asml.berkmancenter.org).
 //
 // ref-06v1 proved the carriage with the network elided. This rung restores the
@@ -100,7 +100,7 @@ async function makeMediatedAgent(name) {
   return agent;
 }
 
-log("ref-06v1b — the binding through the real Keyring mediator");
+log("ref-06v1b — the binding through the real OpenVTI Client mediator");
 log(`  mediator: ${new URL(MEDIATOR_URL).host}`);
 
 const alice = await makeMediatedAgent("alice");

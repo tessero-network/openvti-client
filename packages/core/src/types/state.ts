@@ -50,7 +50,7 @@ export interface Preferences {
    * in the store default below AND everywhere this is read from
    * AsyncStorage (vrc-manager.ts's `useHardwareAttestation` reads it with
    * `?? true` while the store here defaults it to `false` — two different
-   * defaults for the same flag, reported as keyring-bifold#38. Do not repeat
+   * defaults for the same flag, reported as openvti-client-bifold#38. Do not repeat
    * that pattern for this flag.)
    */
   useLocalityConfirmation: boolean

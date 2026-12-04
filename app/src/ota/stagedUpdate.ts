@@ -9,16 +9,16 @@ import { DocumentDirectoryPath, exists, readFile } from 'react-native-fs'
  * an offer that fails or is still downloading would read as staged.
  *
  * The same file the launch-time watchdogs read natively (AppDelegate.mm
- * KeyringOtaTrialBundleId, OtaTrial.kt): Documents/bundle-store on iOS, the
+ * OpenVTIClientOtaTrialBundleId, OtaTrial.kt): Documents/bundle-store on iOS, the
  * app's files/bundle-store on Android, both DocumentDirectoryPath here. Its
  * fields are snake_case on iOS and camelCase on Android. A hot-updater bump
- * re-checks this (deploy/keyring-ota/README.md, "Upgrading hot-updater").
+ * re-checks this (deploy/openvti-client-ota/README.md, "Upgrading hot-updater").
  */
 export const OTA_METADATA_PATH = `${DocumentDirectoryPath}/bundle-store/metadata.json`
 
 /**
  * This build's isolation key, composed exactly as AppDelegate.mm
- * (KeyringOtaIsolationKey) and MainApplication.kt (otaIsolationKey) set it:
+ * (OpenVTIClientOtaIsolationKey) and MainApplication.kt (otaIsolationKey) set it:
  * hot-updater's default with the version read as {version}+{build}. hot-updater
  * keeps a staged update only under an equal key, and so must this reader: a store
  * build with only JavaScript changes keeps the fingerprint and changes the build

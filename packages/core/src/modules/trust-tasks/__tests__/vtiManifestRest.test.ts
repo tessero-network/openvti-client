@@ -38,7 +38,7 @@ describe('the join manifest with no session', () => {
         payload: {
           communityDid,
           criteria: [{ type: 'invited-member' }],
-          branding: { displayName: 'Keyring Lab Community' },
+          branding: { displayName: 'OpenVTI Client Lab Community' },
         },
       }),
     })) as unknown as typeof fetch
@@ -52,7 +52,7 @@ describe('the join manifest with no session', () => {
     const manifest = await vtiAgent.fetchManifest(communityDid, agent as never)
     expect(global.fetch).toHaveBeenCalledWith(`${restBase}/trust-tasks`, expect.objectContaining({ method: 'POST' }))
     expect(manifest.criteria).toHaveLength(1)
-    expect(communityTarget.publishedNameOf(communityDid)).toBe('Keyring Lab Community')
+    expect(communityTarget.publishedNameOf(communityDid)).toBe('OpenVTI Client Lab Community')
   })
 
   it('does not ask the public profile when the manifest names the community', async () => {

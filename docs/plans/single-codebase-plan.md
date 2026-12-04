@@ -1,8 +1,8 @@
-# One codebase: folding bifold into keyring-wallet
+# One codebase: folding bifold into openvti-client-wallet
 
-**Status:** Accepted 2026-11-20; **Phase 1 and the CI port are on `main` since 2026-11-22** (one squash commit, 7e07bb801, from the integration branch `feat/one-codebase`; companion [`2026-11-22-al.md`](single-codebase-plan/2026-11-22-al.md)). **Phase 2 is on `main` since 2026-11-25** (one squash commit, ed88e376b, tree b8c45d68f, from the integration branch `feat/one-tree` through a synced PR; companions [`2026-11-22-al.md`](single-codebase-plan/2026-11-22-al.md) §8 and [`2026-11-25-al.md`](single-codebase-plan/2026-11-25-al.md)): the framework's packages are workspaces at `packages/*`, one install, no `bifold/` directory. The first build from this tree is a store build with its own full gate (this plan's §5.3); the archive of `keyring-bifold` waits for it (this plan's §4, Phase 3).
+**Status:** Accepted 2026-11-20; **Phase 1 and the CI port are on `main` since 2026-11-22** (one squash commit, 7e07bb801, from the integration branch `feat/one-codebase`; companion [`2026-11-22-al.md`](single-codebase-plan/2026-11-22-al.md)). **Phase 2 is on `main` since 2026-11-25** (one squash commit, ed88e376b, tree b8c45d68f, from the integration branch `feat/one-tree` through a synced PR; companions [`2026-11-22-al.md`](single-codebase-plan/2026-11-22-al.md) §8 and [`2026-11-25-al.md`](single-codebase-plan/2026-11-25-al.md)): the framework's packages are workspaces at `packages/*`, one install, no `bifold/` directory. The first build from this tree is a store build with its own full gate (this plan's §5.3); the archive of `openvti-client-bifold` waits for it (this plan's §4, Phase 3).
 **Reviewers:** the product owner and a second maintainer.
-**Scope:** move the `keyring-bifold` framework into this repository with its history, in two moves, so a change to the app and its framework is one commit and one pull request.
+**Scope:** move the `openvti-client-bifold` framework into this repository with its history, in two moves, so a change to the app and its framework is one commit and one pull request.
 **Companions:** [`single-codebase-plan/`](single-codebase-plan/): the measurements, positions and decisions behind this plan ([`2026-11-20-al.md`](single-codebase-plan/2026-11-20-al.md)), the review of it ([`2026-11-20-bam.md`](single-codebase-plan/2026-11-20-bam.md)), the Phase 0 record and Phase 1's execution ([`2026-11-21-al.md`](single-codebase-plan/2026-11-21-al.md)) and the merge day ([`2026-11-22-al.md`](single-codebase-plan/2026-11-22-al.md)); review index in this plan's §14.
 **Related plans:** listed in §14.
 
@@ -14,7 +14,7 @@
 > numbered precision part below is authoritative, and if the two disagree, the
 > precision part wins and this part is the bug.
 
-Keyring is built from two Git repositories that behave like one. `keyring-wallet` holds the app: its screens, theme, release scripts and CI. `keyring-bifold` holds the framework underneath it: fifteen packages, among them the wallet core (190,000 lines), the Trust Tasks module, the witness server and two native modules. It began as a fork of OpenWallet Foundation's Bifold. (§2)
+OpenVTI Client is built from two Git repositories that behave like one. `openvti-client-wallet` holds the app: its screens, theme, release scripts and CI. `openvti-client-bifold` holds the framework underneath it: fifteen packages, among them the wallet core (190,000 lines), the Trust Tasks module, the witness server and two native modules. It began as a fork of OpenWallet Foundation's Bifold. (§2)
 
 The wallet repository does not contain the framework. It holds a **pointer** to one exact framework commit (a Git submodule), so every framework change needs a second pull request that moves the pointer. That has happened about thirty times since 2026-10-25, roughly once a day. Every release note, OTA cut and test run names two commits instead of one, and the code that keeps the two in step (install scripts, path rewrites, duplicate dependency trees, a 1 GB second `node_modules`) is some of the most fragile we have. (§2)
 
@@ -25,21 +25,21 @@ It happens in two moves, so each can be checked on its own. Each is a pull reque
 1. **Same paths, one repository.** The pointer becomes a real folder with the same contents and the same history. If this step breaks something, the cause can only be the install wiring.
 2. **One dependency tree.** The packages join the wallet's own workspace, the second install and its 1 GB of duplicates go away, and the paths lose their `bifold/` prefix.
 
-A third phase folds the framework's CI jobs and conventions into the wallet's. Renaming the packages from `@bifold/*` to `@keyring/*` is listed as optional later work and is not decided. Merging the core package into the app is dropped (§4, Phase 4). (§4)
+A third phase folds the framework's CI jobs and conventions into the wallet's. Renaming the packages from `@bifold/*` to `@openvti-client/*` is listed as optional later work and is not decided. Merging the core package into the app is dropped (§4, Phase 4). (§4)
 
 ```mermaid
 flowchart LR
   subgraph today["Today: two repositories"]
     direction TB
-    W1["keyring-wallet<br/>app, CI, release scripts"]
+    W1["openvti-client-wallet<br/>app, CI, release scripts"]
     P1(("pointer to one<br/>bifold commit"))
-    B1["keyring-bifold<br/>15 packages, own CI,<br/>own node_modules (1 GB)"]
+    B1["openvti-client-bifold<br/>15 packages, own CI,<br/>own node_modules (1 GB)"]
     W1 --- P1
     P1 -. "moved by a 'pin bump' PR,<br/>~30 since 10-25" .-> B1
   end
   subgraph after["After: one repository"]
     direction TB
-    W2["keyring-wallet<br/>app/ + packages/*<br/>one install, one CI, one PR per change"]
+    W2["openvti-client-wallet<br/>app/ + packages/*<br/>one install, one CI, one PR per change"]
   end
   today ==> after
 ```
@@ -50,7 +50,7 @@ One rule of this repository shapes how the first move lands: every commit on `ma
 
 Over-the-air updates need care. A phone on store build 279 or 280 accepts a JavaScript update only if its "native fingerprint" matches the build it has, and the fold may change that fingerprint even though no native code changes. The fold is therefore a store-build boundary: the 279 and 280 OTA lines are retired when the first folded store build is published. (§5.3)
 
-This plan does not rename or rewrite any module, does not change what ships, and does not keep syncing with upstream Bifold as shared Git history; the `keyring-bifold` repository is archived, not deleted. (§1, §8)
+This plan does not rename or rewrite any module, does not change what ships, and does not keep syncing with upstream Bifold as shared Git history; the `openvti-client-bifold` repository is archived, not deleted. (§1, §8)
 
 **How we'll know it works**
 
@@ -75,9 +75,9 @@ This plan does not rename or rewrite any module, does not change what ships, and
 |---|---|---|---|
 | The framework's inherited formatting debt (244 files prettier flags, all unchanged from bifold `main`): one `prettier --write` commit, or an ignore? | One style-only PR, proven by the framework's suite and typecheck rather than by lines, so a later PR touching one of those files is not punished for it (§4, Phase 3) | Product owner | Before many framework PRs land on `main` |
 | Should "merge `packages/core` into `app/`" stay in Phase 4? | No: drop it, because core is a separate boundary that the container seam, hot reload, `remote-logs` and the SDK direction use (§4, Phase 4; §3, D6) | Product owner | Not stated; blocks nothing before Phase 4 |
-| Rename `@bifold/*` to `@keyring/*`? | None yet; it stays out of Phases 1 to 3 (§3, D3) | Product owner | Phase 4, not scheduled |
+| Rename `@bifold/*` to `@openvti-client/*`? | None yet; it stays out of Phases 1 to 3 (§3, D3) | Product owner | Phase 4, not scheduled |
 
-**Not doing:** rewriting, re-architecting or renaming any module in Phases 1 to 3; changing what ships; continuing the upstream sync as shared Git history; deleting `keyring-bifold` or rewriting its history; publishing `@bifold/*` to npm; changing the OTA server, signing keys, channels or `hot-updater`. (§1, §9)
+**Not doing:** rewriting, re-architecting or renaming any module in Phases 1 to 3; changing what ships; continuing the upstream sync as shared Git history; deleting `openvti-client-bifold` or rewriting its history; publishing `@bifold/*` to npm; changing the OTA server, signing keys, channels or `hot-updater`. (§1, §9)
 
 ---
 
@@ -89,13 +89,13 @@ This plan does not rename or rewrite any module, does not change what ships, and
 
 ## 1. Goal and non-goals
 
-**Goal.** One Git repository, `keyring-wallet`, contains everything that today lives in `keyring-wallet` and `keyring-bifold`, with the framework's history preserved, and a change to the app and its framework is one commit on one branch, reviewed in one pull request, tested by one CI run, and released by the existing release and OTA pipeline.
+**Goal.** One Git repository, `openvti-client-wallet`, contains everything that today lives in `openvti-client-wallet` and `openvti-client-bifold`, with the framework's history preserved, and a change to the app and its framework is one commit on one branch, reviewed in one pull request, tested by one CI run, and released by the existing release and OTA pipeline.
 
 **Non-goals.**
 - Rewriting, re-architecting or renaming any module. Phases 1 and 2 move files and wiring only. Screens, theme, navigation, the agent container, Trust Tasks, VRC, notifications and OTA keep their code unchanged (§5.4).
 - Changing what ships. The first store build from the folded tree is the same app.
 - Continuing the upstream "branch swap" sync with `openwallet-foundation/bifold-wallet` as shared Git history. Upstream changes are ported as patches from here on (§8).
-- Rewriting or deleting the `keyring-bifold` repository's history. It is archived, not removed (§6).
+- Rewriting or deleting the `openvti-client-bifold` repository's history. It is archived, not removed (§6).
 
 ---
 
@@ -105,12 +105,12 @@ Measured on 2026-11-20 at wallet `main` 969963df4, bifold gitlink a5bfcf3b2 (bif
 
 ```mermaid
 flowchart TB
-  subgraph wallet["keyring-wallet (yarn workspace: app only)"]
+  subgraph wallet["openvti-client-wallet (yarn workspace: app only)"]
     root["root package.json<br/>resolutions: @bifold/* → portal:bifold/packages/*<br/>preinstall: ensure-bifold-ready.js<br/>postinstall: fix-portal-symlinks.js"]
     app["app/<br/>metro.config.js packageDirs + BIFOLD_SOURCE_PACKAGES<br/>tsconfig paths → ../bifold/packages/*/src<br/>jest.config.js: ~80 moduleNameMapper lines<br/>hot-updater.config.ts extraSources ../bifold/…"]
     nm1["node_modules (1.4 GB) + app/node_modules (10 GB)"]
   end
-  subgraph sub["bifold/ (git submodule → keyring-bifold)"]
+  subgraph sub["bifold/ (git submodule → openvti-client-bifold)"]
     pk["packages/ core · oca · verifier · react-hooks · remote-logs<br/>trust-tasks · vrc-contexts · dtg-vocab · credo-tsp-adapter<br/>react-native-attestation · react-native-locality-peripheral<br/>witness-server · mediator-server · vrc-reference · vrc-shared"]
     nm2["bifold/node_modules (1 GB), own yarn.lock,<br/>own .yarn/patches, own eslint config, own CI (10 workflows)"]
   end
@@ -141,7 +141,7 @@ What is *not* a cost: the code itself is sound, its tests are the contract (491 
 
 ```mermaid
 flowchart TB
-  subgraph wallet["keyring-wallet (one yarn workspace)"]
+  subgraph wallet["openvti-client-wallet (one yarn workspace)"]
     root["root package.json<br/>workspaces: app, packages/*<br/>one yarn.lock, one .yarn/patches<br/>no preinstall build"]
     app["app/<br/>imports @bifold/* as workspace packages<br/>metro: watchFolders = repo root<br/>jest: short moduleNameMapper"]
     subgraph pk["packages/"]
@@ -159,7 +159,7 @@ flowchart TB
 
 Design positions, each a standing rule for the implementer:
 
-- **D1. History is preserved in this repository, and `main` stays signed-only.** Every commit on wallet `main` must be cryptographically signed and verified by GitHub: the repository ruleset "Main" on `main` carries `required_signatures`, `non_fast_forward`, `deletion` and four required status checks ("DCO sign-off and commit signature" from `commit-checks.yml`, "Lint+Format+Types", "Testing", "Workflow files"); `commit-checks.yml` lists **every commit in the pull request** and fails on the first one that is unsigned or lacks a sign-off (root `CLAUDE.md`, "Commit conventions"). `git filter-repo` rewrites every bifold sha and so strips every signature, and the upstream OpenWallet-era commits were never signed. A merge that brings 4,344 unsigned commits onto `main` is refused. So the fold lands on `main` as **one signed squash commit**, and the full bifold history (fork point with upstream `dbfa53ef`) is kept reachable **inside the wallet repository** on an unprotected ref, `history/bifold`, pushed once from the filter-repo'd clone. `git log history/bifold -- bifold/packages/core/src/…` and `git blame history/bifold -- <file>` work in every clone; `git log --follow` from `main` does not cross the squash. A `refs/replace/` graft (`git replace --graft <fold-squash> <fold-squash>^ <integration tip>`) stitches them for anyone who fetches `refs/replace/*`; it is optional and never required by tooling. The graft ref is pushed once after the merge to `main` (`git push origin refs/replace/<fold-squash>`), a second small push under the same word that covers `history/bifold`; a clone then runs `git fetch origin 'refs/replace/*:refs/replace/*'`. This shape was chosen over two alternatives that remain available: changing branch protection for one history-preserving merge (rejected because it needs a protection change for a one-time event), and a squash with the history left only in the archived `keyring-bifold` repository (rejected because every new clone would need to fetch a read-only archive to get blame). A plain history merge is not an option: protection refuses it.
+- **D1. History is preserved in this repository, and `main` stays signed-only.** Every commit on wallet `main` must be cryptographically signed and verified by GitHub: the repository ruleset "Main" on `main` carries `required_signatures`, `non_fast_forward`, `deletion` and four required status checks ("DCO sign-off and commit signature" from `commit-checks.yml`, "Lint+Format+Types", "Testing", "Workflow files"); `commit-checks.yml` lists **every commit in the pull request** and fails on the first one that is unsigned or lacks a sign-off (root `CLAUDE.md`, "Commit conventions"). `git filter-repo` rewrites every bifold sha and so strips every signature, and the upstream OpenWallet-era commits were never signed. A merge that brings 4,344 unsigned commits onto `main` is refused. So the fold lands on `main` as **one signed squash commit**, and the full bifold history (fork point with upstream `dbfa53ef`) is kept reachable **inside the wallet repository** on an unprotected ref, `history/bifold`, pushed once from the filter-repo'd clone. `git log history/bifold -- bifold/packages/core/src/…` and `git blame history/bifold -- <file>` work in every clone; `git log --follow` from `main` does not cross the squash. A `refs/replace/` graft (`git replace --graft <fold-squash> <fold-squash>^ <integration tip>`) stitches them for anyone who fetches `refs/replace/*`; it is optional and never required by tooling. The graft ref is pushed once after the merge to `main` (`git push origin refs/replace/<fold-squash>`), a second small push under the same word that covers `history/bifold`; a clone then runs `git fetch origin 'refs/replace/*:refs/replace/*'`. This shape was chosen over two alternatives that remain available: changing branch protection for one history-preserving merge (rejected because it needs a protection change for a one-time event), and a squash with the history left only in the archived `openvti-client-bifold` repository (rejected because every new clone would need to fetch a read-only archive to get blame). A plain history merge is not an option: protection refuses it.
 - **D2. Two moves, as stacked PRs into one integration branch, then one PR to `main`.** The integration branch is `feat/one-codebase`, cut from `main`. Phase 1 (same paths), Phase 2 (the move and one install) and Phase 3 (CI and conventions) are each a PR whose base is the previous one's head, reviewed one at a time with GitHub's stacked pull requests, and merged into the integration branch. `main` changes once, by one PR from `feat/one-codebase`, squash-merged as one signed commit (D1), on the product owner's explicit word; the standing merge rules do not apply to it. `main` is therefore never between phases: an OTA cut, a nightly or anyone rebasing onto `main` never meets a half-folded tree. The per-phase separation still holds inside the stack: a failure in Phase 1 can only be install wiring; a failure in Phase 2 can only be paths or hoisting. The integration branch is kept after the merge (not deleted), so the phase boundaries stay reachable even though `main` holds one commit. If GitHub's stacked pull requests are not available to the organisation, the same stack is three ordinary PRs whose bases are retargeted by hand as each merges.
 - **D3. The packages keep their names.** `@bifold/core` stays `@bifold/core` through Phase 3. The app has about 100 import sites and core has thousands; renaming is a separate, mechanical PR (§4, Phase 4).
 - **D4. React Native packages are bundled from source.** Their `main` and `types` point at `src/index.ts`, as `react-native-locality-peripheral` already does in release builds. Metro and `tsc` already read source in development (`BIFOLD_SOURCE_PACKAGES`, `tsconfig` paths); making it the only mode removes the install-time build, the stale `lib/typescript` declarations, and one whole class of "works in dev, breaks in release" bugs. The Node services keep their own `build`.
@@ -190,7 +190,7 @@ Each phase ends with its acceptance criteria met on a Test build and on CI, and 
 
 ### Phase 1. Same paths, one repository
 
-In a throwaway clone of `keyring-bifold` at the cut sha:
+In a throwaway clone of `openvti-client-bifold` at the cut sha:
 
 ```sh
 git filter-repo --to-subdirectory-filter bifold   # every path gains the bifold/ prefix; the tree under bifold/ must equal the cut's tree
@@ -209,7 +209,7 @@ git rm --cached bifold && rm -rf bifold && git rm .gitmodules
 git commit -S -s -m "chore: drop the bifold gitlink"            # commit first: git merge refuses a dirty index
 git fetch origin history/bifold
 git merge --allow-unrelated-histories --no-commit origin/history/bifold   # brings the tree in
-git commit -S -s -m "chore: fold keyring-bifold <cut sha> into this repository (history on history/bifold)"
+git commit -S -s -m "chore: fold openvti-client-bifold <cut sha> into this repository (history on history/bifold)"
 git rev-parse HEAD:bifold    # must equal the bifold tree at the cut; the rehearsal's first try silently skipped the merge
 ```
 
@@ -276,7 +276,7 @@ Bifold's shared root files (`eslint-rules/`, `__mocks__/`) go to the repository 
 - `.github/workflows/*`: no `cd bifold`, no framework build before Metro; one `yarn install --immutable` (the Node-consumed packages are built with `yarn build:packages` where a job loads them). `test-builds.yml`'s `bifold` output, the manifests' `bifold=` line and the `-bf<id>` artifact suffix keep their names and carry the tree id of `packages/` (before: the folded `bifold/` tree's, before that the pin): no consumer changes, and the label still names "the framework at this build".
 - `.github/workflows/staging-witness.yaml` and the hosts it deploys to: `bifold/packages/witness-server` → `packages/witness-server` on the server checkout.
 - `deploy/*`, `scripts/openvtc/*`, `e2e/gate/*`, `docs/*`: path mentions (67 plan files mention `bifold/packages`; those are history and stay, with one note at the top of `docs/plans/README.md`).
-- Paths and build assumptions beyond the files above: `e2e/lib/verifier.js` imports `../../bifold/node_modules/{@credo-ts/*,@openwallet-foundation/askar-nodejs}` and `../../bifold/packages/trust-tasks/build/index.js`; `e2e/lib/witness.js` and `scripts/mediator-lifecycle.js` start `bifold/packages/{witness,mediator}-server`; `scripts/quickstart.sh` tests for `bifold/packages`; `scripts/openvtc/card-verify/check-keyring-card.sh` and `gen-approvals-fixtures.sh` default to `$ROOT/bifold` (`BIFOLD_DIR`); `e2e/scripts/build-testflight-{android,sim}.sh` and `scripts/ci/js-swap.sh` build `trust-tasks` (and `js-swap.sh` builds `core` with `bob build`) before bundling; `.github/workflows/staging.yaml` checks `bifold/packages/react-native-attestation/…` files directly, runs `find bifold/node_modules` and `rm -rf bifold/packages/*/{lib,build}` and builds in `bifold`; `brake-watchdog.yml` and `gate-ota.yml` build in `bifold`; `app/eslint.config.mjs` ignores `'bifold/**/*'`. Comment-only mentions (`app/.env.sample`, `app/declarations.d.ts`, `e2e/run-plain-build-smoke.js`, `e2e/lib/flows.js`) follow the paths. `scripts/verify-bifold-linking.js` checks the `portal:` wiring that no longer exists; it is rewritten to check workspace links or retired, with its uses in Phase 1's criteria and `gate-ota.yml`. `app/container-compose.ts` and `app/container-imp.ts` need no path change: they import `@bifold/core`, `@bifold/verifier` and `@bifold/oca/build/legacy` (covered above).
+- Paths and build assumptions beyond the files above: `e2e/lib/verifier.js` imports `../../bifold/node_modules/{@credo-ts/*,@openwallet-foundation/askar-nodejs}` and `../../bifold/packages/trust-tasks/build/index.js`; `e2e/lib/witness.js` and `scripts/mediator-lifecycle.js` start `bifold/packages/{witness,mediator}-server`; `scripts/quickstart.sh` tests for `bifold/packages`; `scripts/openvtc/card-verify/check-openvti-client-card.sh` and `gen-approvals-fixtures.sh` default to `$ROOT/bifold` (`BIFOLD_DIR`); `e2e/scripts/build-testflight-{android,sim}.sh` and `scripts/ci/js-swap.sh` build `trust-tasks` (and `js-swap.sh` builds `core` with `bob build`) before bundling; `.github/workflows/staging.yaml` checks `bifold/packages/react-native-attestation/…` files directly, runs `find bifold/node_modules` and `rm -rf bifold/packages/*/{lib,build}` and builds in `bifold`; `brake-watchdog.yml` and `gate-ota.yml` build in `bifold`; `app/eslint.config.mjs` ignores `'bifold/**/*'`. Comment-only mentions (`app/.env.sample`, `app/declarations.d.ts`, `e2e/run-plain-build-smoke.js`, `e2e/lib/flows.js`) follow the paths. `scripts/verify-bifold-linking.js` checks the `portal:` wiring that no longer exists; it is rewritten to check workspace links or retired, with its uses in Phase 1's criteria and `gate-ota.yml`. `app/container-compose.ts` and `app/container-imp.ts` need no path change: they import `@bifold/core`, `@bifold/verifier` and `@bifold/oca/build/legacy` (covered above).
 - **Node consumers of packages that D4 moves to `src/index.ts`.** `witness-server` depends on `@bifold/{credo-tsp-adapter,dtg-vocab,trust-tasks,vrc-contexts,vrc-shared}`, `vrc-reference` on the same family, and `e2e/lib/verifier.js` and the two `build-testflight-*.sh` scripts load or build `trust-tasks`' `build/`; `trust-tasks` is neutral between React Native and Node (§2). A plain Node process cannot import `src/index.ts`, so Phase 2 settles it per package: a package a Node consumer loads keeps a `build` and a `main` that points at it, with Metro's `resolverMainFields` (or an `exports` condition) choosing `src` for the bundle, and the rest move to `src/index.ts`. *Acceptance:* each Node service's `yarn build` and `yarn test`, `e2e/lib/verifier.js` and `scripts/mediator-lifecycle.js` run from the folded tree, and the release bundle names each package once (the hoisting check above).
 - **Inter-package ranges.** `@bifold/remote-logs` depends on `@bifold/core` `3.0.16`, and `core` on `@bifold/oca`, `react-hooks`, `react-native-attestation` and `verifier` at `3.0.16`, not `workspace:*`; they resolve to the workspace package only while the versions match. Phase 2 sets them to `workspace:*`. *Acceptance:* `yarn why @bifold/core` and `yarn why @bifold/oca` list the workspace path only.
 
@@ -299,15 +299,15 @@ Bifold's shared root files (`eslint-rules/`, `__mocks__/`) go to the repository 
 - Port bifold's CI, read at bifold `origin/main` on 2026-11-20 (the ten workflows there, by job name), as three wallet workflows that run with `bifold/` as the working directory and keep the framework's job names distinct from the wallet's own ("Lint+Format+Types", "Testing"):
   - `framework.yml` ← `quality.yaml`: "Framework lint and format" (lint and prettier on the framework files a PR changes, the testids and emoji generators' checks, the test selector's tests, every other node test under `bifold/`), "Framework tests part 1/4" to "4/4" (the selected suites in four parts), "Framework tests" (the gate that joins them, the one the ruleset requires), "Framework tests scope · <scope>" and "Type check (ratchet)". Its `pull_request` filter names `main`, `feat/one-codebase` and `fold/**` (a `branches:` filter names the PR's **base**, so a PR stacked on another fold branch gets nothing otherwise; `quality.yml` carries the same three).
   - `framework-full.yml` ← `full-tests.yaml`: "Framework jest part (core 1/4 … other packages)" and "Framework full suite", on a push to `main` that touches `bifold/`, nightly and on dispatch (a dispatch works only once the workflow is on the default branch).
-  - `framework-vti-conformance.yml` ← `vti-conformance.yaml`: "VTI SDK accepts Keyring's card and statement"; the prebuilt checkers are this repository's `scripts/openvtc`, so the step that cloned the wallet is gone.
+  - `framework-vti-conformance.yml` ← `vti-conformance.yaml`: "VTI SDK accepts OpenVTI Client's card and statement"; the prebuilt checkers are this repository's `scripts/openvtc`, so the step that cloned the wallet is gone.
   - `bifold/scripts/ci/select-tests.mjs` diffs with `--relative`, so run from `bifold/` its paths come back relative to that directory as its rules expect, and a wallet-only change selects no framework suite rather than tripping the empty-diff guard.
   - Not ported: `publish.yaml` ("Release", changesets; nothing consumes the packages), `repolinter.yaml`, `scorecard.yaml`, `maintenance.yaml`, `roadmap-pr-status.yaml` (hygiene of a repository being archived), `commit-checks.yaml` (the wallet's own covers every commit), `targeted-jest.yaml` (dispatch-only; `yarn jest <path>` in `bifold/packages/core` does the same), and the codecov upload (neither repository holds a `CODECOV_TOKEN`).
   - The "SEDI/KERI switch guard" is a jest test, not a job: `packages/core/src/modules/trust-tasks/__tests__/sediKeriSwitches.test.ts`; it moves with core and runs in the parts.
 - Rulesets. Bifold `main`'s ruleset "Main" requires "DCO sign-off and commit signature", "Linting and formatter", "Testing", "Type check (ratchet)"; after the port, the wallet's "Main" ruleset requires the wallet's equivalents (its current four plus "Type check (ratchet)" or its merged successor). Bifold's second ruleset, **"OTA pins", protects `refs/heads/ota/*` from deletion and force-push**; the same ruleset is created on the wallet for its `ota/*` branches, and the one on the archived repository stays.
 - `deps-cache.yml`: one cache key.
-- Repository secrets and variables: bifold's `quality.yaml` references `secrets.CODECOV_TOKEN`, but the only repository secret listed on `keyring-bifold` is `ROADMAP_TOKEN` and the wallet lists no codecov secret either, so the token is an organisation or environment secret, or unset; check which before asking the product owner for anything. Neither repository has a `dependabot.yml`; dependabot's bifold PRs were GitHub defaults and simply stop.
+- Repository secrets and variables: bifold's `quality.yaml` references `secrets.CODECOV_TOKEN`, but the only repository secret listed on `openvti-client-bifold` is `ROADMAP_TOKEN` and the wallet lists no codecov secret either, so the token is an organisation or environment secret, or unset; check which before asking the product owner for anything. Neither repository has a `dependabot.yml`; dependabot's bifold PRs were GitHub defaults and simply stop.
 - Commit conventions: one `commitlint` config (D8). `commit-checks.yml` (GitHub signature verification) is unchanged.
-- `keyring-bifold` stays writable for OTA cuts on the 279/280 lines until the first folded store build is published (§5.3), then is archived (read-only), with its README and description pointing to this repository and this plan. Its open PRs: ready ones merge before the cut if reviewed; drafts older than 30 days close with a pointer to this plan; anything else is re-landed by its author with the `git am` recipe in §7.1. Dependabot PRs are closed.
+- `openvti-client-bifold` stays writable for OTA cuts on the 279/280 lines until the first folded store build is published (§5.3), then is archived (read-only), with its README and description pointing to this repository and this plan. Its open PRs: ready ones merge before the cut if reviewed; drafts older than 30 days close with a pointer to this plan; anything else is re-landed by its author with the `git am` recipe in §7.1. Dependabot PRs are closed.
 - `UPGRADE_PROGRESS.md` §2 and §4, `README.md`, `CONTRIBUTING.md`, `RELEASE.md`, `CLAUDE.md`, `e2e/README.md`: say the new shape. `CLAUDE.md` also gains the blame-graft step as one line, `git fetch origin 'refs/replace/*:refs/replace/*'`, which stitches `git blame` and `git log --follow` across the fold in a clone that fetches it (the graft ref is pushed once after the merge; D1). The `openvtc-workspace` and `vti-lab-and-field` skills get one correction each.
 - Remaining tooling that assumes a gitlink (the OTA cut tools and the gate scripts are Phase 2 exit criteria): the roadmap comparison script's repository mapping, the roadmap sync's card source, the board's "pin" vocabulary. Each owner fixes their own.
 
@@ -345,8 +345,8 @@ Review clears it by `git rev-parse fold/one-codebase^{tree}` = `git rev-parse fe
 
 Listed so they are not forgotten; none is decided.
 
-- Rename `@bifold/*` → `@keyring/*` (mechanical; ~100 app import sites, thousands in core; one `sed`, one PR).
-- Merging `packages/core` into `app/` is dropped from Phase 4 (decided 2026-11-20, BAM, on the 2026-11-08 evaluation's evidence). Evidence (measured 2026-11-08): the app uses core only through its public API, with no import into `src/` internals; the seam is the tsyringe container (`app/container-compose.ts`, `app/src/demo-profiles/starter/StarterContainer.ts`) that demo profiles build on; `@bifold/remote-logs` depends on `@bifold/core` (`src/logger.ts`), so core inside the app would make it depend on the app; the `trust-tasks` and `vrc-contexts` suites run under core's jest setup; core's `src` is about 285,000 lines against the app's 20,000. Folding would move about 1,450 files and rewrite every import to save one `portal:` resolution, one `BIFOLD_SOURCE_PACKAGES` entry and one `packageDirs` entry, all of which Phase 2 already removes (D6). Moving `app/src/keyring-theme` and screens the framework does not need out of core is a separate question and stays optional; it depends on the SDK packaging plan's outcome.
+- Rename `@bifold/*` → `@openvti-client/*` (mechanical; ~100 app import sites, thousands in core; one `sed`, one PR).
+- Merging `packages/core` into `app/` is dropped from Phase 4 (decided 2026-11-20, BAM, on the 2026-11-08 evaluation's evidence). Evidence (measured 2026-11-08): the app uses core only through its public API, with no import into `src/` internals; the seam is the tsyringe container (`app/container-compose.ts`, `app/src/demo-profiles/starter/StarterContainer.ts`) that demo profiles build on; `@bifold/remote-logs` depends on `@bifold/core` (`src/logger.ts`), so core inside the app would make it depend on the app; the `trust-tasks` and `vrc-contexts` suites run under core's jest setup; core's `src` is about 285,000 lines against the app's 20,000. Folding would move about 1,450 files and rewrite every import to save one `portal:` resolution, one `BIFOLD_SOURCE_PACKAGES` entry and one `packageDirs` entry, all of which Phase 2 already removes (D6). Moving `app/src/openvti-client-theme` and screens the framework does not need out of core is a separate question and stays optional; it depends on the SDK packaging plan's outcome.
 - Move the Node services to `services/` with their own install, if their dependencies prove to pollute the mobile tree (D9).
 
 ---
@@ -403,7 +403,7 @@ Check, in Phase 0 and at the end of each phase: `node scripts/ota/fingerprint-re
 
 ### 5.4 Screens, theme, layout, navigation, notifications
 
-No file under `app/src`, `packages/core/src` or any other `src/` changes in Phases 1 to 3, apart from import paths that name a file by its `bifold/` location (there are two: `app/jestSetup.js:54` and `app/__mocks__/@bifold/remote-logs.ts`'s neighbours, both test-only). The theme (`app/src/keyring-theme`), navigation (`@react-navigation/*` versions resolve from the one tree), push (`app/src/push`, `@react-native-firebase/messaging`, the gateway in `deploy/keyring-messaging`), and the VtiMediatorTransport family are therefore unchanged by construction. The proof is rungs 5 and 9 of §5.1, and the bundle-size check: a hoisting change that silently swapped a dependency version would show as a size change and as an e2e failure.
+No file under `app/src`, `packages/core/src` or any other `src/` changes in Phases 1 to 3, apart from import paths that name a file by its `bifold/` location (there are two: `app/jestSetup.js:54` and `app/__mocks__/@bifold/remote-logs.ts`'s neighbours, both test-only). The theme (`app/src/openvti-client-theme`), navigation (`@react-navigation/*` versions resolve from the one tree), push (`app/src/push`, `@react-native-firebase/messaging`, the gateway in `deploy/openvti-client-messaging`), and the VtiMediatorTransport family are therefore unchanged by construction. The proof is rungs 5 and 9 of §5.1, and the bundle-size check: a hoisting change that silently swapped a dependency version would show as a size change and as an e2e failure.
 
 One real risk here: **duplicate versions resolving differently after hoisting.** Today the app's `jest.config.js` pins ~40 packages to the app's copy because the bifold tree had a second copy. After Phase 2 there is one tree, but `yarn` may hoist a different version of, say, `react-native-gesture-handler` if `packages/core`'s range and `app`'s range disagree. Mitigation: before merging Phase 2, `yarn why` on every package that `app/jest.config.js` pinned, and `yarn dedupe`; align ranges in `packages/*/package.json` to the app's exact versions where they differ. Measured on 2026-11-20, only `react` differs for real (app `19.1.0`, core `~19.1.4`; the root resolution pins `19.1.0`); the companion lists the rest.
 
@@ -416,11 +416,11 @@ Each package's jest config, mocks and `__tests__` move with it (`git mv`). `pack
 ## 6. The old repository and the old release lines
 
 - Branches that survive every cleanup: wallet `ota/f35e8f1d-1`, `feat/web-interaction-scheme`, `feat/v2-accept-tsp-default`, `fix/wallet-folder-excluded-on-first-launch`; bifold `feat/join-link-vcalm-oob`, `feat/message-cache-on-for-279-2`, `test/ota-279-2`, `test/ota-279-3`, `feat/polls-vote-behind`; and every `hotfix/*`, `release/*`, `ota/*` and `test/ota-*` ref in both repositories.
-- `keyring-bifold` stays writable for the 279/280 OTA lines until the first folded store build is published, then is archived (read-only). Its history is never rewritten: 116 `hotfix/*`, `test/ota-*` and `release/*` refs in the wallet point at bifold shas that must stay fetchable while their bundles are served.
+- `openvti-client-bifold` stays writable for the 279/280 OTA lines until the first folded store build is published, then is archived (read-only). Its history is never rewritten: 116 `hotfix/*`, `test/ota-*` and `release/*` refs in the wallet point at bifold shas that must stay fetchable while their bundles are served.
 - The wallet's old branches keep their gitlinks. Checking out `release/254` still needs `git submodule update --init`, as it does today. Nothing in this plan edits an old branch.
 - Local clones and worktrees of the old shape: after the merge to `main`, a `git pull` leaves a stale `bifold/` directory that is now a tracked folder in a modified state. The recipe is `git submodule deinit -f bifold; rm -rf .git/modules/bifold; git checkout main`, once per clone.
 - **The shared tree on this machine.** `brendan` and `dev` share the checkouts under `/srv/dev`, in group `devshare`, and every worktree of a clone shares one `.git/modules/bifold`. `rm -rf .git/modules/bifold` fails on a directory the other user created, and it removes the submodule's objects for every worktree of that clone, including worktrees of `release/253`, `release/254` and `hotfix/*`, which still need it (D5); do it only in a clone with no such worktree. Run the repair in `/srv/dev/CLAUDE.md` ("File permissions": `chgrp -R devshare`, `chmod -R g+rwX`, setgid on directories) on what the other user left first, use `umask 002`, and let each user run the recipe in the clone they own; check beforehand with `find <clone> ! -user "$(id -un)"`. No `sudo`.
-- **Tags and cross-repository references.** The 11 tags in `keyring-bifold` (among them `build-260-bifold`) and the bifold shas that old pins, gate evidence and `docs/` cite stay in the archived repository; `history/bifold` carries `main` only, not tags, and nothing rewrites those citations. Twelve of bifold's last 4,000 commits say `Refs berkmancenter/keyring-wallet#N` (for example #853); after the fold those point into the same repository, which is correct. Bifold's own `(#NNNN)` suffixes (up to #1164) were numbers in `keyring-bifold`; on GitHub, in the history on `history/bifold`, they link to this repository's issue or PR of the same number, so they are wrong links now and wrong targets once wallet numbers reach them. The fold commit message and `docs/bifold-origin/` say so once; no tooling reads those numbers.
+- **Tags and cross-repository references.** The 11 tags in `openvti-client-bifold` (among them `build-260-bifold`) and the bifold shas that old pins, gate evidence and `docs/` cite stay in the archived repository; `history/bifold` carries `main` only, not tags, and nothing rewrites those citations. Twelve of bifold's last 4,000 commits say `Refs tessero-network/openvti-client#N` (for example #853); after the fold those point into the same repository, which is correct. Bifold's own `(#NNNN)` suffixes (up to #1164) were numbers in `openvti-client-bifold`; on GitHub, in the history on `history/bifold`, they link to this repository's issue or PR of the same number, so they are wrong links now and wrong targets once wallet numbers reach them. The fold commit message and `docs/bifold-origin/` say so once; no tooling reads those numbers.
 - **Clone size.** `history/bifold` adds 4,344 commits to every full clone (bifold's packs are 152 MB; the 2026-11-08 estimate of the growth was about 131 MB). CI's `actions/checkout` (depth 1) is unaffected. A clone that does not want the history uses `git clone --single-branch` or a fetch refspec that leaves out `refs/heads/history/*`.
 
 ```mermaid
@@ -453,7 +453,7 @@ The fold also runs in its own worktree on the integration branch, so that neithe
 ```mermaid
 sequenceDiagram
   participant V2 as DIDComm v2 work (own worktree, today's layout)
-  participant BF as keyring-bifold main (frozen to others)
+  participant BF as openvti-client-bifold main (frozen to others)
   participant F as integration branch feat/one-codebase
   participant M as wallet main
   V2->>BF: merges a core PR (as today)
@@ -473,7 +473,7 @@ Rules:
 
 ### 7.2 Open bifold PRs at the cut
 
-Twenty PRs were open in `keyring-bifold` on 2026-11-20 (list in the companion). Ready ones merge before the cut if reviewed; drafts older than 30 days close with a pointer to this plan; anything else is re-landed by its author against the folded wallet with the `git am` recipe above. Dependabot PRs are closed.
+Twenty PRs were open in `openvti-client-bifold` on 2026-11-20 (list in the companion). Ready ones merge before the cut if reviewed; drafts older than 30 days close with a pointer to this plan; anything else is re-landed by its author against the folded wallet with the `git am` recipe above. Dependabot PRs are closed.
 
 ---
 
@@ -503,7 +503,7 @@ Twenty PRs were open in `keyring-bifold` on 2026-11-20 (list in the companion). 
 
 ## 11. Disk and machines
 
-- MacBook: about 25 GB free; the nightly needs 14 GB free at 06:00Z and its legs usually end late morning UTC. A fold worktree with its install needs about 12 GB, so the install waits for the nightly to finish, or for stale worktrees to be removed. About 170 worktrees exist across `~/keyring-worktrees`, `~/.keyring-gate`, `~/.keyring-fleet/gate` and `~/Documents`; removal needs the product owner's word per the standing rules.
+- MacBook: about 25 GB free; the nightly needs 14 GB free at 06:00Z and its legs usually end late morning UTC. A fold worktree with its install needs about 12 GB, so the install waits for the nightly to finish, or for stale worktrees to be removed. About 170 worktrees exist across `~/openvti-client-worktrees`, `~/.openvti-client-gate`, `~/.openvti-client-fleet/gate` and `~/Documents`; removal needs the product owner's word per the standing rules.
 - Mac mini: about 13 GB free; used for rungs 5 and 7. The fold worktree's install may live there instead if the MacBook cannot make room.
 - After Phase 2, every future worktree saves 1 GB (no `bifold/node_modules`) and one install.
 - **The first install of the folded tree is a heavy operation** on the shared host, so `/srv/dev/CLAUDE.md` ("Heavy operations") applies: check `free -h`, the load average against `nproc` and `vartmp-tidy check` first, wait a bounded interval and re-check if the machine is under strain, run it as `nice -n 10 yarn install` with `umask 002`, and point `TMPDIR` at `/var/tmp/<name>`. The macOS machines above follow their own limits.
@@ -523,14 +523,14 @@ What the compression costs: half of the submodule's cost (the nested install and
 ## 13. Blocked, and open decisions
 
 Blocked, and on whom:
-- Done on 2026-11-22 on the product owner's word: the one PR to `main` (7e07bb801), the "Main" ruleset's two new required checks ("Framework tests", "Type check (ratchet)"), the `refs/replace` graft push (`refs/replace/7e07bb80…` → `3956222fe`). He named no worktrees to remove. The archive of `keyring-bifold` and the closing of its open drafts wait for store build 282, because 281's OTA line runs on `release/255` with the submodule structure until then.
+- Done on 2026-11-22 on the product owner's word: the one PR to `main` (7e07bb801), the "Main" ruleset's two new required checks ("Framework tests", "Type check (ratchet)"), the `refs/replace` graft push (`refs/replace/7e07bb80…` → `3956222fe`). He named no worktrees to remove. The archive of `openvti-client-bifold` and the closing of its open drafts wait for store build 282, because 281's OTA line runs on `release/255` with the submodule structure until then.
 - Store build 281 (release/255, today's structure) must be cut from `main` before the fold merges; its sequencing with the mailbox work is the release coordination's, not this plan's (§12).
 - The throwaway rehearsal repository's deletion needs a `gh` scope the Mac's token lacks, so it is the product owner's click (companion 2026-11-20 §3a).
 - Conditional: GitHub's stacked pull requests may not be available to the organisation; the same stack is then PRs retargeted by hand (D2).
 
 Open decisions, recommendation first:
 - **Whether Phase 4 keeps "merge `packages/core` into `app/`".** Recommendation: no, drop it (Phase 4 gives the evidence). Cost of keeping it listed: a later reader re-proposes a large, low-value change. Product owner; blocks nothing before Phase 4.
-- **Rename `@bifold/*` to `@keyring/*`.** No recommendation yet; it stays out of Phases 1 to 3 (D3), and the diff is one `sed` and one PR. Product owner; Phase 4.
+- **Rename `@bifold/*` to `@openvti-client/*`.** No recommendation yet; it stays out of Phases 1 to 3 (D3), and the diff is one `sed` and one PR. Product owner; Phase 4.
 - **The framework's inherited formatting debt.** Prettier flags 244 framework files that are byte-identical to bifold `main` (bifold's own CI checked only changed files on PRs and warned repo-wide on `main`); after the fold any PR touching one of them meets a formatting red it did not cause. Recommendation: one style-only `prettier --write` PR over them, proven by the framework's suite and typecheck, rather than an ignore that hides the debt; cost: one noisy commit in blame. Product owner; before many framework PRs land.
 
 ## 14. Companions and related plans

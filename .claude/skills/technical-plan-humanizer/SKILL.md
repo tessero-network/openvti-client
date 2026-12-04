@@ -171,7 +171,7 @@ chrome-headless-shell` fetches one into `~/.cache/puppeteer`.
 
 Drawn with `scripts/plans/mockup-kit` from the app's real theme, per
 `docs/plans/CLAUDE.md`, "Diagrams and mockups". They exist so a person can review
-the flow and the words in something that looks like Keyring.
+the flow and the words in something that looks like OpenVTI Client.
 
 - **Write the spec, not the SVG.** Create or edit
   `docs/plans/<plan>/mockups/mockups.ts`: one entry per screen or state, built
@@ -181,7 +181,7 @@ the flow and the words in something that looks like Keyring.
   component the real screen would use. Run the spec to write the SVGs, then build
   the contact sheet with `kit.ts sheet` and look at it next to a real screenshot
   of a comparable screen (`e2e/artifacts/`, `docs/gate-evidence/`).
-- **The app's chrome, or a reason.** Keyring's colour comes from three things,
+- **The app's chrome, or a reason.** OpenVTI Client's colour comes from three things,
   and a mockup without them reads as a wireframe: the gradient header with its
   centred white bold title, the filled purple primary button (with its shadow)
   for the screen's main action, and the near-black tab bar with the active tab
@@ -328,7 +328,7 @@ whom. It does not re-summarise the plan.
       marks them "assumed", or declares in `omits` why it has none; the
       assumptions are listed under the sheet; you have opened `sheet.png` itself
       (not the SVGs in an editor) and, next to a real screenshot, it reads as
-      Keyring.
+      OpenVTI Client.
 - [ ] The test table has a row per claim, including "Not covered" rows, and says
       what needs physical phones.
 - [ ] One screen of prose. Nothing from the "what to remove" list survives a

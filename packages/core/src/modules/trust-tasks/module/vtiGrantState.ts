@@ -132,7 +132,7 @@ export async function ownVetterGrantState(
  * "the first one the store returns" is not a choice: it was signing statements
  * under revoked grants while a live one sat beside it, which the community then
  * discounted and the applicant read as "your vetter's grant did not cover the
- * moment they signed" (2026-09-22, keyring-test). Newest first, and an active
+ * moment they signed" (2026-09-22, openvti-client-test). Newest first, and an active
  * grant beats any superseded one.
  *
  * When nothing is active this still returns the newest grant with its state, so

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A LaunchAgent that keeps `watch.sh --main` running: a gate for every new green push build of main.
      Installing it is a lasting change to the Mac: ask its owner first. Fill in the two absolute paths, copy to
-     ~/Library/LaunchAgents/org.keyring.gate-watch-main.plist, then
-       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.keyring.gate-watch-main.plist
+     ~/Library/LaunchAgents/network.tessero.openvti.gate-watch-main.plist, then
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/network.tessero.openvti.gate-watch-main.plist
      To stop it:
-       launchctl bootout gui/$(id -u)/org.keyring.gate-watch-main
+       launchctl bootout gui/$(id -u)/network.tessero.openvti.gate-watch-main
      KeepAlive restarts the watcher if it exits (a `die` inside a run ends only that run's subshell, not the loop).
-     The checkout it runs from is the watcher's own (~/.keyring-fleet/gate/wt-main, on main, never a lane's working
+     The checkout it runs from is the watcher's own (~/.openvti-client-fleet/gate/wt-main, on main, never a lane's working
      checkout); it needs e2e/node_modules and a root node_modules link; gh must be
-     authenticated for the user, and ~/.keyring-fleet/gate/env/farm.env filled in. -->
+     authenticated for the user, and ~/.openvti-client-fleet/gate/env/farm.env filled in. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>org.keyring.gate-watch-main</string>
+  <key>Label</key><string>network.tessero.openvti.gate-watch-main</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>/Users/USERNAME/.keyring-fleet/gate/wt-main/e2e/gate/watch.sh</string>
+    <string>/Users/USERNAME/.openvti-client-fleet/gate/wt-main/e2e/gate/watch.sh</string>
     <string>--main</string>
   </array>
   <key>EnvironmentVariables</key>
@@ -32,7 +32,7 @@
   <!-- A bootout sends TERM; gate.sh passes it to the legs and waits for their cleanup (up to 150 s), so give it 180 s
        before launchd kills it. -->
   <key>ExitTimeOut</key><integer>180</integer>
-  <key>StandardOutPath</key><string>/Users/USERNAME/.keyring-fleet/gate/launchd-watch-main.log</string>
-  <key>StandardErrorPath</key><string>/Users/USERNAME/.keyring-fleet/gate/launchd-watch-main.log</string>
+  <key>StandardOutPath</key><string>/Users/USERNAME/.openvti-client-fleet/gate/launchd-watch-main.log</string>
+  <key>StandardErrorPath</key><string>/Users/USERNAME/.openvti-client-fleet/gate/launchd-watch-main.log</string>
 </dict>
 </plist>

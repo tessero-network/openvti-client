@@ -1,12 +1,12 @@
-// The hv leg's driver: Keyring applies by HIDDEN vetting (PCS) on a community we administer (keyring-hv-lab1).
-// The vetter is the openvtc TUI seated there (--vetter tui) or a second Keyring seated there as a hidden vetter
-// (--vetter keyring; seat-hv-keyring-vetter.mjs, once per vetter phone). The applicant phone is linked and unlocked
+// The hv leg's driver: OpenVTI Client applies by HIDDEN vetting (PCS) on a community we administer (openvti-client-hv-lab1).
+// The vetter is the openvtc TUI seated there (--vetter tui) or a second OpenVTI Client seated there as a hidden vetter
+// (--vetter openvti-client; seat-hv-openvti-client-vetter.mjs, once per vetter phone). The applicant phone is linked and unlocked
 // by the leg (run-vta-link.js, the gate's own admin grant, so its identity derives pcs-applicant); both phones are
 // driven as installed, never reset. Android emulator or iOS simulator, each side.
 //
 //   node e2e/openvtc/run-hv.mjs --platform ios --udid <sim> --device-name <name> --wda-port 8131 --mjpeg-port 9131 \
 //     --community-did <did> --criterion hv-vetted --vtc-base <https://…/v1> --admin-credential <json> \
-//     --vetter keyring --vetter-udid <sim> --vetter-device-name <name> --vetter-wda-port 8132 --vetter-mjpeg-port 9132 \
+//     --vetter openvti-client --vetter-udid <sim> --vetter-device-name <name> --vetter-wda-port 8132 --vetter-mjpeg-port 9132 \
 //     --vetter-did <the vetter's member DID>
 //   (--vetter tui: --openvtc-bin … --openvtc-version … --fixture-dir … --profile … --tui-persona …)
 //
@@ -15,7 +15,7 @@
 //   hv-vetting-private-shown  "Meet a vetter" → the persona step → the vetting screen, badged (VettingPrivate)
 //   hv-application-created    "Start my application": the phone's own agent creates the PCS application
 //                             (`asked its agent …/vta/pcs/applications/create/0.1`, then `reply verified`)
-//   hv-refused-bad-ticket     (Keyring vetter) the applicant first presents the vetter's ticket with one character of
+//   hv-refused-bad-ticket     (OpenVTI Client vetter) the applicant first presents the vetter's ticket with one character of
 //                             its secret changed: the vetter's app refuses it (vetting/request:invalidTicket, the real
 //                             ticket left unspent) and the request reads "Refused" (fr Refusée, pt-BR Recusado), never
 //                             stuck at "Request sent". Coverage of the refusal path, not of one trust-task-error version.
@@ -33,7 +33,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { byTestId, dumpSource, ensureAppium, stopAppium, existsTestId, screenshot, scrollToTestId, sleep, tapTestId, tapTestIdByCoordinates } from '../lib/driver.js';
-import { applicant as applicantRole, textOf, unlockToHome, vetter as vetterRole } from '../lib/keyringRoles.js';
+import { applicant as applicantRole, textOf, unlockToHome, vetter as vetterRole } from '../lib/openvtiClientRoles.js';
 import { join } from '../lib/pages/join.js';
 import { CONFIRM_APPEARS_WITHIN_MS, handleBiometricConfirmIfPresent } from '../lib/flows.js';
 import { createHvAdmin, soleMemberSince } from './hvAdmin.js';
@@ -67,8 +67,8 @@ const { values: a } = parseArgs({
   },
 });
 for (const k of ['udid', 'community-did', 'vtc-base', 'admin-credential']) if (!a[k]) throw new Error(`--${k} is required`);
-if (!['tui', 'keyring'].includes(a.vetter)) throw new Error(`--vetter is tui or keyring, not ${a.vetter}`);
-if (a.vetter === 'keyring') for (const k of ['vetter-udid', 'vetter-did']) if (!a[k]) throw new Error(`--${k} is required with --vetter keyring`);
+if (!['tui', 'openvti-client'].includes(a.vetter)) throw new Error(`--vetter is tui or openvti-client, not ${a.vetter}`);
+if (a.vetter === 'openvti-client') for (const k of ['vetter-udid', 'vetter-did']) if (!a[k]) throw new Error(`--${k} is required with --vetter openvti-client`);
 
 const row = (name, status, detail) => console.log(`ROW ${name} ${status} — ${String(detail).replace(/\s+/g, ' ').slice(0, 300)}`);
 const say = (m) => console.log(`[hv] ${m}`);
@@ -77,7 +77,7 @@ const logDir = a['log-dir'] || process.env.LEG_DIR || process.cwd();
 const admin = createHvAdmin({ vtcBase: a['vtc-base'], communityDid: a['community-did'], adminCredential: a['admin-credential'] });
 const appDev = { platform: a.platform, udid: a.udid };
 const vetDev = { platform: a['vetter-platform'] || a.platform, udid: a['vetter-udid'] };
-const ROWS = ['hv-private-badge', 'hv-vetting-private-shown', 'hv-application-created', ...(a.vetter === 'keyring' ? ['hv-refused-bad-ticket'] : []), 'hv-ticket', 'hv-card', 'hv-attestation-received', 'hv-proof', 'hv-admitted', 'hv-member-card', 'hv-vetter-anonymous'];
+const ROWS = ['hv-private-badge', 'hv-vetting-private-shown', 'hv-application-created', ...(a.vetter === 'openvti-client' ? ['hv-refused-bad-ticket'] : []), 'hv-ticket', 'hv-card', 'hv-attestation-received', 'hv-proof', 'hv-admitted', 'hv-member-card', 'hv-vetter-anonymous'];
 const done = new Set();
 // A FAIL row fails the run (try 4 on 261 printed five FAIL rows and exited 0).
 const mark = (name, status, detail) => { done.add(name); row(name, status, detail); if (status === 'FAIL') process.exitCode = 1; };
@@ -142,11 +142,11 @@ try {
     await scrollToTestId(app, 'JoinAsContinue', 8).catch(() => undefined);
     if (await existsTestId(app, 'JoinAsContinue', 15000)) await tapTestId(app, 'JoinAsContinue', 10000);
     else {
-      // As keyringRoles.js taps this same button: by its coordinates, with the screen recorded.
+      // As openvtiClientRoles.js taps this same button: by its coordinates, with the screen recorded.
       await dumpSource(app, 'hv-persona-step').catch(() => undefined);
       await tapTestIdByCoordinates(app, 'JoinAsContinue', 10000).catch((e) => console.log(`[e2e] JoinAsContinue by coordinates: ${e.message}`));
     }
-    // From bifold #937 on, a phone with no biometrics (every emulator) confirms the new identity with the Keyring PIN
+    // From bifold #937 on, a phone with no biometrics (every emulator) confirms the new identity with the OpenVTI Client PIN
     // ("Make your identity"); the other vetting drivers answer it the same way (wallet #857).
     await handleBiometricConfirmIfPresent(app, { appearWithin: CONFIRM_APPEARS_WITHIN_MS });
   }
@@ -183,10 +183,10 @@ try {
   mark('hv-application-created', verdict.status, verdict.detail);
   if (verdict.status !== 'PASS') throw new Error('no application');
 
-  // The vetter's half. Keyring as vetter drives keyringRoles' vetter (the named flow's desk); the hidden attestation
+  // The vetter's half. OpenVTI Client as vetter drives openvtiClientRoles' vetter (the named flow's desk); the hidden attestation
   // is what its 261 desk sends for a hidden criterion. The TUI as vetter: tuiRoles' desk.
   let ticketUri;
-  if (a.vetter === 'keyring') {
+  if (a.vetter === 'openvti-client') {
     vet = await openDevice({ platform: vetDev.platform, udid: vetDev.udid, deviceName: a['vetter-device-name'], wdaPort: a['vetter-wda-port'], mjpegPort: a['vetter-mjpeg-port'] });
     stopKeep.push(keepAlive(vet));
     await unlockToHome(vet);
@@ -209,7 +209,7 @@ try {
   // read FAIL ("Accepted"), and the run stops there (its ticket is spent). Never set in a gate run. The stop lands in
   // the catch below, so every later row also prints FAIL "not reached": in a control run only this row's FAIL counts.
   const control = process.env.HV_BAD_TICKET_CONTROL === '1';
-  if (a.vetter === 'keyring') {
+  if (a.vetter === 'openvti-client') {
     const asked = Date.now();
     if (control) say('CONTROL: presenting the real ticket in the refusal row');
     await applicantRole.request(app, { ticketUri: control ? ticketUri : withWrongSecret(ticketUri), via: 'field' });
@@ -236,7 +236,7 @@ try {
       ? `a wrong-secret ticket was refused: the request reads "${status}" ${secs} s after asking, and the applicant's agent logged vetting/request:invalidTicket`
       : `the request reads "${status || 'nothing'}" ${secs} s after asking with a wrong-secret ticket (expected "Refused"); refusal codes logged: ${codes.length ? codes.join(', ') : 'none'} (expected vetting/request:invalidTicket)`);
     if (control) throw new Error('HV_BAD_TICKET_CONTROL: stopping after the refusal row');
-  } else row('hv-refused-bad-ticket', 'SKIP', 'the openvtc TUI vetter: the refusal row is a Keyring vetter\'s');
+  } else row('hv-refused-bad-ticket', 'SKIP', 'the openvtc TUI vetter: the refusal row is an OpenVTI Client vetter\'s');
   await applicantRole.request(app, { ticketUri, via: 'field' });
   await applicantRole.awaitAccepted(app, {});
   if (vet) await vetterRole.awaitRequest(vet, {}); else await tui.roles.awaitRequest(tui);
@@ -255,7 +255,7 @@ try {
   if (vet) await vetterRole.attest(vet); else await tui.roles.attest(tui);
   await screenshot(vet ?? app, 'hv-attested').catch(() => undefined);
   // The attestation first; the proof is made only when the person applies (pcs-challenge, then vta/pcs/prove, then
-  // submit), so it is looked for after Apply (hv-keyring on 262 waited 3 min for a prove nothing had asked for yet).
+  // submit), so it is looked for after Apply (hv-openvti-client on 262 waited 3 min for a prove nothing had asked for yet).
   let va;
   for (let i = 0; i < 36; i++) {
     await sleep(5000);
@@ -272,7 +272,7 @@ try {
   }
   mark('hv-proof', prove.verified ? 'PASS' : 'FAIL', prove.verified ? `vta/pcs/prove verified${prove.seconds !== undefined ? ` in ${prove.seconds} s` : ' (over DIDComm: no ask line to time it from)'}` : prove.noAnswer ? `unanswered: "${prove.noAnswer}"` : `no verified vta/pcs/prove (asked: ${prove.asked})`);
   // The one member since the run began, on two reads: the community is shared with legs beside this one (signin's
-  // member joins keyring-hv-lab1 too), and "the newest member" could be theirs, a pass for an admission that is not ours.
+  // member joins openvti-client-hv-lab1 too), and "the newest member" could be theirs, a pass for an admission that is not ours.
   const { member, count: members } = await soleMemberSince(() => admin.members(), since);
   mark('hv-admitted', member ? 'PASS' : members ? 'SKIP' : 'FAIL', member ? `the community lists ${member.did} (joined ${member.joinedAt}), the one member since the run began` : members ? `${members} members joined since the run began (read twice) on this shared community: whose is not known, so this run cannot judge the admission` : 'no member listed since the run began');
   mark('hv-member-card', /member|joined|welcome|done/i.test(String(outcome)) ? 'PASS' : 'FAIL', `the app says "${String(outcome).slice(0, 120)}"`);
@@ -281,8 +281,8 @@ try {
   // attestation as the applicant holds and is shown it), and in the community's record of the join (the request it
   // decided, the member it lists). Not counted: Credo's transport lines resolving the vetter's DID to reach it, and the
   // applicant's own request and session card. The applicant meets its vetter by design; what must not name the vetter
-  // is the attestation and what the community keeps (hv-keyring on 262: all ten mentions were transport lines).
-  const vetterDid = a.vetter === 'keyring' ? a['vetter-did'] : a['tui-persona'];
+  // is the attestation and what the community keeps (hv-openvti-client on 262: all ten mentions were transport lines).
+  const vetterDid = a.vetter === 'openvti-client' ? a['vetter-did'] : a['tui-persona'];
   const shownToApplicant = appLevelLines(deviceLog(appDev, attestMs)) + withoutOwnRequestCard(await app.getPageSource().catch(() => ''));
   // The record of this applicant's join: the request whose applicant is the member above, not the newest on a shared
   // community (no member, no record: the verdict below says the source was not read).

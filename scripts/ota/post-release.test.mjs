@@ -335,8 +335,8 @@ const withEarlierBuilds = (base, runs) => (...args) => {
   return base(...args)
 }
 const pushOff = (expired = false) => [
-  { name: `keyring-ios-sim-${SHA.slice(0, 8)}-bf2b97dcc9`, expired },
-  { name: `keyring-android-${SHA.slice(0, 8)}-bf2b97dcc9`, expired },
+  { name: `openvti-client-ios-sim-${SHA.slice(0, 8)}-bf2b97dcc9`, expired },
+  { name: `openvti-client-android-${SHA.slice(0, 8)}-bf2b97dcc9`, expired },
 ]
 
 test("the release chain's green Test builds of the published commit are reused: no rebuild, the smoke runs on them", async () => {
@@ -354,7 +354,7 @@ test('Test builds are rebuilt when no earlier run is reusable: expired, push-on 
   const sha8 = SHA.slice(0, 8)
   for (const earlier of [
     [{ id: 450, artifacts: pushOff(true) }],
-    [{ id: 450, artifacts: [{ name: `keyring-ios-sim-${sha8}-bf2b97dcc9-push-on`, expired: false }, { name: `keyring-android-${sha8}-bf2b97dcc9-push-on`, expired: false }] }],
+    [{ id: 450, artifacts: [{ name: `openvti-client-ios-sim-${sha8}-bf2b97dcc9-push-on`, expired: false }, { name: `openvti-client-android-${sha8}-bf2b97dcc9-push-on`, expired: false }] }],
     [{ id: 450, artifacts: pushOff().slice(0, 1) }],
     [{ id: 450, head_sha: PREV, artifacts: pushOff() }],
     [{ id: 450, conclusion: 'failure', artifacts: pushOff() }],

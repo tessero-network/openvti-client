@@ -6,7 +6,7 @@
  * one block of text, and the count for another agent was a line in it.
  *
  * The current chip is scrolled into view, and a long name loses its middle,
- * not its end: agents named alike ("keyring-runner-…") were told apart only
+ * not its end: agents named alike ("openvti-client-runner-…") were told apart only
  * by the end the chip cut off, and a chip switched to past the screen's edge
  * stayed half off it (236, Pixel).
  *

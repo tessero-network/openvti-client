@@ -14,7 +14,11 @@ import { TOKENS, useServices } from '../container-api'
 import { useStore } from '../contexts/store'
 import { agentAddressScan } from '../modules/trust-tasks/module/agentAddressScan'
 import { deviceCodeScan } from '../modules/trust-tasks/module/deviceCodeScan'
-import { KeyringLinkError, communityLinkReturn, keyringLinkErrorText } from '../modules/trust-tasks/module/vtiLinks'
+import {
+  OpenVTIClientLinkError,
+  communityLinkReturn,
+  openvtiClientLinkErrorText,
+} from '../modules/trust-tasks/module/vtiLinks'
 import { BifoldError, QrCodeScanError } from '../types/error'
 import { ConnectStackParams } from '../types/navigators'
 import { PermissionContract } from '../types/permissions'
@@ -25,7 +29,7 @@ import { useToastAboveTabBar } from '../modules/trust-tasks/screens/aboveTabBar'
 export type ScanProps = StackScreenProps<ConnectStackParams>
 
 /**
- * What the scanner shows for a code that failed. A Keyring link that cannot be
+ * What the scanner shows for a code that failed. An OpenVTI Client link that cannot be
  * used says why, in words, as the headline — "This link has expired", "This is
  * a mediator's code" — instead of "Invalid QR code" with the reason nowhere a
  * person could read it. Anything else keeps the generic headline.
@@ -36,8 +40,8 @@ export function scanErrorOf(
   invalidQrCode: string,
   t?: (key: string) => string
 ): QrCodeScanError {
-  if (e instanceof KeyringLinkError) {
-    const text = keyringLinkErrorText(e, t)
+  if (e instanceof OpenVTIClientLinkError) {
+    const text = openvtiClientLinkErrorText(e, t)
     return new QrCodeScanError(text, value, text)
   }
   // Already in words (a used invitation): shown as it is.
@@ -82,7 +86,7 @@ const Scan: React.FC<ScanProps> = ({ navigation, route }) => {
         )
       } catch (err: unknown) {
         // Ours, and already in words: let it through to be shown as it is.
-        if (err instanceof KeyringLinkError) throw err
+        if (err instanceof OpenVTIClientLinkError) throw err
         // An invitation taken before: open the contact it made, or say a new one is needed.
         const used = await findUsedInvitation(agent, err)
         if (used) {

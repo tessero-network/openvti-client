@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { cardPrimaryIds, communityCardKey, communityCardKeys, deviceKey, deviceKeys, didHashKey, VETTING_DOOR_WORDS } from "./testIdKeys.js";
 
-test("hashes as the app does (keyring-bifold testIdKeys.test.ts pinned vectors)", () => {
+test("hashes as the app does (openvti-client-bifold testIdKeys.test.ts pinned vectors)", () => {
   assert.equal(didHashKey(""), "0ztntfp");
   assert.equal(didHashKey("a"), "1r9wi7g");
   assert.equal(didHashKey("foobar"), "1h5yxyg");

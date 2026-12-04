@@ -338,7 +338,7 @@ test("answerOwnerCheck: waits 1 s after the prompt appears before typing (a PIN 
 
 test("readHomeName, readCommunityCard, openCommunityCard: the card's status and Check now, and the door into it", async () => {
   const s = session(home("Alpha", { AgentCommunityCard_k: {}, AgentCommunityStatus_k: { children: ["Your request was turned down."] }, AgentCommunityCheck_k: {}, AgentCommunityOpen_k: {} }));
-  s.d.onTap.AgentCommunityOpen_k = (d) => d.set({ CommunityName: { text: "Keyring Lab Community" }, ApplyToCommunityButton: { text: "Choose how to join" } });
+  s.d.onTap.AgentCommunityOpen_k = (d) => d.set({ CommunityName: { text: "OpenVTI Client Lab Community" }, ApplyToCommunityButton: { text: "Choose how to join" } });
   try {
     assert.equal(await readHomeName(s.d), "Alpha");
     assert.deepEqual(await readCommunityCard(s.d, "k"), { card: true, status: "Your request was turned down.", check: true });

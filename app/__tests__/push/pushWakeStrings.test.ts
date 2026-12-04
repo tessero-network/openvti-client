@@ -1,6 +1,6 @@
 /**
  * The one line a push wake shows (push notifications plan §3, step 1.6): the
- * gateway sends only the key `KEYRING_WAKE`, and the phone shows its own string
+ * gateway sends only the key `OPENVTI_CLIENT_WAKE`, and the phone shows its own string
  * for it. It must exist, non-empty, in every language the app ships, on both
  * platforms, and the iOS strings must be in the app bundle. A tap opens the
  * waiting approvals, and only in a build that names a push gateway.
@@ -13,7 +13,7 @@ import { APPROVALS_LINK, MESSAGES_LINK } from '@bifold/core'
 import { MESSAGE_WAKE_PREFIX, openApprovalsOnTap, tapKind } from '@/push/pushHandlers'
 
 const APP = path.join(__dirname, '..', '..')
-const KEY = 'KEYRING_WAKE'
+const KEY = 'OPENVTI_CLIENT_WAKE'
 
 const ANDROID = ['values', 'values-fr', 'values-pt-rBR'].map((d) =>
   path.join(APP, 'android', 'app', 'src', 'main', 'res', d, 'strings.xml')
@@ -83,13 +83,13 @@ describe('tapping the wake notification', () => {
 
 describe('what a tapped wake opens', () => {
   it('a message wake opens the Messages tab, on either platform', () => {
-    expect(tapKind({ threadId: 'keyring-msg-0a1b' })).toBe('messages')
-    expect(tapKind({ collapseKey: 'keyring-msg-0a1b' })).toBe('messages')
+    expect(tapKind({ threadId: 'openvti-client-msg-0a1b' })).toBe('messages')
+    expect(tapKind({ collapseKey: 'openvti-client-msg-0a1b' })).toBe('messages')
   })
 
   it('an approval wake, or anything unknown, opens the approvals', () => {
-    expect(tapKind({ threadId: 'keyring-wake' })).toBe('approvals')
-    expect(tapKind({ collapseKey: 'keyring-wake' })).toBe('approvals')
+    expect(tapKind({ threadId: 'openvti-client-wake' })).toBe('approvals')
+    expect(tapKind({ collapseKey: 'openvti-client-wake' })).toBe('approvals')
     expect(tapKind({ data: { v: '1' } })).toBe('approvals')
     expect(tapKind({})).toBe('approvals')
     expect(tapKind(null)).toBe('approvals')
@@ -103,12 +103,12 @@ describe('what a tapped wake opens', () => {
         listener = l
         return () => undefined
       },
-      getInitialNotification: async () => ({ collapseKey: 'keyring-msg-1' }),
+      getInitialNotification: async () => ({ collapseKey: 'openvti-client-msg-1' }),
     }
     const openLink = jest.fn()
     openApprovalsOnTap('https://push.example.org', s, openLink)
     await new Promise((r) => setImmediate(r))
-    listener?.({ threadId: 'keyring-wake' })
+    listener?.({ threadId: 'openvti-client-wake' })
     expect(openLink.mock.calls).toEqual([['messages'], ['approvals']])
   })
 })
@@ -141,14 +141,14 @@ describe('the iOS notification delegate', () => {
   })
 
   it("opens bifold's approvals link", () => {
-    expect(delegate).toContain(`KeyringApprovalsLink = @"${APPROVALS_LINK}";`)
+    expect(delegate).toContain(`OpenVTIClientApprovalsLink = @"${APPROVALS_LINK}";`)
   })
 
   it('opens the Messages tab for a message wake, by the same prefix the app reads', () => {
-    expect(delegate).toContain(`KeyringMessagesLink = @"${MESSAGES_LINK}";`)
+    expect(delegate).toContain(`OpenVTIClientMessagesLink = @"${MESSAGES_LINK}";`)
     expect(delegate).toContain(`hasPrefix:@"${MESSAGE_WAKE_PREFIX}"`)
-    expect(delegate).toContain('URLWithString:KeyringWakeLink(launchNotification)')
-    expect(delegate).toContain('URLWithString:KeyringWakeLink(userInfo)')
+    expect(delegate).toContain('URLWithString:OpenVTIClientWakeLink(launchNotification)')
+    expect(delegate).toContain('URLWithString:OpenVTIClientWakeLink(userInfo)')
   })
 
   it('handles a tap on a running app and a tap that launched it', () => {
@@ -157,11 +157,11 @@ describe('the iOS notification delegate', () => {
   })
 })
 
-// IN-309: a wake that arrives while Keyring is open was dropped by iOS, since
+// IN-309: a wake that arrives while OpenVTI Client is open was dropped by iOS, since
 // the AppDelegate did not say how to present it. Native code is not run here,
 // so this reads it: the method exists, shows a wake as a banner with its
 // sound and no icon badge, and leaves every other notification as it was.
-describe('a wake that arrives while Keyring is open (iOS)', () => {
+describe('a wake that arrives while OpenVTI Client is open (iOS)', () => {
   const delegate = () => fs.readFileSync(path.join(APP, 'ios', 'AriesBifold', 'AppDelegate.mm'), 'utf8')
   const method = () => {
     const src = delegate()
@@ -172,7 +172,7 @@ describe('a wake that arrives while Keyring is open (iOS)', () => {
 
   it('is presented: banner, Notification Centre and sound, only for the gateway wake', () => {
     const body = method()
-    expect(body).toMatch(/KeyringIsWakeNotification\(userInfo\)/)
+    expect(body).toMatch(/OpenVTIClientIsWakeNotification\(userInfo\)/)
     expect(body).toMatch(/UNNotificationPresentationOptionBanner/)
     expect(body).toMatch(/UNNotificationPresentationOptionList/)
     expect(body).toMatch(/UNNotificationPresentationOptionSound/)
@@ -184,16 +184,18 @@ describe('a wake that arrives while Keyring is open (iOS)', () => {
     expect(body).toMatch(/completionHandler\(UNNotificationPresentationOptionNone\)/)
   })
 
-  // A message wake while Keyring is open: the message arrives in the app,
+  // A message wake while OpenVTI Client is open: the message arrives in the app,
   // and the in-app notice says so; a banner too would say it twice.
   it('a message wake is not presented: only an approval wake gets the banner', () => {
     const body = method()
-    expect(body).toMatch(/KeyringIsWakeNotification\(userInfo\) && !KeyringIsMessageWake\(userInfo\)/)
+    expect(body).toMatch(/OpenVTIClientIsWakeNotification\(userInfo\) && !OpenVTIClientIsMessageWake\(userInfo\)/)
     const src = delegate()
-    expect(src).toMatch(/static BOOL KeyringIsMessageWake\(NSDictionary \*userInfo\)/)
-    expect(src).toMatch(/hasPrefix:@"keyring-msg-"/)
+    expect(src).toMatch(/static BOOL OpenVTIClientIsMessageWake\(NSDictionary \*userInfo\)/)
+    expect(src).toMatch(/hasPrefix:@"openvti-client-msg-"/)
     // The tap's destination reads the same rule.
-    expect(src).toMatch(/return KeyringIsMessageWake\(userInfo\) \? KeyringMessagesLink : KeyringApprovalsLink;/)
+    expect(src).toMatch(
+      /return OpenVTIClientIsMessageWake\(userInfo\) \? OpenVTIClientMessagesLink : OpenVTIClientApprovalsLink;/
+    )
   })
 
   it('is on the delegate Firebase messaging forwards to', () => {

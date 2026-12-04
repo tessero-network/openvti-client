@@ -52,7 +52,7 @@ export interface TspProbeStore {
   put(record: TspProbeRecord): Promise<void>
 }
 
-const RECORD_TYPE = 'keyring/tsp-probe'
+const RECORD_TYPE = 'openvti-client/tsp-probe'
 
 export class GenericRecordsTspProbeStore implements TspProbeStore {
   constructor(private readonly agent: Agent) {}

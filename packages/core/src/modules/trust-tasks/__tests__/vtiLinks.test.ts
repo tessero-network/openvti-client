@@ -9,14 +9,14 @@ import {
   MY_AGENT_SCREEN,
   isMessagesLink,
   myAgentLinkParams,
-  KeyringLinkError,
+  OpenVTIClientLinkError,
   communityLinkReturn,
   isTriggerLink,
-  keyringAgentLinkKind,
-  keyringLinkErrorText,
+  openvtiClientAgentLinkKind,
+  openvtiClientLinkErrorText,
   otherDidMessage,
   pendingVettingTicket,
-  routeKeyringAgentLink,
+  routeOpenVTIClientAgentLink,
 } from '../module/vtiLinks'
 
 // Scanning, pasting and opening a deep link are one act (plan §5, U4): the
@@ -33,7 +33,7 @@ jest.mock('../module/VtiCommunityStore', () => ({
   })),
 }))
 jest.mock('../module/vtiInvitation', () => ({
-  isVtiInvitationLink: (url: string) => url.startsWith('keyring://vti/invitation?c='),
+  isVtiInvitationLink: (url: string) => url.startsWith('openvti://vti/invitation?c='),
   parseVtiInvitationLink: (url: string) => ({ id: url }),
 }))
 
@@ -70,25 +70,25 @@ const offer: EnrolmentOffer = {
 
 describe('recognising our links', () => {
   it('tells an enrolment offer and an invitation from everything else', () => {
-    expect(keyringAgentLinkKind(encodeEnrolmentLink(offer))).toBe('enrolment')
-    expect(keyringAgentLinkKind('  ' + encodeEnrolmentLink(offer) + '\n')).toBe('enrolment')
-    expect(keyringAgentLinkKind('keyring://vti/invitation?c=abc')).toBe('invitation')
-    expect(keyringAgentLinkKind('https://example.com/?oob=abc')).toBeUndefined()
-    expect(keyringAgentLinkKind('didcomm://invite?oob=abc')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind(encodeEnrolmentLink(offer))).toBe('enrolment')
+    expect(openvtiClientAgentLinkKind('  ' + encodeEnrolmentLink(offer) + '\n')).toBe('enrolment')
+    expect(openvtiClientAgentLinkKind('openvti://vti/invitation?c=abc')).toBe('invitation')
+    expect(openvtiClientAgentLinkKind('https://example.com/?oob=abc')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind('didcomm://invite?oob=abc')).toBeUndefined()
   })
 })
 
 describe('the approvals link a push notification opens', () => {
   it('is recognised exactly, and nothing near it', () => {
-    expect(APPROVALS_LINK).toBe('keyring://vta/approvals')
-    expect(keyringAgentLinkKind(APPROVALS_LINK)).toBe('approvals')
-    expect(keyringAgentLinkKind(` ${APPROVALS_LINK}\n`)).toBe('approvals')
-    expect(keyringAgentLinkKind('keyring://vta/approvals?x=1')).toBeUndefined()
+    expect(APPROVALS_LINK).toBe('openvti://vta/approvals')
+    expect(openvtiClientAgentLinkKind(APPROVALS_LINK)).toBe('approvals')
+    expect(openvtiClientAgentLinkKind(` ${APPROVALS_LINK}\n`)).toBe('approvals')
+    expect(openvtiClientAgentLinkKind('openvti://vta/approvals?x=1')).toBeUndefined()
   })
 
   it('goes to the Requests screen, where what waits is decided, and does nothing else', async () => {
     const navigate = jest.fn()
-    await routeKeyringAgentLink(APPROVALS_LINK, {} as never, navigate)
+    await routeOpenVTIClientAgentLink(APPROVALS_LINK, {} as never, navigate)
     expect(navigate).toHaveBeenCalledTimes(1)
     expect(navigate).toHaveBeenCalledWith('VtaRequests')
     expect(MY_AGENT_SCREEN.VtaRequests).toBe(Screens.VtaRequests)
@@ -97,15 +97,15 @@ describe('the approvals link a push notification opens', () => {
 
 describe('the messages link a push notification opens', () => {
   it('is recognised exactly, and nothing near it', () => {
-    expect(MESSAGES_LINK).toBe('keyring://messages')
+    expect(MESSAGES_LINK).toBe('openvti://messages')
     expect(isMessagesLink(MESSAGES_LINK)).toBe(true)
     expect(isMessagesLink(` ${MESSAGES_LINK}\n`)).toBe(true)
-    expect(isMessagesLink('keyring://messages?x=1')).toBe(false)
+    expect(isMessagesLink('openvti://messages?x=1')).toBe(false)
     expect(isMessagesLink(APPROVALS_LINK)).toBe(false)
   })
 
   it('is not an agent link, so it never reaches the My Agent routing', () => {
-    expect(keyringAgentLinkKind(MESSAGES_LINK)).toBeUndefined()
+    expect(openvtiClientAgentLinkKind(MESSAGES_LINK)).toBeUndefined()
   })
 })
 
@@ -139,7 +139,7 @@ describe('routing them', () => {
   it('an enrolment offer goes to the link screen, waiting for the person to confirm', async () => {
     const navigate = jest.fn()
     const scanOffer = jest.spyOn(vtaAgent, 'scanOffer')
-    await routeKeyringAgentLink(encodeEnrolmentLink(offer), {} as never, navigate)
+    await routeOpenVTIClientAgentLink(encodeEnrolmentLink(offer), {} as never, navigate)
     expect(scanOffer).toHaveBeenCalledWith(offer)
     expect(navigate).toHaveBeenCalledWith('VtaLink')
     expect(vtaAgent.getState().link.kind).toBe('confirming')
@@ -148,7 +148,7 @@ describe('routing them', () => {
   it('an expired offer is refused in plain words', async () => {
     const navigate = jest.fn()
     await expect(
-      routeKeyringAgentLink(encodeEnrolmentLink({ ...offer, exp: 1 }), {} as never, navigate)
+      routeOpenVTIClientAgentLink(encodeEnrolmentLink({ ...offer, exp: 1 }), {} as never, navigate)
     ).rejects.toThrow('This link has expired. Ask for a new one.')
     expect(navigate).not.toHaveBeenCalled()
   })
@@ -157,8 +157,8 @@ describe('routing them', () => {
     const controller = vtaAgent as unknown as { set(next: Record<string, unknown>): void }
     controller.set({ link: { kind: 'notLinked' } })
     const navigate = jest.fn()
-    await routeKeyringAgentLink('keyring://vti/invitation?c=abc', {} as never, navigate)
-    expect(mockSaveInvitation).toHaveBeenCalledWith({ id: 'keyring://vti/invitation?c=abc' })
+    await routeOpenVTIClientAgentLink('openvti://vti/invitation?c=abc', {} as never, navigate)
+    expect(mockSaveInvitation).toHaveBeenCalledWith({ id: 'openvti://vti/invitation?c=abc' })
     expect(navigate).toHaveBeenCalledWith('MyAgent')
   })
 
@@ -174,7 +174,7 @@ describe('routing them', () => {
       },
     })
     const navigate = jest.fn()
-    await routeKeyringAgentLink('keyring://vti/invitation?c=abc', {} as never, navigate)
+    await routeOpenVTIClientAgentLink('openvti://vti/invitation?c=abc', {} as never, navigate)
     expect(navigate).toHaveBeenCalledWith('VtiInvited')
     expect(navigate).not.toHaveBeenCalledWith('MyAgent')
     controller.set({ link: { kind: 'notLinked' } })
@@ -203,7 +203,7 @@ describe("a community admin console's invitation QR", () => {
   afterEach(() => controller.set({ link: { kind: 'notLinked' } }))
 
   it("is ours, not the OpenID flow's", () => {
-    expect(keyringAgentLinkKind(link)).toBe('invitationOffer')
+    expect(openvtiClientAgentLinkKind(link)).toBe('invitationOffer')
   })
 
   it('is redeemed as the identity made for that community, kept, and opens "I was invited"', async () => {
@@ -211,7 +211,7 @@ describe("a community admin console's invitation QR", () => {
     const invitation = { id: 'urn:uuid:vic', communityDid: mockPersona.communityDid, subjectDid: mockPersona.did }
     mockRedeem.mockResolvedValue(invitation)
     const navigate = jest.fn()
-    await routeKeyringAgentLink(link, {} as never, navigate)
+    await routeOpenVTIClientAgentLink(link, {} as never, navigate)
     expect(mockRedeem).toHaveBeenCalledWith(
       {},
       { communityDid: mockPersona.communityDid, configurationIds: ['VIC'], preAuthorizedCode: 'pac_1' },
@@ -227,8 +227,8 @@ describe("a community admin console's invitation QR", () => {
     const { VtiInvitationOfferError } = jest.requireActual('../module/vtiInvitationOffer')
     mockRedeem.mockRejectedValue(new VtiInvitationOfferError('used'))
     const navigate = jest.fn()
-    const opening = routeKeyringAgentLink(link, {} as never, navigate)
-    await expect(opening).rejects.toBeInstanceOf(KeyringLinkError)
+    const opening = routeOpenVTIClientAgentLink(link, {} as never, navigate)
+    await expect(opening).rejects.toBeInstanceOf(OpenVTIClientLinkError)
     await expect(opening).rejects.toThrow(/already been used/)
     expect(mockSaveInvitation).not.toHaveBeenCalled()
     expect(navigate).not.toHaveBeenCalled()
@@ -243,11 +243,11 @@ describe("a vetter's ticket", () => {
   } as never)
 
   it('is recognised, lands on Vetting, and is taken exactly once', async () => {
-    expect(keyringAgentLinkKind(ticket)).toBe('ticket')
+    expect(openvtiClientAgentLinkKind(ticket)).toBe('ticket')
     const navigate = jest.fn()
     const heard = jest.fn()
     const unsubscribe = pendingVettingTicket.subscribe(heard)
-    await routeKeyringAgentLink(ticket, {} as never, navigate)
+    await routeOpenVTIClientAgentLink(ticket, {} as never, navigate)
     unsubscribe()
     expect(navigate).toHaveBeenCalledWith('VtiVetting')
     expect(heard).toHaveBeenCalledTimes(1)
@@ -265,9 +265,9 @@ describe("a vetter's ticket", () => {
       // An identity made for the chosen community, and not yet a member.
       communityTarget.choose(mockPersona.communityDid)
       const navigate = jest.fn()
-      const attempt = routeKeyringAgentLink(ticket, {} as never, navigate)
-      await expect(attempt).rejects.toBeInstanceOf(KeyringLinkError)
-      await expect(routeKeyringAgentLink(ticket, {} as never, navigate)).rejects.toMatchObject({
+      const attempt = routeOpenVTIClientAgentLink(ticket, {} as never, navigate)
+      await expect(attempt).rejects.toBeInstanceOf(OpenVTIClientLinkError)
+      await expect(routeOpenVTIClientAgentLink(ticket, {} as never, navigate)).rejects.toMatchObject({
         ticket: { reason: 'otherCommunity', ticketCommunityDid: 'did:webvh:Qm:community' },
       })
       expect(navigate).not.toHaveBeenCalled()
@@ -281,7 +281,7 @@ describe("a vetter's ticket", () => {
     it('is taken when the chosen community was left or removed from the phone', async () => {
       communityTarget.choose('did:webvh:Qm:gone')
       const navigate = jest.fn()
-      await routeKeyringAgentLink(ticket, {} as never, navigate)
+      await routeOpenVTIClientAgentLink(ticket, {} as never, navigate)
       expect(communityTarget.getViewing()?.communityDid).toBe('did:webvh:Qm:community')
       expect(navigate).toHaveBeenCalledWith('VtiVetting')
       expect(pendingVettingTicket.take()).toBe(ticket)
@@ -291,7 +291,7 @@ describe("a vetter's ticket", () => {
       communityTarget.choose(mockPersona.communityDid)
       mockMemberships.push({ communityDid: mockPersona.communityDid, personaDid: mockPersona.did })
       const navigate = jest.fn()
-      await routeKeyringAgentLink(ticket, {} as never, navigate)
+      await routeOpenVTIClientAgentLink(ticket, {} as never, navigate)
       expect(navigate).toHaveBeenCalledWith('VtiVetting')
       expect(pendingVettingTicket.take()).toBe(ticket)
     })
@@ -300,7 +300,7 @@ describe("a vetter's ticket", () => {
       communityTarget.choose(mockPersona.communityDid)
       mockMemberships.push({ communityDid: mockPersona.communityDid, personaDid: undefined })
       const navigate = jest.fn()
-      await routeKeyringAgentLink(ticket, {} as never, navigate)
+      await routeOpenVTIClientAgentLink(ticket, {} as never, navigate)
       expect(navigate).toHaveBeenCalledWith('VtiVetting')
       expect(pendingVettingTicket.take()).toBe(ticket)
     })
@@ -309,21 +309,23 @@ describe("a vetter's ticket", () => {
       communityTarget.choose(mockPersona.communityDid)
       mockMemberships.push({ communityDid: mockPersona.communityDid, personaDid: 'did:webvh:QmOther:host:other' })
       const navigate = jest.fn()
-      await expect(routeKeyringAgentLink(ticket, {} as never, navigate)).rejects.toBeInstanceOf(KeyringLinkError)
+      await expect(routeOpenVTIClientAgentLink(ticket, {} as never, navigate)).rejects.toBeInstanceOf(
+        OpenVTIClientLinkError
+      )
       expect(navigate).not.toHaveBeenCalled()
     })
 
     it('is taken when it is for the chosen community', async () => {
       communityTarget.choose('did:webvh:Qm:community')
       const navigate = jest.fn()
-      await routeKeyringAgentLink(ticket, {} as never, navigate)
+      await routeOpenVTIClientAgentLink(ticket, {} as never, navigate)
       expect(navigate).toHaveBeenCalledWith('VtiVetting')
       expect(pendingVettingTicket.take()).toBe(ticket)
     })
 
     it('with no community chosen yet, names the one being joined', async () => {
       const navigate = jest.fn()
-      await routeKeyringAgentLink(ticket, {} as never, navigate)
+      await routeOpenVTIClientAgentLink(ticket, {} as never, navigate)
       expect(communityTarget.getViewing()?.communityDid).toBe('did:webvh:Qm:community')
       expect(navigate).toHaveBeenCalledWith('VtiVetting')
       pendingVettingTicket.take()
@@ -332,13 +334,13 @@ describe("a vetter's ticket", () => {
 })
 
 describe('a community link brought for "I was invited"', () => {
-  const link = `keyring://vti/community?d=${encodeURIComponent('did:webvh:QmC:vtc.example')}&n=Lab`
+  const link = `openvti://vti/community?d=${encodeURIComponent('did:webvh:QmC:vtc.example')}&n=Lab`
   it('lands back on "I was invited" once, and on Join after that', async () => {
     const navigate = jest.fn()
     communityLinkReturn.toInvited()
-    await routeKeyringAgentLink(link, {} as never, navigate)
+    await routeOpenVTIClientAgentLink(link, {} as never, navigate)
     expect(navigate).toHaveBeenLastCalledWith('VtiInvited')
-    await routeKeyringAgentLink(link, {} as never, navigate)
+    await routeOpenVTIClientAgentLink(link, {} as never, navigate)
     expect(navigate).toHaveBeenLastCalledWith('VtiJoin')
   })
   // IN-304: a scan from "I was invited" that brought no community.
@@ -346,7 +348,7 @@ describe('a community link brought for "I was invited"', () => {
     const navigate = jest.fn()
     communityLinkReturn.toInvited()
     communityLinkReturn.cancel()
-    await routeKeyringAgentLink(link, {} as never, navigate)
+    await routeOpenVTIClientAgentLink(link, {} as never, navigate)
     expect(navigate).toHaveBeenLastCalledWith('VtiJoin')
   })
 })
@@ -370,13 +372,13 @@ describe('a bare DID, scanned or pasted', () => {
   afterEach(() => jest.restoreAllMocks())
 
   it('claims a did:webvh to classify, and any other bare DID to explain', () => {
-    expect(keyringAgentLinkKind(`  ${communityDid}  `)).toBe('did')
-    expect(keyringAgentLinkKind(`${communityDid}#key-0`)).toBe('did')
-    expect(keyringAgentLinkKind('did:peer:2.Ez6LSabc')).toBe('otherDid')
-    expect(keyringAgentLinkKind('did:key:z6MkswwZ')).toBe('otherDid')
+    expect(openvtiClientAgentLinkKind(`  ${communityDid}  `)).toBe('did')
+    expect(openvtiClientAgentLinkKind(`${communityDid}#key-0`)).toBe('did')
+    expect(openvtiClientAgentLinkKind('did:peer:2.Ez6LSabc')).toBe('otherDid')
+    expect(openvtiClientAgentLinkKind('did:key:z6MkswwZ')).toBe('otherDid')
     // A DIDComm invitation is a URL, never a bare DID: still DIDComm's.
-    expect(keyringAgentLinkKind('https://mediator.example/?oob=eyJ0')).toBeUndefined()
-    expect(keyringAgentLinkKind('didcomm://invite?_oob=eyJ0')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind('https://mediator.example/?oob=eyJ0')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind('didcomm://invite?_oob=eyJ0')).toBeUndefined()
   })
 
   // The SEDI VTC's QR carries a bare did:webs. It joins as a community; did:webvh routing is unchanged (rows above
@@ -385,18 +387,18 @@ describe('a bare DID, scanned or pasted', () => {
     const websDid = 'did:webs:webvh.storm.ws:sedi-vtc:EN7G2PZkzjb3TTWBrG3-oE5-A71XwLeX4et38jeh0C-a'
 
     it('is claimed to classify, like a did:webvh; did:webvh, did:peer and did:key read as before', () => {
-      expect(keyringAgentLinkKind(websDid)).toBe('did')
-      expect(keyringAgentLinkKind(`${websDid}#vtc-rest`)).toBe('did')
-      expect(keyringAgentLinkKind(communityDid)).toBe('did')
-      expect(keyringAgentLinkKind(agentDid)).toBe('did')
-      expect(keyringAgentLinkKind('did:web:example.org')).toBe('otherDid')
-      expect(keyringAgentLinkKind('did:peer:2.Ez6LSabc')).toBe('otherDid')
-      expect(keyringAgentLinkKind('did:key:z6MkswwZ')).toBe('otherDid')
+      expect(openvtiClientAgentLinkKind(websDid)).toBe('did')
+      expect(openvtiClientAgentLinkKind(`${websDid}#vtc-rest`)).toBe('did')
+      expect(openvtiClientAgentLinkKind(communityDid)).toBe('did')
+      expect(openvtiClientAgentLinkKind(agentDid)).toBe('did')
+      expect(openvtiClientAgentLinkKind('did:web:example.org')).toBe('otherDid')
+      expect(openvtiClientAgentLinkKind('did:peer:2.Ez6LSabc')).toBe('otherDid')
+      expect(openvtiClientAgentLinkKind('did:key:z6MkswwZ')).toBe('otherDid')
     })
 
     it('a did:webs community goes to Join on that community', async () => {
       const navigate = jest.fn()
-      await routeKeyringAgentLink(websDid, withDoc(doc(['TSPTransport', 'VTCRest', 'VTCStatusList'])), navigate)
+      await routeOpenVTIClientAgentLink(websDid, withDoc(doc(['TSPTransport', 'VTCRest', 'VTCStatusList'])), navigate)
       expect(navigate).toHaveBeenCalledWith('VtiJoin')
       expect(communityTarget.getViewing()?.communityDid).toBe(websDid)
     })
@@ -404,10 +406,10 @@ describe('a bare DID, scanned or pasted', () => {
     it('a did:webs that is not a community is explained, and nothing starts', async () => {
       const start = jest.spyOn(vtaAgent, 'startManualLink').mockResolvedValue(undefined)
       const navigate = jest.fn()
-      await expect(routeKeyringAgentLink(websDid, withDoc(doc(['VTARest'])), navigate)).rejects.toThrow(
+      await expect(routeOpenVTIClientAgentLink(websDid, withDoc(doc(['VTARest'])), navigate)).rejects.toThrow(
         "This code isn't an agent or a community"
       )
-      await expect(routeKeyringAgentLink(websDid, withDoc(doc(['DIDCommMessaging'])), navigate)).rejects.toThrow(
+      await expect(routeOpenVTIClientAgentLink(websDid, withDoc(doc(['DIDCommMessaging'])), navigate)).rejects.toThrow(
         "This code isn't an agent or a community"
       )
       expect(start).not.toHaveBeenCalled()
@@ -418,17 +420,17 @@ describe('a bare DID, scanned or pasted', () => {
     it('control: a did:webvh agent still starts linking, and a did:webvh community still joins', async () => {
       const start = jest.spyOn(vtaAgent, 'startManualLink').mockResolvedValue(undefined)
       const navigate = jest.fn()
-      await routeKeyringAgentLink(agentDid, withDoc(doc(['VTARest'])), navigate)
+      await routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['VTARest'])), navigate)
       expect(start).toHaveBeenCalledTimes(1)
       expect(navigate).toHaveBeenLastCalledWith('VtaLink')
-      await routeKeyringAgentLink(communityDid, withDoc(doc(['VTCRest'])), navigate)
+      await routeOpenVTIClientAgentLink(communityDid, withDoc(doc(['VTCRest'])), navigate)
       expect(navigate).toHaveBeenLastCalledWith('VtiJoin')
     })
   })
 
   it('a community goes to Join on that community', async () => {
     const navigate = jest.fn()
-    await routeKeyringAgentLink(communityDid, withDoc(doc(['VTCRest', 'VTCStatusList'])), navigate)
+    await routeOpenVTIClientAgentLink(communityDid, withDoc(doc(['VTCRest', 'VTCStatusList'])), navigate)
     expect(navigate).toHaveBeenCalledWith('VtiJoin')
     expect(communityTarget.getViewing()?.communityDid).toBe(communityDid)
   })
@@ -436,7 +438,7 @@ describe('a bare DID, scanned or pasted', () => {
   it('a community brought for "I was invited" goes back there', async () => {
     const navigate = jest.fn()
     communityLinkReturn.toInvited()
-    await routeKeyringAgentLink(communityDid, withDoc(doc(['VTCRest'])), navigate)
+    await routeOpenVTIClientAgentLink(communityDid, withDoc(doc(['VTCRest'])), navigate)
     expect(navigate).toHaveBeenCalledWith('VtiInvited')
   })
 
@@ -444,7 +446,7 @@ describe('a bare DID, scanned or pasted', () => {
     const start = jest.spyOn(vtaAgent, 'startManualLink').mockResolvedValue(undefined)
     const navigate = jest.fn()
     const agent = withDoc(doc(['VTARest', 'DIDCommMessaging']))
-    await routeKeyringAgentLink(agentDid, agent, navigate)
+    await routeOpenVTIClientAgentLink(agentDid, agent, navigate)
     expect(start).toHaveBeenCalledWith(agent, agentDid, 'dids.example', { via: 'scan' })
     expect(navigate).toHaveBeenCalledWith('VtaLink')
   })
@@ -475,7 +477,7 @@ describe('a bare DID, scanned or pasted', () => {
         order.push('link')
       })
       const navigate = jest.fn()
-      await routeKeyringAgentLink(agentDid, withDoc(doc(['VTARest'])), navigate)
+      await routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['VTARest'])), navigate)
       expect(order).toEqual(['add', 'link'])
       expect(navigate).toHaveBeenCalledWith('VtaLink')
     })
@@ -487,7 +489,7 @@ describe('a bare DID, scanned or pasted', () => {
       jest.spyOn(vtaAgent, 'startManualLink').mockRejectedValue(new Error('no key'))
       const cancel = jest.spyOn(vtaAgent, 'cancelLink').mockImplementation(() => undefined)
       const navigate = jest.fn()
-      await expect(routeKeyringAgentLink(agentDid, withDoc(doc(['VTARest'])), navigate)).rejects.toThrow('no key')
+      await expect(routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['VTARest'])), navigate)).rejects.toThrow('no key')
       expect(cancel).toHaveBeenCalledTimes(1)
       expect(navigate).not.toHaveBeenCalled()
     })
@@ -496,7 +498,7 @@ describe('a bare DID, scanned or pasted', () => {
       linkedTo(agentDid)
       const add = jest.spyOn(vtaAgent, 'startAddingAgent').mockResolvedValue(undefined)
       const start = jest.spyOn(vtaAgent, 'startManualLink').mockResolvedValue(undefined)
-      await expect(routeKeyringAgentLink(agentDid, withDoc(doc(['VTARest'])), jest.fn())).rejects.toThrow(
+      await expect(routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['VTARest'])), jest.fn())).rejects.toThrow(
         /already has that agent/
       )
       expect(add).not.toHaveBeenCalled()
@@ -508,20 +510,24 @@ describe('a bare DID, scanned or pasted', () => {
     it('one this phone already has is refused after an "Add" too, when nothing is current', async () => {
       controller.set({ link: { kind: 'notLinked' }, agents: [{ vtaDid: agentDid, label: 'x' }] })
       const start = jest.spyOn(vtaAgent, 'startManualLink').mockResolvedValue(undefined)
-      const route = routeKeyringAgentLink(agentDid, withDoc(doc(['VTARest'])), jest.fn())
-      await expect(route).rejects.toBeInstanceOf(KeyringLinkError)
+      const route = routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['VTARest'])), jest.fn())
+      await expect(route).rejects.toBeInstanceOf(OpenVTIClientLinkError)
       await expect(route).rejects.toMatchObject({ messageKey: 'VtaLink.FailedAlreadyLinked' })
       expect(start).not.toHaveBeenCalled()
     })
   })
 
   it("a code that is both an agent and a community is explained in the person's language", async () => {
-    const route = routeKeyringAgentLink(agentDid, withDoc(doc(['VTARest', 'VTCRest'])), jest.fn())
+    const route = routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['VTARest', 'VTCRest'])), jest.fn())
     await expect(route).rejects.toMatchObject({ messageKey: 'Scan.BothAgentAndCommunity' })
-    const error = await route.catch((e: unknown) => e as KeyringLinkError)
-    expect(keyringLinkErrorText(error as KeyringLinkError, (k) => `t:${k}`)).toBe('t:Scan.BothAgentAndCommunity')
+    const error = await route.catch((e: unknown) => e as OpenVTIClientLinkError)
+    expect(openvtiClientLinkErrorText(error as OpenVTIClientLinkError, (k) => `t:${k}`)).toBe(
+      't:Scan.BothAgentAndCommunity'
+    )
     // Without a translator, the English as before.
-    expect(keyringLinkErrorText(error as KeyringLinkError)).toMatch(/belongs to both an agent and a community/)
+    expect(openvtiClientLinkErrorText(error as OpenVTIClientLinkError)).toMatch(
+      /belongs to both an agent and a community/
+    )
   })
 
   // An agent that publishes no REST endpoint (no VTARest) was refused as "not
@@ -540,7 +546,7 @@ describe('a bare DID, scanned or pasted', () => {
     it('is linked as an agent through its mediator', async () => {
       const start = jest.spyOn(vtaAgent, 'startManualLink').mockResolvedValue(undefined)
       const navigate = jest.fn()
-      await routeKeyringAgentLink(agentDid, withDoc(mediated), navigate)
+      await routeOpenVTIClientAgentLink(agentDid, withDoc(mediated), navigate)
       // Not declared an agent: checked at once (probe), and said if it is not one.
       expect(start).toHaveBeenCalledWith(expect.anything(), agentDid, expect.any(String), {
         via: 'scan',
@@ -552,60 +558,60 @@ describe('a bare DID, scanned or pasted', () => {
     it("a mediator's own code is still a mediator, never linked", async () => {
       const start = jest.spyOn(vtaAgent, 'startManualLink').mockResolvedValue(undefined)
       await expect(
-        routeKeyringAgentLink(agentDid, withDoc(doc(['DIDCommMessaging', 'Authentication'])), jest.fn())
+        routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['DIDCommMessaging', 'Authentication'])), jest.fn())
       ).rejects.toThrow(/mediator/)
       expect(start).not.toHaveBeenCalled()
     })
 
     it('with no mediator either: points to linking by address', async () => {
-      const route = routeKeyringAgentLink(agentDid, withDoc(doc(['TSPTransport'])), jest.fn())
+      const route = routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['TSPTransport'])), jest.fn())
       await expect(route).rejects.toMatchObject({ messageKey: 'Scan.UnknownCodeUseAddress' })
-      const error = await route.catch((e: unknown) => e as KeyringLinkError)
-      expect(keyringLinkErrorText(error as KeyringLinkError)).toMatch(/Use your agent's address/)
+      const error = await route.catch((e: unknown) => e as OpenVTIClientLinkError)
+      expect(openvtiClientLinkErrorText(error as OpenVTIClientLinkError)).toMatch(/Use your agent's address/)
     })
   })
 
   it('anything else is explained in words, never routed', async () => {
     const navigate = jest.fn()
-    await expect(routeKeyringAgentLink(agentDid, withDoc(doc(['VTARest', 'VTCRest'])), navigate)).rejects.toThrow(
+    await expect(routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['VTARest', 'VTCRest'])), navigate)).rejects.toThrow(
       /both an agent and a community/
     )
     await expect(
-      routeKeyringAgentLink(agentDid, withDoc(doc(['DIDCommMessaging', 'Authentication'])), navigate)
+      routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['DIDCommMessaging', 'Authentication'])), navigate)
     ).rejects.toThrow(/mediator/)
-    await expect(routeKeyringAgentLink(agentDid, withDoc(doc([])), navigate)).rejects.toMatchObject({
+    await expect(routeOpenVTIClientAgentLink(agentDid, withDoc(doc([])), navigate)).rejects.toMatchObject({
       messageKey: 'Scan.UnknownCodeUseAddress',
     })
     const offline = {
       dids: { resolve: jest.fn(async () => Promise.reject(new Error('ENOTFOUND'))) },
     } as never
-    await expect(routeKeyringAgentLink(agentDid, offline, navigate)).rejects.toThrow(/couldn't be read/)
+    await expect(routeOpenVTIClientAgentLink(agentDid, offline, navigate)).rejects.toThrow(/couldn't be read/)
     // A host that answered "no such DID": said as such, not blamed on the network.
     const notFound = {
       dids: { resolve: jest.fn(async () => ({ didDocument: null, didResolutionMetadata: { error: 'notFound' } })) },
     } as never
-    await expect(routeKeyringAgentLink(agentDid, notFound, navigate)).rejects.toThrow(
+    await expect(routeOpenVTIClientAgentLink(agentDid, notFound, navigate)).rejects.toThrow(
       'No agent or community has this code.'
     )
     expect(navigate).not.toHaveBeenCalled()
   })
 
-  it('its reasons are KeyringLinkErrors, which the scanner shows as the headline', async () => {
+  it('its reasons are OpenVTIClientLinkErrors, which the scanner shows as the headline', async () => {
     // The scanner tells "ours, in words" from anything else by instanceof, so
     // the subclass has to survive the build's class transform.
     let caught: unknown
     try {
-      await routeKeyringAgentLink(agentDid, withDoc(doc(['DIDCommMessaging', 'Authentication'])), jest.fn())
+      await routeOpenVTIClientAgentLink(agentDid, withDoc(doc(['DIDCommMessaging', 'Authentication'])), jest.fn())
     } catch (error) {
       caught = error
     }
-    expect(caught).toBeInstanceOf(KeyringLinkError)
+    expect(caught).toBeInstanceOf(OpenVTIClientLinkError)
     expect(caught).toBeInstanceOf(Error)
   })
 })
 
 // Alberto's iPhone on 242, 10-11: a community portal's sign-in code ended on
-// "InvitationUrl is invalid … `_oob`, `oob`, `c_i` or `d_m`". Keyring reads no
+// "InvitationUrl is invalid … `_oob`, `oob`, `c_i` or `d_m`". OpenVTI Client reads no
 // trigger-link flow yet, so it says so in the spec's words and sends nothing.
 describe('a one-scan trigger link (sign-in, agent claim)', () => {
   // The code the test community's member portal showed (request id made up).
@@ -613,10 +619,10 @@ describe('a one-scan trigger link (sign-in, agent claim)', () => {
     'https://link.trustoverip.org/t#_from=did:webvh:QmNvAiYMwoZMWGfY62gqNJuedQgH224FMpHenzJTK1wJrG:webvh.storm.ws:test-vtc&_id=XOcGXOQTCHb5iz4T2JD2RQ&_exp=1791675395&_type=/vti/flow/sign-in/0.1'
 
   it('is recognised on any host, encoded or not, and under our own scheme', () => {
-    expect(keyringAgentLinkKind(signIn)).toBe('triggerLink')
+    expect(openvtiClientAgentLinkKind(signIn)).toBe('triggerLink')
     expect(isTriggerLink(signIn.replace('link.trustoverip.org', 'claims.example.com'))).toBe(true)
     expect(isTriggerLink(signIn.replace('_from=did:webvh:', '_from=did%3Awebvh%3A'))).toBe(true)
-    expect(isTriggerLink(signIn.replace('https://link.trustoverip.org', 'keyring://link.trustoverip.org'))).toBe(true)
+    expect(isTriggerLink(signIn.replace('https://link.trustoverip.org', 'openvti://link.trustoverip.org'))).toBe(true)
     expect(isTriggerLink(`  ${signIn}\n`.trim())).toBe(true)
   })
 
@@ -630,18 +636,20 @@ describe('a one-scan trigger link (sign-in, agent claim)', () => {
   it('is answered in words, translatable, and nothing is sent', async () => {
     const navigate = jest.fn()
     const resolve = jest.fn()
-    const route = routeKeyringAgentLink(signIn, { dids: { resolve } } as never, navigate)
-    await expect(route).rejects.toBeInstanceOf(KeyringLinkError)
+    const route = routeOpenVTIClientAgentLink(signIn, { dids: { resolve } } as never, navigate)
+    await expect(route).rejects.toBeInstanceOf(OpenVTIClientLinkError)
     await expect(route).rejects.toMatchObject({ messageKey: 'Scan.TriggerLinkUpdate' })
-    const error = await route.catch((e: unknown) => e as KeyringLinkError)
-    expect(keyringLinkErrorText(error as KeyringLinkError)).toBe('This code needs a newer version of the app.')
+    const error = await route.catch((e: unknown) => e as OpenVTIClientLinkError)
+    expect(openvtiClientLinkErrorText(error as OpenVTIClientLinkError)).toBe(
+      'This code needs a newer version of the app.'
+    )
     expect(resolve).not.toHaveBeenCalled()
     expect(navigate).not.toHaveBeenCalled()
   })
 
   it('says only "needs a newer version" while sign-in is off, even for a code that has expired', async () => {
     const expired = signIn.replace('_exp=1791675395', '_exp=1000')
-    await expect(routeKeyringAgentLink(expired, {} as never, jest.fn())).rejects.toMatchObject({
+    await expect(routeOpenVTIClientAgentLink(expired, {} as never, jest.fn())).rejects.toMatchObject({
       messageKey: 'Scan.TriggerLinkUpdate',
     })
   })
@@ -663,7 +671,7 @@ describe('a one-scan trigger link (sign-in, agent claim)', () => {
     ])('says why for %s, and sends nothing', async (_, link, messageKey, message) => {
       const navigate = jest.fn()
       const resolve = jest.fn()
-      const route = routeKeyringAgentLink(link, { dids: { resolve } } as never, navigate)
+      const route = routeOpenVTIClientAgentLink(link, { dids: { resolve } } as never, navigate)
       await expect(route).rejects.toMatchObject({ messageKey, message: expect.stringMatching(message) })
       expect(resolve).not.toHaveBeenCalled()
       expect(navigate).not.toHaveBeenCalled()
@@ -675,7 +683,7 @@ describe('a one-scan trigger link (sign-in, agent claim)', () => {
       const claim = live.replace('sign-in/0.1', 'vta-claim/0.1')
       const navigate = jest.fn()
       const resolve = jest.fn()
-      await routeKeyringAgentLink(claim, { dids: { resolve } } as never, navigate)
+      await routeOpenVTIClientAgentLink(claim, { dids: { resolve } } as never, navigate)
       expect(navigate).toHaveBeenCalledWith({ screen: 'VtaClaim', link: claim, scanId: expect.any(String) })
       const [destination] = navigate.mock.calls[0]
       expect(myAgentLinkParams(destination)).toEqual({
@@ -689,7 +697,7 @@ describe('a one-scan trigger link (sign-in, agent claim)', () => {
     it('opens the sign-in screen for a sign-in it accepts, carrying the code, and sends nothing', async () => {
       const navigate = jest.fn()
       const resolve = jest.fn()
-      await routeKeyringAgentLink(`  ${live}\n`, { dids: { resolve } } as never, navigate)
+      await routeOpenVTIClientAgentLink(`  ${live}\n`, { dids: { resolve } } as never, navigate)
       expect(navigate).toHaveBeenCalledWith({ screen: 'SignIn', link: live, scanId: expect.any(String) })
       expect(MY_AGENT_SCREEN.SignIn).toBe(Screens.SignIn)
       const [destination] = navigate.mock.calls[0]
@@ -703,8 +711,8 @@ describe('a one-scan trigger link (sign-in, agent claim)', () => {
 
     it('gives each scan of a code its own screen, even the same code twice', async () => {
       const navigate = jest.fn()
-      await routeKeyringAgentLink(live, {} as never, navigate)
-      await routeKeyringAgentLink(live, {} as never, navigate)
+      await routeOpenVTIClientAgentLink(live, {} as never, navigate)
+      await routeOpenVTIClientAgentLink(live, {} as never, navigate)
       const [first, second] = navigate.mock.calls.map(([destination]) => destination.scanId)
       expect(first).not.toBe(second)
     })
@@ -713,7 +721,7 @@ describe('a one-scan trigger link (sign-in, agent claim)', () => {
   it('never opens the sign-in screen while sign-in is off, even for a live sign-in code', async () => {
     const live = signIn.replace('_exp=1791675395', `_exp=${Math.floor(Date.now() / 1000) + 300}`)
     const navigate = jest.fn()
-    await expect(routeKeyringAgentLink(live, {} as never, navigate)).rejects.toMatchObject({
+    await expect(routeOpenVTIClientAgentLink(live, {} as never, navigate)).rejects.toMatchObject({
       messageKey: 'Scan.TriggerLinkUpdate',
     })
     expect(navigate).not.toHaveBeenCalled()
@@ -743,9 +751,9 @@ describe('a bare DID of another method, as the browser plugin shows beside every
     ['a did:jwk', 'did:jwk:eyJrdHkiOiJPS1AifQ', /isn't an agent or a community/],
   ])('%s is explained in words and routed nowhere', async (_, did, message) => {
     const navigate = jest.fn()
-    const attempt = routeKeyringAgentLink(`  ${did}\n`, noResolver, navigate)
-    await expect(attempt).rejects.toBeInstanceOf(KeyringLinkError)
-    await expect(routeKeyringAgentLink(did, noResolver, navigate)).rejects.toThrow(message)
+    const attempt = routeOpenVTIClientAgentLink(`  ${did}\n`, noResolver, navigate)
+    await expect(attempt).rejects.toBeInstanceOf(OpenVTIClientLinkError)
+    await expect(routeOpenVTIClientAgentLink(did, noResolver, navigate)).rejects.toThrow(message)
     expect(navigate).not.toHaveBeenCalled()
     expect(communityTarget.getViewing()).toBeUndefined()
   })
@@ -767,37 +775,37 @@ describe("an agent host's automatic-connection QR", () => {
   afterEach(() => jest.restoreAllMocks())
 
   it('is ours, before anything else reads it', () => {
-    expect(keyringAgentLinkKind(qr({ vta_did: vtaDid, callback_url: callback }))).toBe('agentHost')
+    expect(openvtiClientAgentLinkKind(qr({ vta_did: vtaDid, callback_url: callback }))).toBe('agentHost')
     // One that fails its checks is still claimed, so the scanner explains it.
-    expect(keyringAgentLinkKind(qr({ vta_did: vtaDid, callback_url: 'http://x.example/cb' }))).toBe('agentHost')
-    expect(keyringAgentLinkKind('{"some":"json"}')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind(qr({ vta_did: vtaDid, callback_url: 'http://x.example/cb' }))).toBe('agentHost')
+    expect(openvtiClientAgentLinkKind('{"some":"json"}')).toBeUndefined()
   })
 
   it('opens the link screen, asking the person, with nothing sent', async () => {
     const scan = jest.spyOn(vtaAgent, 'scanHostOffer')
     const navigate = jest.fn()
-    await routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
+    await routeOpenVTIClientAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
     expect(scan).toHaveBeenCalledWith({ vtaDid, callbackUrl: callback, host: 'vtafarm-api.ic3.dev' })
     expect(navigate).toHaveBeenCalledWith('VtaLink')
     expect(vtaAgent.getState().link).toMatchObject({ kind: 'confirming', via: 'host' })
   })
 
-  it('a callback on a site Keyring does not connect to is refused in words, and never called', async () => {
+  it('a callback on a site OpenVTI Client does not connect to is refused in words, and never called', async () => {
     const scan = jest.spyOn(vtaAgent, 'scanHostOffer')
-    const route = routeKeyringAgentLink(
+    const route = routeOpenVTIClientAgentLink(
       qr({ vta_did: vtaDid, callback_url: 'https://vtafarm-api.example.com/cb/x' }),
       {} as never,
       jest.fn()
     )
-    await expect(route).rejects.toBeInstanceOf(KeyringLinkError)
-    await expect(route).rejects.toThrow(/site Keyring doesn.t connect to/)
+    await expect(route).rejects.toBeInstanceOf(OpenVTIClientLinkError)
+    await expect(route).rejects.toThrow(/site OpenVTI Client doesn.t connect to/)
     expect(scan).not.toHaveBeenCalled()
   })
 
   it('a QR that is not quite one is explained, not routed', async () => {
     await expect(
-      routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback, extra: 1 }), {} as never, jest.fn())
-    ).rejects.toBeInstanceOf(KeyringLinkError)
+      routeOpenVTIClientAgentLink(qr({ vta_did: vtaDid, callback_url: callback, extra: 1 }), {} as never, jest.fn())
+    ).rejects.toBeInstanceOf(OpenVTIClientLinkError)
   })
 
   describe('on a phone already linked to another agent', () => {
@@ -825,7 +833,7 @@ describe("an agent host's automatic-connection QR", () => {
         order.push('ask')
       })
       const navigate = jest.fn()
-      await routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
+      await routeOpenVTIClientAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, navigate)
       expect(order).toEqual(['add', 'ask'])
       expect(scan).toHaveBeenCalledWith({ vtaDid, callbackUrl: callback, host: 'vtafarm-api.ic3.dev' })
       expect(navigate).toHaveBeenCalledWith('VtaLink')
@@ -836,22 +844,22 @@ describe("an agent host's automatic-connection QR", () => {
       const add = jest.spyOn(vtaAgent, 'startAddingAgent').mockResolvedValue(undefined)
       const scan = jest.spyOn(vtaAgent, 'scanHostOffer')
       await expect(
-        routeKeyringAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, jest.fn())
+        routeOpenVTIClientAgentLink(qr({ vta_did: vtaDid, callback_url: callback }), {} as never, jest.fn())
       ).rejects.toThrow(/already has that agent/)
       expect(add).not.toHaveBeenCalled()
       expect(scan).not.toHaveBeenCalled()
     })
 
-    it('a code from a site Keyring does not connect to leaves the current agent where it was', async () => {
+    it('a code from a site OpenVTI Client does not connect to leaves the current agent where it was', async () => {
       linkedTo('did:webvh:Qm:other')
       const add = jest.spyOn(vtaAgent, 'startAddingAgent').mockResolvedValue(undefined)
       await expect(
-        routeKeyringAgentLink(
+        routeOpenVTIClientAgentLink(
           qr({ vta_did: vtaDid, callback_url: 'https://vtafarm-api.example.com/cb/x' }),
           {} as never,
           jest.fn()
         )
-      ).rejects.toBeInstanceOf(KeyringLinkError)
+      ).rejects.toBeInstanceOf(OpenVTIClientLinkError)
       expect(add).not.toHaveBeenCalled()
     })
   })

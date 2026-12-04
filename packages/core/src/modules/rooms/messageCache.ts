@@ -69,8 +69,8 @@ const DAY_MS = 24 * 3600 * 1000
 export const MSG_CACHE_BODY_MAX = 8 * 1024
 
 const RECORD_TYPE = 'rooms.msgcache'
-const RECORD_PREFIX = 'keyring.rooms.msgcache.'
-export const MSG_CACHE_JOURNAL_ID = 'keyring.rooms.msgcache.journal'
+const RECORD_PREFIX = 'openvti-client.rooms.msgcache.'
+export const MSG_CACHE_JOURNAL_ID = 'openvti-client.rooms.msgcache.journal'
 
 /** One post as kept: what the chat draws, never a file's bytes. */
 export interface CachedPost {

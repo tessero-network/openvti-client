@@ -21,7 +21,7 @@
       "urlPath": "pnm-server/latest/pnm",
       "os": "linux-x86_64-only (observed)",
       "pinnedVersion": null,
-      "why": "The SERVER build \u2014 plaintext-config secrets, no OS keyring \u2014 the one a headless test/CI host uses (see sysop/explore/01-server-setup.md's own warning: do not substitute the client build here). DISTINCT ARTIFACT from pnm-client below \u2014 same binary name (pnm) on disk, different build. pnm has no top-level --version flag (verified), so pinnedSha256 is the only drift signal; pnm health proven working against the pinned vta build above.",
+      "why": "The SERVER build \u2014 plaintext-config secrets, no OS openvti-client \u2014 the one a headless test/CI host uses (see sysop/explore/01-server-setup.md's own warning: do not substitute the client build here). DISTINCT ARTIFACT from pnm-client below \u2014 same binary name (pnm) on disk, different build. pnm has no top-level --version flag (verified), so pinnedSha256 is the only drift signal; pnm health proven working against the pinned vta build above.",
       "pinnedOn": "2026-09-02",
       "watch": [],
       "pinnedSha256": "db7050f97606ef91d919c86e4017287d99f04d5abb58926b4ef3a075e7673f5f"
@@ -31,7 +31,7 @@
       "urlPathTemplate": "releases/{channel}/{os}/pnm",
       "os": "x86 or macOS",
       "pinnedVersion": null,
-      "why": "The default (OS-keyring-backed) build for a developer workstation driving a VTA \u2014 not what e2e/lib/vta.js uses today (it uses pnm-server, headless). Recorded so this file also covers firstperson.dev/#downloads' listed client artifact; not yet downloaded or exercised by anything in this repo.",
+      "why": "The default (OS-openvti-client-backed) build for a developer workstation driving a VTA \u2014 not what e2e/lib/vta.js uses today (it uses pnm-server, headless). Recorded so this file also covers firstperson.dev/#downloads' listed client artifact; not yet downloaded or exercised by anything in this repo.",
       "pinnedOn": null,
       "watch": []
     },

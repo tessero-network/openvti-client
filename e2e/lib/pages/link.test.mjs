@@ -141,18 +141,18 @@ test("pasteCode: the host's code lands on the confirm screen, recorded by its id
     p.hide("PasteUrlButton");
     p.show("VtaLinkConfirm", "VtaLinkButton");
   });
-  const r = await page(p).pasteCode("keyring://vti/link?o=abc");
+  const r = await page(p).pasteCode("openvti://vti/link?o=abc");
   assert.equal(r.ok, true);
   assert.equal(r.step, "pasteCode");
   assert.equal(r.role, "link");
   assert.equal(r.observed.stepId, "VtaLinkConfirm");
-  assert.ok(p.calls.includes("paste keyring://vti/link?o=abc"));
+  assert.ok(p.calls.includes("paste openvti://vti/link?o=abc"));
 });
 
 test("pasteCode: a scanner that never leaves fails by name, with a screenshot and where it sat for how long", async () => {
   const p = fakePhone();
   p.show("PasteUrlButton");
-  await assert.rejects(page(p).pasteCode("keyring://x"), (err) => {
+  await assert.rejects(page(p).pasteCode("openvti://x"), (err) => {
     assert.ok(err instanceof StepError);
     assert.match(err.message, /^link\.pasteCode: stuck at "PasteUrlButton" for 3\d s, waiting for VtaLinkConfirm$/);
     assert.equal(err.record.ok, false);
@@ -433,7 +433,7 @@ test("typeAddressOnLink and showTheCode (240 and before): the address, the give-
   assert.ok(p.logs.includes("[e2e] give-key: how the admin adds it is in view before the code"));
 });
 
-test("showTheCode: the give-key screen that hides how the admin adds the code is the failure (keyring-bifold#107)", async () => {
+test("showTheCode: the give-key screen that hides how the admin adds the code is the failure (openvti-client-bifold#107)", async () => {
   const p = fakePhone();
   p.show("VtaLinkAgentAddress", "VtaLinkShowTheCode");
   await assert.rejects(page(p).showTheCode(), /link\.showTheCode: the give-key screen hides how the admin adds the code/);
@@ -535,11 +535,11 @@ test("awaitRemoved: nudged every 30 s until the removed-phone card shows, its wo
     if (nudges === 2) {
       p.hide("AgentHome");
       p.show("RemovedPhone", "VtaLinkScanAgain");
-      p.say("VtaLinkError", "This phone is no longer linked to  keyring-runner. ");
+      p.say("VtaLinkError", "This phone is no longer linked to  openvti-client-runner. ");
     }
   };
   const r = await page(p).awaitRemoved({ nudge });
-  assert.deepEqual(r.value, { said: "This phone is no longer linked to keyring-runner.", nudges: 2 });
+  assert.deepEqual(r.value, { said: "This phone is no longer linked to openvti-client-runner.", nudges: 2 });
   assert.ok(p.now() >= 60000 && p.now() < 70000, `two nudges 30 s apart, then the card (at ${p.now()} ms)`);
 });
 

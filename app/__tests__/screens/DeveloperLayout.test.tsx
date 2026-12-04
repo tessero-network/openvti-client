@@ -9,7 +9,7 @@ import { fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
 import { container } from 'tsyringe'
 
-import { KeyRingThemeNames } from '@/constants'
+import { OpenVTIClientThemeNames } from '@/constants'
 import { initialState, reducer } from '@/store'
 import { themes } from '@/theme'
 import Developer from '../../src/screens/Developer'
@@ -30,7 +30,7 @@ const show = () => {
   return render(
     <ContainerProvider value={context}>
       <StoreProvider initialState={state} reducer={reducer}>
-        <ThemeProvider themes={themes} defaultThemeName={KeyRingThemeNames.KeyRing}>
+        <ThemeProvider themes={themes} defaultThemeName={OpenVTIClientThemeNames.OpenVTIClient}>
           <AuthProvider>
             <Developer />
           </AuthProvider>

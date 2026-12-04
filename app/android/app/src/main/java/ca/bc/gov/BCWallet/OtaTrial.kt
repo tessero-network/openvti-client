@@ -5,12 +5,12 @@ import org.json.JSONObject
 /**
  * Whether this launch is hot-updater's trial of a downloaded update, for the
  * update watchdog (MainActivity). The same test as the iOS watchdog's
- * KeyringOtaTrialBundleId (AppDelegate.mm), on Android's metadata.
+ * OpenVTIClientOtaTrialBundleId (AppDelegate.mm), on Android's metadata.
  *
  * Reads hot-updater's own files/bundle-store/metadata.json (verificationPending,
  * stagingBundleId, isolationKey; camelCase on Android): there is no public API
  * for it in 0.36.18. A hot-updater bump re-checks this
- * (deploy/keyring-ota/README.md, "Upgrading hot-updater").
+ * (deploy/openvti-client-ota/README.md, "Upgrading hot-updater").
  */
 object OtaTrial {
     /**

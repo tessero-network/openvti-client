@@ -55,7 +55,7 @@ interface GetBCAgentModulesOptions {
 
 /**
  * Constructs the modules to be used in the agent setup (credo 0.6).
- * Mirrors @bifold/core getAgentModules, plus the Keyring additions:
+ * Mirrors @bifold/core getAgentModules, plus the OpenVTI Client additions:
  * JSON-LD credential format (VRC), VRC document loader, RelationshipDidModule
  * and AttestationStorageModule.
  * @returns modules to be used in agent setup

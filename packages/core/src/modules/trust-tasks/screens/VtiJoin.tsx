@@ -251,7 +251,8 @@ const VtiJoin: React.FC<VtiJoinProps> = ({ config }) => {
         // Reached, but it speaks no join version this app does: not "unreachable".
         if (isUnsupportedJoinVersion(e)) setUnsupported(communityDid)
         // Reached, but its directory statement cannot be shown: nothing is offered.
-        else if ((e as { code?: string })?.code === 'keyring/join/disclosureMalformed') setTermsUnreadable(communityDid)
+        else if ((e as { code?: string })?.code === 'openvti-client/join/disclosureMalformed')
+          setTermsUnreadable(communityDid)
         else setUnreachable(communityDid)
       })
       .finally(() => live && setNameRead(communityDid))

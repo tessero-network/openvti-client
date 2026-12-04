@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Push is built in and OFF in the testers' configuration (keyring-bifold #196:
+ * Push is built in and OFF in the testers' configuration (openvti-client-bifold #196:
  * the Notifications row and the onboarding step appear only when the build
  * sets PUSH_GATEWAY_URL). Every release gate runs this on both platforms on
  * the build it ships, after the link: a switch a tester can turn on, for a
@@ -31,7 +31,7 @@
  */
 import "./lib/cli-guard.js";
 import { ensureAppium, existsTestId, screenshot, scrollToTestId, stopAppium, tapTestId } from "./lib/driver.js";
-import { makeDriver, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { createRows } from "./lib/rows.js";
 
 const PLATFORM = process.env.PLATFORM ?? "ios";

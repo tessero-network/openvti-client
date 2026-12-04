@@ -197,7 +197,7 @@ export interface VrcFlowOverlayState {
   /**
    * True once a wait on the OTHER phone has outlasted the flow timeout. That
    * is not a failure: their phone may simply be closed, and the exchange
-   * finishes when they open Keyring and answer. Chat says so instead of
+   * finishes when they open OpenVTI Client and answer. Chat says so instead of
    * declaring the exchange failed.
    */
   waitingOnPeer: boolean
@@ -960,7 +960,7 @@ export const useChatMessagesByConnection = (connection: DidCommConnectionRecord)
   const reportingEnabled = store.witness?.enableReporting ?? true
   const navigation = useNavigation<StackNavigationProp<RootStackParams | ContactStackParams>>()
   const basicMessages = useReliableBasicMessages(connection?.id)
-  // This chat's keyring/chat events: undefined until read, then folded into the timeline below.
+  // This chat's openvti-client/chat events: undefined until read, then folded into the timeline below.
   const chatEvents = useChatEvents(connection?.id)
   // Which originals disappeared on their timer, read only when a reply's original is missing.
   const expired = useExpiredOriginals(connection?.id, chatEvents)

@@ -34,7 +34,7 @@ dedicated type leaves it untouched.**
 After one exchange per carriage between the same two agents: dedicated type —
 0 chat records anywhere; basic-message — 1 record in the receiver's chat store
 (and a real client sending through the chat API would pollute the sender's
-too). For Keyring, whose chat is a genuine user surface, basic-message means
+too). For OpenVTI Client, whose chat is a genuine user surface, basic-message means
 either protocol noise in every conversation or filtering logic in the UI,
 forever.
 
@@ -57,7 +57,7 @@ chat message); the *only* surviving argument for basic-message is the visible
 mixed-fleet degradation — which for a chat-centric wallet is simultaneously
 its drawback. If capability negotiation (announce/discovery) gates when a peer
 starts speaking Trust Tasks — which our migration plan needs anyway — the
-reach argument does no remaining work. Keyring's evidence therefore leans
+reach argument does no remaining work. OpenVTI Client's evidence therefore leans
 **dedicated type**, with basic-message's `~attach` design kept as the
 attachment convention *within* it. The call belongs to the binding review with
 Brendan and the editor; this rung supplies the numbers.
@@ -65,7 +65,7 @@ Brendan and the editor; this rung supplies the numbers.
 ## The mediated confirmation
 
 `run-mediated.mjs` (`npm run start:mediated`) completes the picture: the
-dedicated `@type` crosses the **production Keyring mediator** — mediation
+dedicated `@type` crosses the **production OpenVTI Client mediator** — mediation
 granted, store-and-forward, implicit pickup — with the chat store still empty
 end-to-end. As theory predicts (the `@type` is inside the encrypted envelope,
 invisible to the mediator), but proven rather than assumed. Both carriages now

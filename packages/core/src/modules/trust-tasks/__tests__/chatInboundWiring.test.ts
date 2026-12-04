@@ -1,5 +1,5 @@
 /**
- * setupTrustTasksInbound must register the keyring/chat/1.0 handler.
+ * setupTrustTasksInbound must register the openvti-client/chat/1.0 handler.
  *
  * The other ceremony fakes keep only the last registered handler, so they
  * cannot see the chat registration at all. This one collects every

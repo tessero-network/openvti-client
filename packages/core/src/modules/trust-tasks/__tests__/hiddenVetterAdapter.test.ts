@@ -249,7 +249,7 @@ describe('attesting', () => {
       ?.attest(fakeAgent(), 'req-1', statement)
       .then(() => undefined)
       .catch((error: unknown) => pcsErrorCode(error))
-    expect(code).toBe('keyring/hidden-vetter/attest:requirementsChanged')
+    expect(code).toBe('openvti-client/hidden-vetter/attest:requirementsChanged')
     expect(mockPcsAttest).not.toHaveBeenCalled()
   })
 })
@@ -264,7 +264,7 @@ describe('declining', () => {
       ?.decline(fakeAgent(), 'req-gone')
       .then(() => undefined)
       .catch((error: unknown) => pcsErrorCode(error))
-    expect(code).toBe('keyring/hidden-vetter:noSuchRequest')
+    expect(code).toBe('openvti-client/hidden-vetter:noSuchRequest')
   })
 })
 

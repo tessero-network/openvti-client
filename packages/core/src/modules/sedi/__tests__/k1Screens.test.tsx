@@ -1,6 +1,6 @@
 /**
  * The state office's entry points, each gated by itself (ac's standing ask: never a parent-only guard): the
- * keyring://guardian-card link route, the Guardian card screen, the codes screen and its entry row on Who approves.
+ * openvti://guardian-card link route, the Guardian card screen, the codes screen and its entry row on Who approves.
  * Each is shown with the switches on (the control) and hidden or inert with either switch off and under the SEDI/KERI
  * kill. And the words: the card's host is named for what it is, never "the state's record".
  */
@@ -21,9 +21,9 @@ import { setStateVerifiedApproversEnabled } from '../../trust-tasks/module/state
 import { setTrustedApproversEnabled } from '../../trust-tasks/module/trustedApproversFlag'
 import {
   GUARDIAN_CARD_LINK_OFF,
-  KeyringLinkError,
-  keyringAgentLinkKind,
-  routeKeyringAgentLink,
+  OpenVTIClientLinkError,
+  openvtiClientAgentLinkKind,
+  routeOpenVTIClientAgentLink,
 } from '../../trust-tasks/module/vtiLinks'
 import { K0_TEST_GUARDIAN_CARD } from '../guardian/k0TestCard'
 import * as stateRoots from '../guardian/stateRoots'
@@ -37,7 +37,7 @@ import { StateOfficeCodesIds } from '../identity/StateOfficeCodes.ids'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 
-const LINK = `keyring://guardian-card?u=${encodeURIComponent('https://example.org/cards/AbCdEfGhIjKlMnOpQrStUv.json')}`
+const LINK = `openvti://guardian-card?u=${encodeURIComponent('https://example.org/cards/AbCdEfGhIjKlMnOpQrStUv.json')}`
 const id = (key: string) => testIdWithKey(key)
 
 const OFF: [string, () => void][] = [
@@ -61,23 +61,23 @@ afterEach(() => {
   setSediDemoSide(null)
 })
 
-describe('the keyring://guardian-card link', () => {
+describe('the openvti://guardian-card link', () => {
   it('L01: claimed as ours by its prefix, so it never reaches the connection flow', () => {
-    expect(keyringAgentLinkKind(LINK)).toBe('guardianCard')
-    expect(keyringAgentLinkKind('keyring://guardian-cards?u=x')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind(LINK)).toBe('guardianCard')
+    expect(openvtiClientAgentLinkKind('openvti://guardian-cards?u=x')).toBeUndefined()
   })
 
   it('L02: with the switches on, it opens the Guardian card screen with the link (control for L03)', async () => {
     const navigate = jest.fn()
-    await routeKeyringAgentLink(LINK, {} as never, navigate)
+    await routeOpenVTIClientAgentLink(LINK, {} as never, navigate)
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ screen: 'GuardianCardReceive', link: LINK }))
   })
 
   it.each(OFF)('L03: %s: it opens nothing, and says it cannot be used here', async (_, off) => {
     off()
     const navigate = jest.fn()
-    await expect(routeKeyringAgentLink(LINK, {} as never, navigate)).rejects.toThrow(
-      new KeyringLinkError(GUARDIAN_CARD_LINK_OFF)
+    await expect(routeOpenVTIClientAgentLink(LINK, {} as never, navigate)).rejects.toThrow(
+      new OpenVTIClientLinkError(GUARDIAN_CARD_LINK_OFF)
     )
     expect(navigate).not.toHaveBeenCalled()
   })

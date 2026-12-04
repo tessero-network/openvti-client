@@ -1,6 +1,6 @@
 /**
  * A card the vetter's phone refused, or a session the applicant's phone
- * refused, says so on screen with the reason in words (keyring-bifold#130).
+ * refused, says so on screen with the reason in words (openvti-client-bifold#130).
  */
 import { render } from '@testing-library/react-native'
 import React from 'react'

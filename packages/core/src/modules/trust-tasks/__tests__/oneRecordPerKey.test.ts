@@ -75,13 +75,13 @@ const persona: VtiPersona = {
 const communityRecord = (id: string, kind: string, key: string, content: Record<string, unknown>, at: number): Rec => ({
   id,
   content,
-  tags: { recordType: 'keyring/vti-community', kind, key },
+  tags: { recordType: 'openvti-client/vti-community', kind, key },
   createdAt: new Date(at),
 })
 const identityRecord = (id: string, content: Record<string, unknown>, at: number): Rec => ({
   id,
   content,
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: COMMUNITY },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: COMMUNITY },
   createdAt: new Date(at),
 })
 

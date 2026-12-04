@@ -27,8 +27,8 @@ const PLUGIN = 'did:key:z6MkBrowserPlugin'
 const NOW = new Date('2026-09-28T10:00:00Z')
 
 const acl = [
-  { subject: ME, role: 'admin', label: 'Keyring', createdAt: '2026-09-28T09:00:00Z' },
-  { subject: OLD_PHONE, role: 'admin', label: 'Keyring', createdAt: '2026-06-01T09:00:00Z' },
+  { subject: ME, role: 'admin', label: 'OpenVTI Client', createdAt: '2026-09-28T09:00:00Z' },
+  { subject: OLD_PHONE, role: 'admin', label: 'OpenVTI Client', createdAt: '2026-06-01T09:00:00Z' },
   { subject: PLUGIN, role: 'admin', label: 'browser', createdAt: '2026-07-01T09:00:00Z' },
   { subject: 'did:key:z6MkCommunityApp', role: 'application', createdAt: '2026-07-02T09:00:00Z' },
 ]
@@ -105,7 +105,7 @@ describe('the devices that run your agent', () => {
       deviceId: 'dev-me',
       displayName: 'iPhone · added 28 Sep',
       platform: 'ios',
-      kind: 'keyring',
+      kind: 'openvti-client',
       accessRevoked: false,
       wipePending: false,
     })
@@ -403,7 +403,12 @@ describe('the registered devices alone (what the presence loop reads)', () => {
 
     expect(sent.map((s) => s.type).filter((t) => t.includes('/acl/'))).toEqual([])
     expect(devices.map((d) => d.did)).toEqual([ME, OLD_PHONE, PLUGIN]) // a row with no DID is dropped
-    expect(devices[0]).toMatchObject({ source: 'registered', isThisPhone: true, kind: 'keyring', accessRevoked: false })
+    expect(devices[0]).toMatchObject({
+      source: 'registered',
+      isThisPhone: true,
+      kind: 'openvti-client',
+      accessRevoked: false,
+    })
     expect(devices[1]).toMatchObject({ isThisPhone: false, platform: 'android', lastSeenAt: '2026-09-28T09:50:00Z' })
     expect(devices[2]).toMatchObject({ accessRevoked: true, wipePending: false })
     // The role is the access list's: unknown here, never guessed.

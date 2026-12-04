@@ -5,7 +5,7 @@
  *
  * These cards carry no `name` and a bare-DID issuer, so the generic W3C
  * display read them as "Membership Credential" from "Unknown". Here they are
- * named for what they are and for whom: "Member of Keyring Lab Community",
+ * named for what they are and for whom: "Member of OpenVTI Client Lab Community",
  * "Vetter for …", issued by the community by its own name (never its DID or
  * host), with the dates the card itself states.
  *

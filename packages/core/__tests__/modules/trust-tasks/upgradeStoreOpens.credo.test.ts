@@ -10,8 +10,8 @@
  * real store.
  *
  * What a community is on disk (and what the snapshot below therefore has to cover): Credo generic records under
- * `keyring/vti-community` (memberships, invitations, held credentials, names, brands), `keyring/vti-identity`
- * (personas) and `keyring.vta-link` (linked agents); Wallet cards are copies rebuilt from those. None of the
+ * `openvti-client/vti-community` (memberships, invitations, held credentials, names, brands), `openvti-client/vti-identity`
+ * (personas) and `openvti-client.vta-link` (linked agents); Wallet cards are copies rebuilt from those. None of the
  * readers consults a DIDComm setting.
  */
 import '../../helpers/realAskar'
@@ -190,7 +190,7 @@ test('a v1-era store (GENERATED fixture, not a captured tester store) opens afte
     communityDid: COMMUNITY,
     vtaDid: VTA,
     did: PERSONA,
-    contextId: 'keyring',
+    contextId: 'openvti-client',
     vtaKeyIds: { signing: `${PERSONA}#key-0`, keyAgreement: `${PERSONA}#key-1` },
     label: 'Me at the community',
     createdAt: '2026-11-01T10:05:00.000Z',

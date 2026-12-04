@@ -18,7 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import LinearGradient from 'react-native-linear-gradient'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 
-import KeyRingLogoWhite from '@assets/img/Keyring_Logo_White.svg'
+import OpenVTIClientLogoWhite from '@assets/img/OpenVTIClient_Logo_White.svg'
 import { BCState } from '@/store'
 import { initFailureShown, initFailureWords } from '@/utils/initFailure'
 import { reportProblem } from '@/utils/logger'
@@ -192,7 +192,7 @@ const Splash: React.FC<SplashProps> = ({ initializeAgent }) => {
         {initError ? (
           <ScrollView contentContainerStyle={styles.errorScrollContent}>
             <View style={styles.errorLogoSection}>
-              <KeyRingLogoWhite width={250} height={90} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
+              <OpenVTIClientLogoWhite width={250} height={90} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
             </View>
             <View style={styles.errorBoxContainer}>
               <InfoBox
@@ -214,7 +214,7 @@ const Splash: React.FC<SplashProps> = ({ initializeAgent }) => {
         ) : (
           <View style={styles.content} testID={testIdWithKey('LoadingActivityIndicator')}>
             <View style={styles.logoContainer}>
-              <KeyRingLogoWhite width={250} height={90} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
+              <OpenVTIClientLogoWhite width={250} height={90} testID={testIdWithKey('LoadingActivityIndicatorImage')} />
             </View>
             <View style={styles.dotsContainer}>
               {steps.map((_, index) => (

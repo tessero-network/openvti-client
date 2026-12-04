@@ -1,4 +1,4 @@
-// tokens.ts — the Keyring theme values plan mockups are drawn with (docs/plans/CLAUDE.md, "Diagrams and mockups").
+// tokens.ts — the OpenVTI Client theme values plan mockups are drawn with (docs/plans/CLAUDE.md, "Diagrams and mockups").
 //
 // Each token is the value the app renders, plus an anchor: the source file, the blocks to step into, and a
 // pattern that must match there. A pattern with a capture group must capture exactly the token's value; one
@@ -8,8 +8,8 @@
 // mockup drawn with the old values.
 //
 // The values are snapshots rather than an evaluated theme because the effective theme is built at run time
-// (ThemeBuilder deep-merges bifold's generated theme with Keyring's overrides, and needs React Native to load).
-// Keyring has one theme, light; there is no dark variant (app/src/theme.ts).
+// (ThemeBuilder deep-merges bifold's generated theme with OpenVTI Client's overrides, and needs React Native to load).
+// OpenVTI Client has one theme, light; there is no dark variant (app/src/theme.ts).
 
 import crypto from 'node:crypto'
 
@@ -24,8 +24,8 @@ export interface Token {
   anchors: Anchor[]
 }
 
-const KT = 'app/src/keyring-theme/theme.ts'
-const HEADER = 'app/src/keyring-theme/components/GradientHeaderBackground.tsx'
+const KT = 'app/src/openvti-client-theme/theme.ts'
+const HEADER = 'app/src/openvti-client-theme/components/GradientHeaderBackground.tsx'
 const CARD = 'packages/core/src/modules/vrc/components/ContactCard.tsx'
 const LAYERS = 'packages/core/src/modules/vrc/components/RelationshipLayers.tsx'
 const SHEET = 'packages/core/src/components/listItems/DeleteChatSheet.tsx'

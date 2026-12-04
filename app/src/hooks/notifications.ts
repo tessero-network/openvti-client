@@ -18,7 +18,7 @@ import {
 import { ProofCustomMetadata, ProofMetadata } from '@bifold/verifier'
 import { useEffect, useState } from 'react'
 
-import { showPersonCredentialSelector } from '@/keyring-theme/features/person-flow/utils/BCIDHelper'
+import { showPersonCredentialSelector } from '@/openvti-client-theme/features/person-flow/utils/BCIDHelper'
 import { BCState } from '@/store'
 
 export const useNotifications = (): Array<

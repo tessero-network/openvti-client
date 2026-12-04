@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 // Hosts a card may link to. Every other hostname is rejected: an internal one leaks infrastructure, and the list is
 // short enough to extend on purpose.
-export const ALLOWED_HOSTS = ['github.com', 'docs.github.com', 'github.blog', 'w3.org', 'www.w3.org', 'trusttasks.org', 'keyring.app'];
+export const ALLOWED_HOSTS = ['github.com', 'docs.github.com', 'github.blog', 'w3.org', 'www.w3.org', 'trusttasks.org', 'openvti.tessero.network'];
 
 // Each rule: a name, a pattern, and what a match means. "reject" never publishes; "hold" waits for the triage owner.
 const RULES = [
@@ -35,7 +35,7 @@ const RULES = [
   ['phone number', /\+\d[\d\s().-]{7,}\d/g, 'reject'],
   ['exact timestamp', /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}|\b\d{1,2}:\d{2}(?::\d{2})?\s?(?:Z|UTC)\b/g, 'reject'],
   ['device model or OS minor version', /\b(?:iPhone|iPad)\s?\d+|\bPixel\s?\d|\bGalaxy\s?[A-Z]\d+|\bSM-[A-Z]\d{3}|\b(?:iOS|iPadOS|Android)\s?\d+\.\d+/gi, 'reject'],
-  ['session name', /\bkeyring-wallet-[0-9a-f]{2}\b|\b(?:lane|session)\s[0-9a-f]{2}\b/gi, 'reject'],
+  ['session name', /\bopenvti-client-wallet-[0-9a-f]{2}\b|\b(?:lane|session)\s[0-9a-f]{2}\b/gi, 'reject'],
   ['security-sensitive wording', /\b(?:vulnerab\w*|exploit\w*|CVE-\d{4}|embargo\w*|leak\w*|exposure|exposed|bypass\w*|unencrypted|plaintext|private key|secret key|unauthori[sz]ed)\b/gi, 'hold'],
   // A long quotation: opens after a space or line start and closes before punctuation or a space, so the text
   // between two separate short quotes is never read as one.

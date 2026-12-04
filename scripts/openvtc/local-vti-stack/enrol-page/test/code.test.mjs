@@ -5,7 +5,7 @@ import { enrolmentCode, CROCKFORD } from '../code.mjs'
 test('enrolment code test vector', () => {
   const code = enrolmentCode('AAAAAAAAAAAAAAAAAAAAAA', 'did:peer:2.Vz6MkTEST')
   console.log(`vector: nonce="AAAAAAAAAAAAAAAAAAAAAA" did="did:peer:2.Vz6MkTEST" -> ${code}`)
-  assert.equal(code, 'N4SP-X7H6')
+  assert.equal(code, '7D28-JTAT')
 })
 
 test('code shape', () => {

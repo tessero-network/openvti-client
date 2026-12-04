@@ -16,7 +16,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/berkmancenter/keyring-bifold.git",
+    "url": "git+https://github.com/tessero-network/openvti-client.git",
     "directory": "packages/vrc-shared"
   },
   "publishConfig": {
@@ -24,9 +24,9 @@
     "access": "public"
   },
   "bugs": {
-    "url": "https://github.com/berkmancenter/keyring-bifold/issues"
+    "url": "https://github.com/tessero-network/openvti-client/issues"
   },
-  "homepage": "https://github.com/berkmancenter/keyring-bifold/",
+  "homepage": "https://github.com/tessero-network/openvti-client/",
   "dependencies": {
     "@bifold/vrc-contexts": "workspace:*",
     "@credo-ts/core": "patch:@credo-ts/core@npm%3A0.7.1-pr-2704-20260909134930#~/.yarn/patches/@credo-ts-core-npm-0.7.1-pr-2704-20260909134930-b95d84ab27.patch",

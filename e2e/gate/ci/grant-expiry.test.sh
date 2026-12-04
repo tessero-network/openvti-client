@@ -28,8 +28,8 @@ got=$(printf 'E2E_LANE=mini\n' > "$T/case.env"; ( export EXPIRES=1h GATE_HOME=$T
 printf 'E2E_LANE=mini\nGATE_TARGET=farm\n' > "$T/case.env"
 ( export GATE_HOME=$T/home GATE_ENV=$T/case.env PNM_BIN=$T/pnm FAKE_PNM_LOG=$T/pnm.log; unset EXPIRES
   . "$here/../lib.sh" >/dev/null 2>&1; gate_env >/dev/null 2>&1
-  bash "$here/../../../scripts/openvtc/local-vti-stack/enrol-manager.sh" did:key:zPhone keyring-mini-gate-test admin > "$T/enrol.out" 2>&1 )
-grep -q -- "acl create --did did:key:zPhone --role admin --expires 24h --label keyring-admin" "$T/pnm.log" 2>/dev/null \
+  bash "$here/../../../scripts/openvtc/local-vti-stack/enrol-manager.sh" did:key:zPhone openvti-client-mini-gate-test admin > "$T/enrol.out" 2>&1 )
+grep -q -- "acl create --did did:key:zPhone --role admin --expires 24h --label openvti-client-admin" "$T/pnm.log" 2>/dev/null \
   && ok "a mini-lane phone grant reaches pnm with --expires 24h" || bad "the grant went to pnm as: $(cat "$T/pnm.log" 2>/dev/null) ($(tail -1 "$T/enrol.out"))"
 : > "$T/pnm.log"; printf 'GATE_TARGET=farm\n' > "$T/case.env"
 ( export GATE_HOME=$T/home GATE_ENV=$T/case.env PNM_BIN=$T/pnm FAKE_PNM_LOG=$T/pnm.log; unset EXPIRES E2E_LANE GATE_GRANT_EXPIRES

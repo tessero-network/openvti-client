@@ -1,7 +1,7 @@
-# Community polls in Keyring
+# Community polls in OpenVTI Client
 
 **Status:** proposed. Implementation starts after the room files work
-([keyring-bifold #877](https://github.com/berkmancenter/keyring-bifold/pull/877),
+([openvti-client-bifold #877](https://github.com/berkmancenter/keyring-bifold/pull/877),
 [#879](https://github.com/berkmancenter/keyring-bifold/pull/879),
 [#780](https://github.com/berkmancenter/keyring-bifold/pull/780)).
 
@@ -9,10 +9,10 @@ Research behind this plan: [community-polls-plan/2026-11-02-al.md](community-pol
 
 ## Goal
 
-A member of a community can vote in that community's polls and elections from the Keyring app,
+A member of a community can vote in that community's polls and elections from the OpenVTI Client app,
 with their vote kept apart from their identity.
 
-Keyring is the voter only. Administrators create and run polls in the VTC admin console or with
+OpenVTI Client is the voter only. Administrators create and run polls in the VTC admin console or with
 the `cnm` command-line tool. Trustee steps stay in the `pnm` command-line tool. Neither moves into
 the app.
 
@@ -106,7 +106,7 @@ The Trust Task each step uses is named so this can be checked against upstream.
 ## Phases
 
 **P0, prove the route, no app code.** Vote end to end with upstream's own `pnm elections` on a
-community that has voting on, then send one signed read and one ticket request over a real Keyring
+community that has voting on, then send one signed read and one ticket request over a real OpenVTI Client
 session.
 *Done when:* one poll is created, voted in, closed and certified, we've read its board, and the
 session carried both requests.
@@ -172,7 +172,7 @@ The real fix is upstream, and is on our findings list. A community that needs it
 
 ## How the app reaches the community
 
-Reads and the ticket request go over Keyring's existing community session, signed as the member's
+Reads and the ticket request go over OpenVTI Client's existing community session, signed as the member's
 identity. No election task is limited by transport, and the VTC's HTTPS address would hand the
 community the phone's IP address beside the ticket. The vote itself still goes over HTTPS to the
 ballot box only. P0 proves this; so far it's read from the code.

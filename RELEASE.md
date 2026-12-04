@@ -1,6 +1,6 @@
-# Releasing Keyring
+# Releasing OpenVTI Client
 
-How a change reaches testers. Testers install Keyring through TestFlight (iOS)
+How a change reaches testers. Testers install OpenVTI Client through TestFlight (iOS)
 and Google Play open testing (Android). There is no public store listing.
 
 What changed in each release is in [CHANGELOG.md](CHANGELOG.md).
@@ -41,7 +41,7 @@ can go over the air.
 4. Any update can be withdrawn by hand.
 
 The update server is described in
-[`deploy/keyring-ota/README.md`](deploy/keyring-ota/README.md).
+[`deploy/openvti-client-ota/README.md`](deploy/openvti-client-ota/README.md).
 
 ## Rules
 

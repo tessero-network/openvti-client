@@ -39,7 +39,7 @@ export function base58btcDecode(str) {
 
 // ---- offer / link ----
 
-export const LINK_PREFIX = 'keyring://vta/enrol?o='
+export const LINK_PREFIX = 'openvti://vta/enrol?o='
 
 export function buildOffer({ vta, label, publicUrl, nonce, exp }) {
   // Key order is part of the protocol: v, t, vta, label, url, n, exp.
@@ -49,7 +49,7 @@ export function buildOffer({ vta, label, publicUrl, nonce, exp }) {
 export const offerToLink = (offer) => LINK_PREFIX + b64url(Buffer.from(JSON.stringify(offer), 'utf8'))
 
 export function linkToOffer(link) {
-  if (!link.startsWith(LINK_PREFIX)) throw new Error('not a keyring enrol link')
+  if (!link.startsWith(LINK_PREFIX)) throw new Error('not a openvti-client enrol link')
   return JSON.parse(fromB64url(link.slice(LINK_PREFIX.length)).toString('utf8'))
 }
 

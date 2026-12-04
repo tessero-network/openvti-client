@@ -69,7 +69,7 @@ async function managerDidOf(driver) {
 async function openMyAgentConnected(d, timeout = 180000) {
   // Both ids this waits for below (MyAgentIdentityCard, MyAgentCard) live on
   // the operator panel, which a linked phone no longer lands on
-  // (keyring-bifold#11). Accepting either one does not help when the screen
+  // (openvti-client-bifold#11). Accepting either one does not help when the screen
   // itself is wrong — walk to the panel first.
   await openMyAgentPanel(d);
   await sleep(1500);

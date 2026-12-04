@@ -3,7 +3,7 @@
  * community's own screen (VtiCommunity.ids.ts), one step per function: the
  * community's link opened, its ways in read, "Ask to join" or "Meet a vetter"
  * started, the waiting screen, the lost-request screen and "Send again", a
- * member's Done. The model of lib/keyringRoles.js: each step asserts the
+ * member's Done. The model of lib/openvtiClientRoles.js: each step asserts the
  * screen it ends on, returns a record, throws a StepError with a screenshot
  * and the page source, and never waits without a deadline (pages/step.js).
  *
@@ -93,7 +93,7 @@ const sayOf = (opts) => opts?.say ?? elog;
 const noOwner = async () => false;
 
 /** The community's link, as the app's QR carries it: `n` (its name) only when given. */
-export const communityLink = (did, name) => `keyring://vti/community?d=${encodeURIComponent(did || "")}${name ? `&n=${encodeURIComponent(name)}` : ""}`;
+export const communityLink = (did, name) => `openvti://vti/community?d=${encodeURIComponent(did || "")}${name ? `&n=${encodeURIComponent(name)}` : ""}`;
 
 // ---------------------------------------------------------------- readers (no step: they act on nothing)
 
@@ -228,7 +228,7 @@ export const join = {
    *
    * With `retryNoAnswer`, "Your agent didn't answer. Tap Continue to try
    * again" gets Continue once, as the screen asks, and never a second time
-   * (277.3's Keyring Lab 0.17 signin-ios: an agent that answered on and off).
+   * (277.3's OpenVTI Client Lab 0.17 signin-ios: an agent that answered on and off).
    * The retry is said on a `RETRY join <time> — <the error>` line, which the
    * leg forwards with its agent and counts (lib.sh take_rows, leg_end), and the
    * value's `retry` ({ at, error }, else null) lets the row say it passed only

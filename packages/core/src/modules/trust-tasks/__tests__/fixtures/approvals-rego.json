@@ -115,11 +115,11 @@
       ]
     },
     {
-      "name": "what Keyring's screen writes: this phone approves creating a context",
-      "rego": "package vta.policy\n\nimport rego.v1\n\n# Generated from the declarative approvals rules — do not hand-edit.\n#\n# The VTA re-derives this module from ext[\"openvtc.approvals\"] on every upsert\n# and refuses the write if the two disagree, so an edit here is not a way to\n# change behaviour: change the rules instead.\n\ndecision := {\n\t\"decision\": \"requireConsent\",\n\t\"requireConsent\": {\"approverSet\": \"keyring-this-phone\", \"minApprovals\": 1, \"excludeRequester\": false},\n} if input.request.typeUri == \"https://trusttasks.org/spec/vta/contexts/create/1.0\"\n",
+      "name": "what OpenVTI Client's screen writes: this phone approves creating a context",
+      "rego": "package vta.policy\n\nimport rego.v1\n\n# Generated from the declarative approvals rules — do not hand-edit.\n#\n# The VTA re-derives this module from ext[\"openvtc.approvals\"] on every upsert\n# and refuses the write if the two disagree, so an edit here is not a way to\n# change behaviour: change the rules instead.\n\ndecision := {\n\t\"decision\": \"requireConsent\",\n\t\"requireConsent\": {\"approverSet\": \"openvti-client-this-phone\", \"minApprovals\": 1, \"excludeRequester\": false},\n} if input.request.typeUri == \"https://trusttasks.org/spec/vta/contexts/create/1.0\"\n",
       "rules": [
         {
-          "approverSet": "keyring-this-phone",
+          "approverSet": "openvti-client-this-phone",
           "excludeRequester": false,
           "minApprovals": 1,
           "requires": "consent",

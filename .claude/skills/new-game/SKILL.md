@@ -1,9 +1,9 @@
 ---
 name: new-game
-description: Use when someone wants to design or build a NEW game or interactive group activity on top of Keyring — a party game, networking icebreaker, scavenger hunt, team-forming game, tournament, or any "everyone connects to a host, then does something together" idea. One skill for whatever type of game you want to make, not a per-game-type skill. Not for reskinning the existing trading-card demo (see customizing-trading-card for that). Covers the building blocks a witness already gives you, the demo-profile extension points and their single-slot collision risk, and a fully worked example design (find-your-group-example.md).
+description: Use when someone wants to design or build a NEW game or interactive group activity on top of OpenVTI Client — a party game, networking icebreaker, scavenger hunt, team-forming game, tournament, or any "everyone connects to a host, then does something together" idea. One skill for whatever type of game you want to make, not a per-game-type skill. Not for reskinning the existing trading-card demo (see customizing-trading-card for that). Covers the building blocks a witness already gives you, the demo-profile extension points and their single-slot collision risk, and a fully worked example design (find-your-group-example.md).
 ---
 
-# Building a new game on Keyring
+# Building a new game on OpenVTI Client
 
 A witness is not just a credential-issuing bystander — it is a **many-to-one
 hub with a live connection graph, a control surface for a human, and a way to
@@ -33,7 +33,7 @@ of game someone actually wants.
 | The witnessed exchange | The "interaction" primitive for anything whose core loop is "find/connect with the right person" — QR-scan/deep-link triggered, not proximity-auto-triggered; BLE only layers on as a co-presence *attestation* after a session is already open | `WitnessConnectionProvider.tsx`, `WitnessService`'s session-request/submit-presentation flow |
 | Trust Tasks | The peer-to-peer payload channel for anything exchanged *between two matched players* riding an already-open VRC relationship (a fact, a mini-game move, a signed decision) — NOT the same surface the witness's own protocol uses internally | `bifold/packages/trust-tasks`, `app/src/demo-profiles/approver/` (working precedent) |
 | Card-rendering-from-stored-facts | `ContactCredentialDetails` flags (`hasWitnessCredentials`, `hasHardwareAttestation`, `hasLocalityConfirmed`) are computed once in `ListContacts.tsx` from data already stored on the wallet — never fetched live per render. A game that needs a new fact adds a new optional flag the same way | `bifold/packages/core/src/types/navigators.ts`, `ListContacts.tsx` |
-| Demo profiles | The isolation boundary — a game ships as its own `app/src/demo-profiles/<name>/`, touching `bifold/core` only at established seams, never shipping in a plain Keyring build | `app/src/demo-profiles/*/`, `demo-profiles/index.ts` |
+| Demo profiles | The isolation boundary — a game ships as its own `app/src/demo-profiles/<name>/`, touching `bifold/core` only at established seams, never shipping in a plain OpenVTI Client build | `app/src/demo-profiles/*/`, `demo-profiles/index.ts` |
 
 **The hard constraint that shapes every design:** a wallet's UI can only
 reflect what the witness has actually *told that specific wallet*, as a

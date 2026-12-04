@@ -16,7 +16,7 @@ setup; the Cypress-built binary), then `npm install && node run.mjs`.
 2. **webvh at the wallet — FINDING:** Credo 0.6.3 **cannot resolve
    `did:webvh`** (`unsupportedDidMethod`). The workaround is ~20 lines —
    fetch `did.jsonl`, take the last entry's state — and this rung's own code
-   is the existence proof. For Keyring: a small resolver adapter is needed
+   is the existence proof. For OpenVTI Client: a small resolver adapter is needed
    before the app touches Cypress DIDs; possibly worth contributing to Credo
    as a resolver module (decide-together item).
 3. **The mediator dialect — FINDING (measured, not assumed):** the Cypress
@@ -24,7 +24,7 @@ setup; the Cypress-built binary), then `npm install && node run.mjs`.
    the client package (`vti-didcomm-js`) is DIDComm **v2**
    (`didcomm-encrypted+json`) while Credo v1 emits `ssi-agent-wire`; a live
    v1 envelope POSTed at the mediator is refused (**404**). No shared
-   dialect — by design, not defect. Consequence for Keyring: **v1 traffic
+   dialect — by design, not defect. Consequence for OpenVTI Client: **v1 traffic
    keeps its own credo mediator** until the TSP transport lands (which the
    plan already says; now it is measured).
 4. **The witnessed exchange, end-to-end on the current stack:** three Credo
@@ -49,5 +49,5 @@ setup; the Cypress-built binary), then `npm install && node run.mjs`.
 
 | # | Finding | Candidate action |
 |---|---|---|
-| 1 | Credo 0.6.3: `did:webvh` → `unsupportedDidMethod` | Keyring resolver adapter (small); optionally upstream a Credo webvh resolver module |
+| 1 | Credo 0.6.3: `did:webvh` → `unsupportedDidMethod` | OpenVTI Client resolver adapter (small); optionally upstream a Credo webvh resolver module |
 | 2 | Cypress mediator refuses v1 (404; v2-only by design) | none upstream — validates the plan's dual-stack transport strategy |

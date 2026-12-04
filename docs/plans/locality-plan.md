@@ -1,11 +1,11 @@
 # Locality — co-presence evidence a third party can trust
 
-**Roadmap epic:** [keyring-wallet#691](https://github.com/berkmancenter/keyring-wallet/issues/691)
+**Roadmap epic:** [openvti-client-wallet#691](https://github.com/berkmancenter/keyring-wallet/issues/691)
 
 **Status.** The reference ladder (`ref-06p` … `ref-06p5`) is built. §10
 items 1–13 are implemented and on `main` in both repositories — the witness
-server and both phone platforms (keyring-bifold#40, #47, #49, #51, #53;
-keyring-wallet#21, #38). Item 14 is out of scope pending §11-Q5; §10.4 lists
+server and both phone platforms (openvti-client-bifold#40, #47, #49, #51, #53;
+openvti-client-wallet#21, #38). Item 14 is out of scope pending §11-Q5; §10.4 lists
 the open follow-ups.
 
 **Scope.** A witness deployed in a physical space observes, over a short-range
@@ -46,7 +46,7 @@ specifically, so the coupling can be checked rather than assumed:
 | [2026-09-01-bam.md](./locality-plan/2026-09-01-bam.md) | Item 12 run live on real hardware, both witnessed e2e variants passing. Four things found and fixed: the witness-connect pre-flight sheet (item 8) fired for witnesses with no locality leg at all (superseding its "always shown first" text); the sheet then had no operator cue, stalling an attended run; a locality-confirmed Contacts badge, which exposed a dead-code bug in the existing per-record display; and item 2's stale-`Device`-object fix, claimed "folded into" `BleLocalityProvider` since `ref-06p4` but never actually applied there — now is, with a bounded retry |
 | [2026-09-12-al.md](./locality-plan/2026-09-12-al.md) | Scoping the iOS peripheral (item 9) found that **iOS cannot sign the locality binding at all**: the platform key is an App Attest key, and `DCAppAttestService` returns a CBOR assertion over Apple's own `SHA256(authenticatorData ‖ clientDataHash)` construction, never caller-supplied bytes — so `p256.verify` cannot succeed. Not an encoding mismatch; a different signing primitive. The verification side is already iOS-ready (`rawPointFromDevicePublicKey` accepts raw 65-byte points); only signing has no path. Three options, with option 2 (teach the witness App Attest) researched into two jobs: assertion verification plus new per-key counter state, and the Apple attestation-chain verification that would make it meaningful — which would be the first Apple verification anywhere server-side. Corrects this author's own first framing: tier 3 is a base64 comparison of two **unverified** keys on both platforms, so option 1 concedes less than claimed |
 | [2026-09-13-al.md](./locality-plan/2026-09-13-al.md) | The iOS peripheral's first live runs (77 / 63 / 72 ms App Attest assertions, both legs confirmed from `main`), and what it took: a stacked mediator pickup loop and a native startup NPE on a slow Android, the iOS pre-flight sheet, one OS prompt per exchange (the model change), the noble scan's duplicates, and the witness-share's discovery wait. |
-| [2026-09-14-al.md](./locality-plan/2026-09-14-al.md) | The simulator suite on `main` after the device runs: a fresh wallet whose first mediation provisioning is interrupted could never initialize again (fixed in the credo patch, keyring-wallet #50, reproduced and verified on the emulator), both simulator suites green, and the dispositions of the day's remaining follow-ups (§10.4). |
+| [2026-09-14-al.md](./locality-plan/2026-09-14-al.md) | The simulator suite on `main` after the device runs: a fresh wallet whose first mediation provisioning is interrupted could never initialize again (fixed in the credo patch, openvti-client-wallet #50, reproduced and verified on the emulator), both simulator suites green, and the dispositions of the day's remaining follow-ups (§10.4). |
 
 ---
 
@@ -137,7 +137,7 @@ claim exists to remove. Adding hardware attestation does not close it either; it
 only raises the claim to *two genuine attested apps produced this*, which two
 cooperating owners of genuine phones satisfy by definition.
 
-So Keyring does **not** offer a witness-free locality claim, and does not emit an
+So OpenVTI Client does **not** offer a witness-free locality claim, and does not emit an
 evidence member that could be read as one. A verifier encountering a VWC-less
 exchange should conclude that no co-presence evidence exists, because none does.
 
@@ -246,7 +246,7 @@ advert-plus-GATT rendezvous:
 2. The wallet presents an NFC interface carrying `taskDigest(sessionDoc)` — the
    locator, telling the kiosk which open session just tapped it.
 3. The kiosk writes a fresh `sensorNonce` and the party signs the same binding
-   BLE uses — `"keyring-locality-v1" || taskDigest(sessionDoc) || challenge ||
+   BLE uses — `"openvti-client-locality-v1" || taskDigest(sessionDoc) || challenge ||
    sensorNonce || sensorDid` — with the hardware attestation key.
 4. The kiosk records the transcript, and the tap-duration round trip, as an
    observation signed by the kiosk's sensor DID.
@@ -328,7 +328,7 @@ sequenceDiagram
         Note over P,S: THE RADIO - bounded by physics, carrying no identity
         P--)S: advertises EID derived as HKDF of challenge with info taskDigest of session [locates]
         S--)P: sensor matches an expected EID, connects, writes a fresh sensorNonce
-        P--)S: signs keyring-locality-v1 || taskDigest || challenge || sensorNonce || sensorDid<br/>with the hardware attestation key [binds]
+        P--)S: signs openvti-client-locality-v1 || taskDigest || challenge || sensorNonce || sensorDid<br/>with the hardware attestation key [binds]
         Note over S: the sensor records the transcript and the bounded round trip
     end
     P->>W: witness/session/submit with the device half of the transcript in ext - proof REQUIRED
@@ -369,7 +369,7 @@ layer, and for the same reason: **a value everyone can see cannot be the proof.*
 
 ```
 EID = HKDF-Expand(
-        HKDF-Extract(salt = "keyring-locality-eid-v1", ikm = challenge),
+        HKDF-Extract(salt = "openvti-client-locality-eid-v1", ikm = challenge),
         info = taskDigest(sessionDoc),
         L)
 ```
@@ -403,7 +403,7 @@ connects as GATT central and runs one bounded round trip:
 1. Sensor writes `sensorNonce` (fresh, 32 bytes, never sent over the task
    channel).
 2. Device responds with
-   `sig_K( "keyring-locality-v1" || taskDigest(sessionDoc) || challenge || sensorNonce || sensorDid )`
+   `sig_K( "openvti-client-locality-v1" || taskDigest(sessionDoc) || challenge || sensorNonce || sensorDid )`
    where **`K` is the hardware-backed key the device already uses for VRC
    attestation** (Secure Enclave / StrongBox), plus the key's public form and,
    when available, its attestation chain.
@@ -446,7 +446,7 @@ flaw the platform documentation warns about:
   carries *"a bare nonce is insufficient"* as a failing test (openvtc plan §4.6).
   If a canonical transcript is ratified, this binding gains members rather than
   changing shape — which is why the context string is versioned
-  (`keyring-locality-v1`) and why `ref-06p` freezes the binding as a fixture.
+  (`openvti-client-locality-v1`) and why `ref-06p` freezes the binding as a fixture.
 - **Integrity attestation, when present, covers the same binding.** Apple App
   Attest's `clientDataHash` and Play Integrity's `requestHash` are set to the
   same transcript binding, so the integrity verdict is about *this* action.
@@ -570,11 +570,11 @@ Two consequences worth stating because they are easy to get wrong:
   talking to a locality-blind witness completes the exchange without locality,
   and vice versa.
 
-**Namespace.** `edu.harvard.seas.atl.keyring`, with `locality` nested inside
-it, so future Keyring extensions do not each mint a namespace:
+**Namespace.** `network.tessero.openvti`, with `locality` nested inside
+it, so future OpenVTI Client extensions do not each mint a namespace:
 
 ```jsonc
-"ext": { "edu.harvard.seas.atl.keyring": { "locality": { /* ... */ } } }
+"ext": { "network.tessero.openvti": { "locality": { /* ... */ } } }
 ```
 
 The reverse-DNS root follows the lab rather than the product: the work is the
@@ -862,7 +862,7 @@ above map onto that response directly:
 - **`offered`** — bare listing; the witness annotates the outcome when the
   wallet offers.
 - **`required`** — the **expanded** `supportedTypes` entry,
-  `{ "type": ".../witness/session/0.1", "requiredExt": ["edu.harvard.seas.atl.keyring"] }`
+  `{ "type": ".../witness/session/0.1", "requiredExt": ["network.tessero.openvti"] }`
   — the framework's own rejection rule (`malformedRequest` on a listed
   namespace the producer did not populate) enforces it without locality
   writing any gating logic of its own.
@@ -895,7 +895,7 @@ line in the existing progress overlay.
 
 | Moment | What the user sees | What happens underneath |
 |---|---|---|
-| **Onboarding / Settings** | A single toggle: *"Confirm in-person meetings"* (default on), with one sentence: *"At participating events, lets the event confirm you and your contact met in person."* | `useLocalityConfirmation`, defined in one place (the [keyring-bifold#38](https://github.com/berkmancenter/keyring-bifold/issues/38) lesson). No permission is requested here. |
+| **Onboarding / Settings** | A single toggle: *"Confirm in-person meetings"* (default on), with one sentence: *"At participating events, lets the event confirm you and your contact met in person."* | `useLocalityConfirmation`, defined in one place (the [openvti-client-bifold#38](https://github.com/berkmancenter/keyring-bifold/issues/38) lesson). No permission is requested here. |
 | **Connecting to a witness** (scanning the event's QR) | This is the *"you are at an event"* moment, and the only new prompt surface. If the event **offers** locality: the OS Bluetooth permission request, primed by one app sheet first (*"⟨Event⟩ can confirm in-person meetings. Allow Bluetooth?"*). If the event **requires** it (known via the witness's discovery `requiredExt`) and the user declines or Bluetooth is off: say so **now** — *"This event requires in-person confirmation"* — with a settings deep-link, never mid-ceremony. | Permission requested once, at a moment with social context. The `required` refusal path surfaces here, before any exchange opens. |
 | **During the ceremony** | Nothing new to tap. The existing flow overlay gains at most one transient status line (*"Confirming you're here…"*) during the radio window. | The advert/transcript run inside the existing witnessed-exchange progress; the window is short and foreground-anchored. |
 | **Interrupted mid-window** (app backgrounded, locked, killed) | No error dialog. The exchange completes as it would have; the contact's witness record later shows *"in-person confirmation was interrupted"* rather than a failure. | The `windowLost` reason (§7.1 reason vocabulary): distinguishable from *declined* and from *not offered*, and read by a verifier as *try again*, not *suspicious*. |
@@ -921,7 +921,7 @@ fixes *when* and *what*, not *how it looks*.
 ### 9.1 Privacy
 
 - **The advert is a per-session ephemeral value, unlinkable across sessions**,
-  and advertising runs only inside the ceremony window (§5.3). Keyring never
+  and advertising runs only inside the ceremony window (§5.3). OpenVTI Client never
   advertises a stable identifier.
 - **No stable identifier reaches the credential either.** The transcript is
   signed by the device's long-lived hardware attestation key, which is what binds
@@ -949,7 +949,7 @@ fixes *when* and *what*, not *how it looks*.
   Considerations): *"Issuers should include only what the witnessing purpose
   requires, and holders should be able to withhold `witnessContext` details when
   proving the attestation."* The assertion of §7.1 names a venue, a time window
-  and a sensor, which is the most location-revealing thing a Keyring credential
+  and a sensor, which is the most location-revealing thing an OpenVTI Client credential
   will carry — so this is not a generic privacy nicety, it points squarely at
   this member. The presentation path must let the holder drop the locality
   assertion (and therefore drop the claim) rather than forcing an
@@ -992,7 +992,7 @@ task spine" the parent plan forbids.
 
 ### 10.1 The reference ladder — `tsp-reference/ref-06p*`
 
-Built and green **before** any Keyring code, per the standing rule. Same house
+Built and green **before** any OpenVTI Client code, per the standing rule. Same house
 rules as every rung: pure TS/JS core, no React Native imports, frozen fixtures,
 a README stating what it proves and what it does not.
 
@@ -1006,7 +1006,7 @@ a README stating what it proves and what it does not.
 
 Naming follows the house convention — a lettered line under `ref-06` for one
 topic (`v1`, `w`, `x` already), numbered within it — and `ref-07`…`ref-09` stay
-free for the Credo adapter, RN, and the Keyring module.
+free for the Credo adapter, RN, and the OpenVTI Client module.
 
 ### 10.2 Witness server
 
@@ -1108,7 +1108,7 @@ submodule, with the user's explicit sign-off, before any of this could start.**
    from `build/`, not `src/` — a source edit with no `yarn build` silently
    keeps serving the old context to every consumer, portal-linked or not.
 
-### 10.3 Keyring app
+### 10.3 OpenVTI Client app
 
 **Status: items 7, 8, 9, 10, 11, 13 implemented, typechecked, and unit-tested
 — item 9's Android peripheral is proven live end to end on a physical
@@ -1129,9 +1129,9 @@ overread here either: no test exercises the real `WitnessTaskSessions`
 DIDComm session flow end-to-end against a live Android peripheral (§10.2
 items 1/3/4/5's own caveats still hold), and neither this wiring nor item
 9 has landed on `main` in either repository — both sit in open,
-unmerged PRs ([keyring-bifold#40](https://github.com/berkmancenter/keyring-bifold/pull/40),
-[keyring-wallet#21](https://github.com/berkmancenter/keyring-wallet/pull/21)),
-with keyring-bifold#40 itself cut from `feat/trust-tasks-integration`'s tip
+unmerged PRs ([openvti-client-bifold#40](https://github.com/berkmancenter/keyring-bifold/pull/40),
+[openvti-client-wallet#21](https://github.com/berkmancenter/keyring-wallet/pull/21)),
+with openvti-client-bifold#40 itself cut from `feat/trust-tasks-integration`'s tip
 and not yet mergeable into `main` until that branch lands first. Item 12
 (`e2e:vrc:devices`) can now build on a working peripheral rather than
 being blocked behind one, but has not been run — `e2e/lib/witness.js`
@@ -1146,7 +1146,7 @@ Android/iOS tooling asymmetry in this environment.**
 7. ✅ **`useLocalityConfirmation` setting**, default true in store and in the
    AsyncStorage read path (§8.1) — `types/state.ts`, `contexts/store.tsx`,
    `contexts/reducers/store.ts` (`?? true` on read, matching the *fixed*
-   pattern, not keyring-bifold#38's split-default bug), plus a
+   pattern, not openvti-client-bifold#38's split-default bug), plus a
    `ToggleLocalityConfirmation` settings screen mirroring `ToggleWitnessing`.
    *Done when:* a fresh install defaults on, the toggle round-trips, and off
    produces no Bluetooth permission prompt — **the store/reducer/screen
@@ -1228,7 +1228,7 @@ Android/iOS tooling asymmetry in this environment.**
    `react-native-locality-peripheral/ios` (CoreBluetooth peripheral, App
    Attest assertion as the binding signature per the 2026-09-12-al
    companion) ran against the macOS witness (CoreBluetooth/noble sensor,
-   keyring-bifold #49) on a physical iPhone: matched within 1 s of
+   openvti-client-bifold #49) on a physical iPhone: matched within 1 s of
    advertising, `signingElapsedMs` = 77 / 63 / 72 across three runs — the
    assertion sits well inside the witness's 400 ms RTT bound. Two witness-side
    fixes were needed to get there (duplicates on in the noble scan; the
@@ -1384,7 +1384,7 @@ Android/iOS tooling asymmetry in this environment.**
     on a missing one. The Android-only variant is the BlueZ/Linux path; since
     2026-09-13 there is also `yarn e2e:vrc:witnessed:locality:devices` —
     Android phone + iPhone against a macOS-hosted witness (CoreBluetooth/noble,
-    keyring-bifold #49), policy `offered`, each side's outcome reported — which
+    openvti-client-bifold #49), policy `offered`, each side's outcome reported — which
     passed from `main` with both legs confirmed (2026-09-13-al). Either way
     this is the one witnessed-exchange variant where the machine running the
     test needs its own real Bluetooth adapter, not just the phones. The first live run found the witness-connect sheet had no
@@ -1410,7 +1410,7 @@ Android/iOS tooling asymmetry in this environment.**
 ### 10.4 Adjacent items, and their status
 
 - **`useHardwareAttestation`'s split default — reported, not fixed here:**
-  [keyring-bifold#38](https://github.com/berkmancenter/keyring-bifold/issues/38). The store initialises the preference to `false`
+  [openvti-client-bifold#38](https://github.com/berkmancenter/keyring-bifold/issues/38). The store initialises the preference to `false`
   while `vrc-manager.ts` reads it from AsyncStorage with `?? true`, so on any
   install whose preferences have never been persisted the VRC flow runs hardware
   attestation while Settings shows it off. `e2e/lib/flows.js` documents the
@@ -1433,11 +1433,11 @@ Android/iOS tooling asymmetry in this environment.**
   and [`2026-09-14-al.md`](./locality-plan/2026-09-14-al.md):
   - **Witness-share re-trigger.** `sendWitnessShareForExchange` runs once, from
     "witness session complete", and now waits up to 2 min for the peer's
-    discovery answer (keyring-bifold #53). The robust shape: the
+    discovery answer (openvti-client-bifold #53). The robust shape: the
     discovery-answer consumer re-triggers any share still owed for that
     connection, so no wait is involved.
   - **Existing Android installs keep per-operation keys** — and two OS prompts
-    per exchange — until the hardware key is re-created (keyring-bifold #51
+    per exchange — until the hardware key is re-created (openvti-client-bifold #51
     only changes new enrolments). Decide: re-create on the next
     hardware-attestation toggle, or leave.
   - **A `required`-policy Android + iPhone runner.** Only the two-Android
@@ -1459,7 +1459,7 @@ Android/iOS tooling asymmetry in this environment.**
 ## 11. Open questions
 
 Decisions taken on 2026-08-18 — the `ext` namespace root
-(`edu.harvard.seas.atl.keyring`, hostname confirmed), the venue-hosted witness,
+(`network.tessero.openvti`, hostname confirmed), the venue-hosted witness,
 annotate-by-default, and NFC as a designed phase 2 — are recorded in
 the plan above and argued in
 [`locality-plan/2026-08-18-bam.md`](./locality-plan/2026-08-18-bam.md). What

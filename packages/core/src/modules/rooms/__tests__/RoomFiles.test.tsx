@@ -153,13 +153,13 @@ describe("a post's files", () => {
     expect(tree.queryByTestId(id('RoomFileShare'))).toBeNull()
   })
 
-  test('beside Share, the sheet says the copy leaves Keyring', async () => {
+  test('beside Share, the sheet says the copy leaves OpenVTI Client', async () => {
     const tree = show()
     await openSheet(tree)
-    expect(tree.queryByText('Rooms.FileShareLeavesKeyring')).toBeNull()
+    expect(tree.queryByText('Rooms.FileShareLeavesOpenVTIClient')).toBeNull()
     await press(tree, 'RoomFileDownload')
     await waitFor(() => expect(tree.getByTestId(id('RoomFileShare'))).toBeTruthy())
-    expect(tree.getByText('Rooms.FileShareLeavesKeyring')).toBeTruthy()
+    expect(tree.getByText('Rooms.FileShareLeavesOpenVTIClient')).toBeTruthy()
   })
 
   test('an opened image is drawn in the sheet; a file that is not one is not (control)', async () => {

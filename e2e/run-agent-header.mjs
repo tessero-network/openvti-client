@@ -20,7 +20,7 @@
  */
 import "./lib/cli-guard.js";
 import { byTestId, ensureAppium, existsTestId, screenshot, scrollToTestId, stopAppium, tapTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { buildLacks } from "./lib/buildHas.js";
 import { createRows } from "./lib/rows.js";
 import { ruledAbove } from "./lib/sectionRules.js";

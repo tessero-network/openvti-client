@@ -1,7 +1,7 @@
-import { RootStack as KeyRingRootStack } from '@bifold/core'
+import { RootStack as OpenVTIClientRootStack } from '@bifold/core'
 
 const Root: React.FC = () => {
-  return <KeyRingRootStack />
+  return <OpenVTIClientRootStack />
 }
 
 export default Root

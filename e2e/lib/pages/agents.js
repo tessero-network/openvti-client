@@ -4,7 +4,7 @@
  * and the address path, VtaCreateAgent.ids.ts), the Keep card, Agent settings'
  * unlink (VtaAgentSettings.ids.ts) and the community cards on the home
  * (CommunityCard.tsx, handles from lib/testIdKeys.js). The model of
- * lib/keyringRoles.js: each step asserts the screen it ends on, returns a
+ * lib/openvtiClientRoles.js: each step asserts the screen it ends on, returns a
  * record, throws a StepError with a screenshot and the page source, and never
  * waits without a deadline (see pages/step.js).
  *

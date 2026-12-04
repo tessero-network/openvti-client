@@ -5,7 +5,7 @@ re-baseline and for the review round of PR #661 (existing rooms module, persona 
 leg, message vocabulary, test host) is in
 [`2026-10-26-bam-rebaseline.md`](2026-10-26-bam-rebaseline.md).
 
-**This is the first chunk of rooms work.** Keyring ships at least this much room functionality:
+**This is the first chunk of rooms work.** OpenVTI Client ships at least this much room functionality:
 join a data room, list its most recent content, download an attachment, post a message or a
 file. It narrows R0–R3 of the parent plan to one deliverable for `open` and `attributed` rooms,
 measured against VTI `main` at `fc157f76` (2026-10-26). Everything else in the parent plan
@@ -49,7 +49,7 @@ Source for everything below: `docs/02-vta/data-rooms.md`, `docs/03-vtc/community
 
 ## The existing rooms module this sprint extends
 
-keyring-bifold carries a rooms module in **draft PRs, all unmerged**, owned by Alberto. #595
+openvti-client-bifold carries a rooms module in **draft PRs, all unmerged**, owned by Alberto. #595
 states "not for merge until 272's final pin".
 
 | PR | Contents | State |
@@ -138,11 +138,11 @@ spec's final word, until S0 measures it.
 Product caps for the wallet (smaller than host limits, raiseable later): text body
 **16384 UTF-16 code units**, attachment **25 MiB**, one attachment per post. No type restriction
 at upload. Download previews only for sniffed images; everything else goes to the share sheet
-(`expo-sharing`). The text cap equals chat's `keyring.chat/1` limit; it is a count of code units,
+(`expo-sharing`). The text cap equals chat's `openvti-client.chat/1` limit; it is a count of code units,
 not bytes. The group-messaging subtask says 32 KiB; this plan uses chat's number. Alberto's review
 of #661 accepts the caps as a starting point.
 
-## Message format: `keyring.chat/1`
+## Message format: `openvti-client.chat/1`
 
 Room messages use the chat module's vocabulary (`bifold/packages/core/src/modules/chat/chatEvent.ts`),
 not a wallet-owned shape. Chat events are `message`, `reaction`, `redaction` and `timer`.
@@ -266,7 +266,7 @@ New components to build:
 | `RoomOffer` consent screen | M |
 | `RoomView` message list, on the shared leaves | M |
 | Composer with attach, caps, progress, and pending/failed/retry states | M |
-| Schema alignment with `keyring.chat/1`, including the hosted attachment variant | S |
+| Schema alignment with `openvti-client.chat/1`, including the hosted attachment variant | S |
 | Room message row (author, time, inert body) | S |
 | `AttachmentChip` (icon, name, size, state) | S |
 | Offline/error/empty kit shared by the rooms screens | S |
@@ -317,7 +317,7 @@ implementation exists.
 
 ### What the wallet provides
 
-Keyring has a contentless doorbell path: the gateway rings FCM/APNs, the phone then picks up from
+OpenVTI Client has a contentless doorbell path: the gateway rings FCM/APNs, the phone then picks up from
 the DIDComm mediator (`docs/plans/push-notifications-plan.md`,
 `peer-message-notifications-plan.md`; `app/src/push/*`). Two components can ring it today: the
 agent for approvals and step-ups, and the mediator's push webhook for messages (at most once per
@@ -341,7 +341,7 @@ it is open, which is what upstream supports.
 | Active-room poll | Only for the room on screen: `rooms/records/list/0.3` with `sinceVersion` = the stored watermark every 20–30 s. Persist `headVersion` per room; an unchanged room costs one small request. Compare the watermark, never the record count (a prune moves `headVersion`). Stops when the screen blurs. |
 | Unread dot per room | From the stored watermark vs `headVersion`, refreshed by the same offers/memberships refresh (one `rooms/info/0.2` per visible room at most, rate-limited). |
 | Lifecycle warnings | A scheduled **local** notification or in-app banner from the room's expiry dates (`owner_authority_valid_until`, `epoch_expires_at`); needs no server change, but the wallet has no local-notification library, so this sprint ships the in-app banner and leaves the local notification for later. |
-| Tap routing | Add a `keyring-room-` collapse-id case to `tapKind` that opens Rooms. It does nothing until a trigger exists, so it can land now. |
+| Tap routing | Add a `openvti-client-room-` collapse-id case to `tapKind` that opens Rooms. It does nothing until a trigger exists, so it can land now. |
 
 Polling budgets matter: room documents are limited per (room, presenter) to a burst of 120 then
 one per 100 ms. The offers poll is phone-signed and costs no VTA round trip. The active-room poll
@@ -381,7 +381,7 @@ is a visible push, and the app has no background execution while locked.
 |---|---|---|
 | S0.1 | Port feasibility: run `external/vta-browser-plugin/packages/core/src/rooms/index.ts` (821 lines) under Hermes inside `@bifold/core` | A jest test and one on-device call build and sign a `rooms/records/list` document; the library choice (port vs. thin rewrite) is recorded |
 | S0.2 | Credential acceptance: does the wallet accept room-issued VIC/VMC/VAC (`issuerScope`)? (parent B4) | Yes/no with evidence; if no, the join story changes to "VTA holds them, wallet only displays" |
-| S0.3 | **Confirm the Farm community's room configuration** (primary test host). Claimed, and nothing in this repo confirms it: a Farm community on VTA 0.64.0-4a0f1ff1 and VTC 0.12.0-4a0f1ff1 (commit 4a0f1ff1 is in `vta-service-v0.64.0`; the offers commit 795fd2ae and the memberships-list commit 594c8ff9 are its ancestors). Unknown: whether `[rooms.community]` is set (without it room creation is refused `noKeyHolder`) and whether `[rooms.files]` is set (absent, uploads are refused and reads are served). The older lab VTCs `keyring-lab-community` and `keyring-hv-lab1` lacked Rooms openapi schemas on 2026-10-25 (`2026-10-25-al.md` §3). Steps: GET the community's openapi and look for `Rooms…` schemas; ask it for `trust-task-discovery/0.1`; ask Alberto whether a community room exists and whether `[rooms.files]` is on; run the lab call #600 still owes (`memberships/list` over DIDComm as a persona) | The openapi lists `Rooms…` schemas; discovery lists the rooms tasks; Alberto's answers on the room and `[rooms.files]` are recorded here; the `memberships/list` call passes, which clears #600's draft gate. **Blocked on Alberto** for the room and `[rooms.files]` answers. **Fallback**: the local lab: add `room-host` and a VTC with `[rooms.community]` and `[rooms.files]` to `scripts/openvtc/local-vti-stack`, and a seed script that creates an `attributed` room the lab VTA is a member of with 30 messages and one 5 MiB file |
+| S0.3 | **Confirm the Farm community's room configuration** (primary test host). Claimed, and nothing in this repo confirms it: a Farm community on VTA 0.64.0-4a0f1ff1 and VTC 0.12.0-4a0f1ff1 (commit 4a0f1ff1 is in `vta-service-v0.64.0`; the offers commit 795fd2ae and the memberships-list commit 594c8ff9 are its ancestors). Unknown: whether `[rooms.community]` is set (without it room creation is refused `noKeyHolder`) and whether `[rooms.files]` is set (absent, uploads are refused and reads are served). The older lab VTCs `openvti-client-lab-community` and `openvti-client-hv-lab1` lacked Rooms openapi schemas on 2026-10-25 (`2026-10-25-al.md` §3). Steps: GET the community's openapi and look for `Rooms…` schemas; ask it for `trust-task-discovery/0.1`; ask Alberto whether a community room exists and whether `[rooms.files]` is on; run the lab call #600 still owes (`memberships/list` over DIDComm as a persona) | The openapi lists `Rooms…` schemas; discovery lists the rooms tasks; Alberto's answers on the room and `[rooms.files]` are recorded here; the `memberships/list` call passes, which clears #600's draft gate. **Blocked on Alberto** for the room and `[rooms.files]` answers. **Fallback**: the local lab: add `room-host` and a VTC with `[rooms.community]` and `[rooms.files]` to `scripts/openvtc/local-vti-stack`, and a seed script that creates an `attributed` room the lab VTA is a member of with 30 messages and one 5 MiB file |
 | S0.4 | Measure the real text ceiling: largest body a VTC and room-host accept with a 2-link chain | A number in this file, replacing the 64 KiB assumption |
 | S0.5 | ACL: does the wallet's VTA grant carry the room capabilities (`roomPresent`, `roomOpen`; parent B2)? | The grant the wallet requests is listed and a call with it succeeds |
 | S0.6 | Rate limiter class: does `vtc/rooms/offers/*` fall under the room limiter or the anonymous governor (burst 10, 1 per 5 s)? | The class is recorded and the offers poll interval in "Notifications" is set from it |
@@ -426,13 +426,13 @@ only. The inbox is the first entry point. A later join link or QR adds a second 
 resolves to the same `offerRef` and opens the same consent screen. To add it, a future change
 touches only these places:
 
-1. `keyringAgentLinkKind` in `modules/trust-tasks/module/vtiLinks.ts`: a new kind (for example
+1. `openvtiClientAgentLinkKind` in `modules/trust-tasks/module/vtiLinks.ts`: a new kind (for example
    `roomInvite`) and its detector.
-2. `routeKeyringAgentLink` (same file): a case that resolves the link to an offer and navigates.
+2. `routeOpenVTIClientAgentLink` (same file): a case that resolves the link to an offer and navigates.
 3. `MyAgentScreenName` / `MY_AGENT_SCREEN` / `myAgentLinkParams`: the consent screen's entry.
 4. Native URL registration (Android manifest, iOS Info.plist, associated-domains file) only if the
    link needs a new scheme or path.
-5. The scanner (`Scan.tsx`, `PasteUrl.tsx`) already routes through `routeKeyringAgentLink`, so
+5. The scanner (`Scan.tsx`, `PasteUrl.tsx`) already routes through `routeOpenVTIClientAgentLink`, so
    QR support needs no scanner change. Use the existing `scanId` / `getId` pattern so each scan
    opens its own screen.
 
@@ -447,7 +447,7 @@ it assumes it came from the inbox, shown by a test that renders it with a param 
 - **Newest-first is built client-side.** List is ascending with no reverse. Read `headVersion`,
   request `sinceVersion = headVersion − N`, follow `cursor` until absent (never infer the end
   from a short page), reverse for display. Tombstones come back; hide retracted records.
-- Message profile: `keyring.chat/1` (see "Message format"). Each record is one event; records that
+- Message profile: `openvti-client.chat/1` (see "Message format"). Each record is one event; records that
   are unknown or do not parse render as "unsupported". `RoomView` uses a plain inverted
   `FlatList` or gifted-chat `inverted`; S2 picks one and records why.
 - Extends `AgentRoomsService.listNotes` / `readNote` (#600), which are built but not live-proven
@@ -460,7 +460,7 @@ it assumes it came from the inbox, shown by a test that renders it with a param 
 ### S3. Download an attachment
 
 Extends `RoomsService.listFiles`, `openFile` and `releaseFile` (`clientNotBuilt` in #600). The
-record's attachment is the hosted variant of `keyring.chat/1` (`hosted:{blobRef, fileId, epoch,
+record's attachment is the hosted variant of `openvti-client.chat/1` (`hosted:{blobRef, fileId, epoch,
 segmentSize, digest}`); its `mediaType` is a claim until the file is opened and sniffed.
 
 Sequence: read the record → `file{fileId, name, mediaType, size, digest, epoch, segmentSize, blobRef}`
@@ -501,7 +501,7 @@ Upstream's design says the client sends the document "to the host unchanged"
 complete `records/put` 0.3, so S4 uses 0.1 and 0.2 and open-room provenance and expiry fields are
 unavailable.
 
-- Message body is a `keyring.chat/1` `message` event. One create-only record per event
+- Message body is a `openvti-client.chat/1` `message` event. One create-only record per event
   (`expectedVersion:0`); key `e/<eventId>` on open rooms, a 22-character opaque base64url key on
   sealed rooms.
 - Text, open room: `rooms/records/put/0.1` completed by `act`, delivered by the phone.
@@ -592,7 +592,7 @@ Cut lines, all deliberate:
 - **Persona signing.** The phone signs community-level tasks (`memberships/list` now, `offers/list`
   once built) as the persona with the key lent by the VTA; room writes, sealing and blobs go
   through `rooms/keys/act`. The security trade-off is in "Architecture decision" and parent §3.3.
-- **Message format.** Rooms use `keyring.chat/1` with a hosted-attachment addition; see "Message
+- **Message format.** Rooms use `openvti-client.chat/1` with a hosted-attachment addition; see "Message
   format".
 - **Existing module.** The sprint extends `RoomsService` / `AgentRoomsService` rather than adding
   a layer.

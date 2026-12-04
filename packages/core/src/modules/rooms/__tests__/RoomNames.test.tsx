@@ -1,6 +1,6 @@
 /**
  * A room's header and its people (header B, names step 1): the room's letters, name, community, access end and
- * tier, and no "You act here as" line; the member posts as their Keyring profile's name, said once at the composer;
+ * tier, and no "You act here as" line; the member posts as their OpenVTI Client profile's name, said once at the composer;
  * another member is "Member …saddle", never a raw ID; a name opens the person's sheet, where the identity lives
  * with Copy, and for the member themselves, their profile.
  */
@@ -71,11 +71,11 @@ const post = (key: string, body: string, author: { did: string }): Note => ({
 const service = () => {
   const room: RoomRecord = {
     roomId: 'did:webvh:r:one',
-    name: toInertText('Keyring lab open'),
+    name: toInertText('OpenVTI Client lab open'),
     nameFrom: 'community',
     source: 'community',
     communityDid: 'did:webvh:lab',
-    communityName: toInertText('Keyring Lab'),
+    communityName: toInertText('OpenVTI Client Lab'),
     tier: 'open',
     verbs: ['read', 'write'],
     validUntil: '2027-01-26T00:00:00Z',
@@ -139,12 +139,12 @@ describe("a room's header", () => {
     const tree = await show()
     const header = within(tree.getByTestId(id('RoomHeader')))
     // Hidden from a screen reader: the title says the name.
-    expect(header.getByTestId(id('RoomMonogram'), { includeHiddenElements: true })).toHaveTextContent('KL')
-    expect(header.getByTestId(id('RoomTitle'))).toHaveTextContent('Keyring lab open')
+    expect(header.getByTestId(id('RoomMonogram'), { includeHiddenElements: true })).toHaveTextContent('OC')
+    expect(header.getByTestId(id('RoomTitle'))).toHaveTextContent('OpenVTI Client lab open')
     expect(header.getByTestId(id('RoomWhere'))).toHaveTextContent('Rooms.RoomInUntil')
     expect(header.getByTestId(id('RoomTier'))).toBeTruthy()
     expect(tree.queryByTestId(id('RoomActingAs'))).toBeNull()
-    expect(initialsOf('Keyring lab open')).toBe('KL')
+    expect(initialsOf('OpenVTI Client lab open')).toBe('OC')
     expect(initialsOf('  ')).toBe('?')
   })
 })

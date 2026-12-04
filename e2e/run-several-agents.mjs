@@ -5,8 +5,8 @@
  *   R1 add a second agent and keep the first; switch to it
  *   R2 an identity belongs to its agent: A joins C; on B, Join offers no chooser and goes ahead with B (#334)
  *   R5 a refusal reaches Your agent: the card's own status, and "Check now" if the session holds another identity
- *   persona-in-own-context  TRACKED (IN-259): the persona Keyring made on B for C (R5's ask on B, else R10's) is in
- *      vta, a Keyring context, or one made during this run — not another app's (B's first contexts are the openvtc
+ *   persona-in-own-context  TRACKED (IN-259): the persona OpenVTI Client made on B for C (R5's ask on B, else R10's) is in
+ *      vta, an OpenVTI Client context, or one made during this run — not another app's (B's first contexts are the openvtc
  *      TUI fixtures' openvtc-*, and bifold VtaClient.ensurePersonaOnce mints in contexts[0]). Read-only pnm on B_SLUG
  *      (lib/pnm.js personaContextCheck), against B's context ids read at the start; one context on B is a SKIP.
  *   R3 requests from the other agent ("Ask me before…" on A, a held task, Requests on B)
@@ -31,7 +31,7 @@ import { closeSync, openSync, readFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { dumpSource, ensureAppium, existsTestId, scrollToTestId, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { pasteLinkOnScanScreen } from "./lib/flows.js";
 import { runGrouped, TIMED_OUT } from "./lib/groupRun.js";
 import { buildLacks } from "./lib/buildHas.js";
@@ -155,12 +155,12 @@ const OWN_CONTEXT_TRACKED = "IN-259: new persona made in the agent's first conte
 const ownContextWanted = () => Boolean(E.B_SLUG) && (ROWS.includes("R5") || ROWS.includes("R10")) && (!selectedRows() || selectedRows().has(OWN_CONTEXT_ROW));
 /** B's context ids before the run makes anything there (read at the start); undefined when not read. */
 let bContextsBefore;
-/** The persona DID Keyring made on B for C: the applicant of the first request asked on B (R5, else R10). */
+/** The persona DID OpenVTI Client made on B for C: the applicant of the first request asked on B (R5, else R10). */
 let bPersona;
 let ownContextDone = false;
 
 /**
- * IN-259 on B, read-only: where the persona Keyring made on B for C sits (lib/pnm.js personaContextCheck). Read before
+ * IN-259 on B, read-only: where the persona OpenVTI Client made on B for C sits (lib/pnm.js personaContextCheck). Read before
  * the row so that a single context, or a pnm without the commands, is a plain SKIP and not the tracked row's failure.
  */
 async function personaInOwnContext(from) {
@@ -332,7 +332,7 @@ try {
       if (await existsTestId(d, "VtaLinkScanAgain", 8000)) await tapTestId(d, "VtaLinkScanAgain", 10000);
       let scanSaid = "";
       if (await existsTestId(d, "PasteUrlButton", 10000)) {
-        // The scanner refuses it in its own error card ("Keyring can't use this code" + Try Again), which the paste
+        // The scanner refuses it in its own error card ("OpenVTI Client can't use this code" + Try Again), which the paste
         // helper reports as a refused paste: here that refusal is the row (239 gate: the helper's throw stopped R8).
         await pasteLinkOnScanScreen(d, E.B_DID).catch((e) => log(`R8 scan: ${String(e.message).split("\n")[0]}`));
         for (const until = Date.now() + 30000; Date.now() < until && !scanSaid; await sleep(1000)) {
@@ -451,7 +451,7 @@ try {
       let steadySince = 0;
       for (const until = Date.now() + 20000; Date.now() < until; await sleep(200)) {
         const empty = (await existsTestId(d, "NoCredentials", 100).catch(() => false)) || (await existsTestId(d, "AddFirstCredential", 100).catch(() => false));
-        const card = await d.$(walletCardSelector("Keyring Lab Community")).isExisting().catch(() => false);
+        const card = await d.$(walletCardSelector("OpenVTI Client Lab Community")).isExisting().catch(() => false);
         if (empty) emptySeen = true;
         if (card && !empty) {
           steadySince ||= Date.now();
@@ -470,7 +470,7 @@ try {
       log(`R7: Wallet open; first-visit tour was up: ${tour}`);
       // The card by its name line (a pass's title, or an older build's CredentialName), not by any text naming C: the first text match can be
       // something else on the page (236 gate, 05:27Z: the run ended on Wallet behind "Add credentials").
-      const cardEl = await d.$(walletCardSelector("Keyring Lab Community"));
+      const cardEl = await d.$(walletCardSelector("OpenVTI Client Lab Community"));
       if (!(await cardEl.isExisting().catch(() => false))) {
         await dumpSource(d, "agents-r7-wallet").catch(() => undefined);
         throw new Error("R7: no Wallet card for C (R2 makes A a member first)");
@@ -719,7 +719,7 @@ try {
       await tapTestId(d, "Wallet", 10000).catch(() => undefined);
       await sleep(3000);
       const texts = [];
-      for (const el of await d.$$('//*[contains(@text,"Keyring Lab Community") or contains(@content-desc,"Keyring Lab Community")]')) {
+      for (const el of await d.$$('//*[contains(@text,"OpenVTI Client Lab Community") or contains(@content-desc,"OpenVTI Client Lab Community")]')) {
         texts.push(String((await el.getAttribute("text").catch(() => "")) || (await el.getAttribute("content-desc").catch(() => ""))));
       }
       await shot(d, "agents-r6-wallet");

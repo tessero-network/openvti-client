@@ -1,7 +1,7 @@
 /**
  * Sending chat events (rich-messaging-plan.md §4.5).
  *
- * To a contact that speaks `keyring/chat/1.0`, everything goes as a chat
+ * To a contact that speaks `openvti-client/chat/1.0`, everything goes as a chat
  * event. To one that does not, text goes as a plain BasicMessage (a reply as
  * its text alone) and reactions are not sent at all, because a stream of
  * "reacted 👍" messages is worse than nothing.
@@ -138,7 +138,7 @@ export class ChatPhotoRefusedError extends Error {
  * Send one prepared photo (media/prepare.ts), with an optional caption. The descriptor is checked as a receiver
  * would check it before anything is sent or written. To a contact that speaks chat, this phone's copy is written to
  * the chat's media folder first, then the message is sent, then its record is stored. To one that does not,
- * `fallbackText` ("📷 Photo — update Keyring to see it", in this phone's language) goes as a plain message, with the
+ * `fallbackText` ("📷 Photo — update OpenVTI Client to see it", in this phone's language) goes as a plain message, with the
  * caption after it.
  *
  * `eventId`, when given, is the event's id: a retry of a send that may have arrived names the same event, so a

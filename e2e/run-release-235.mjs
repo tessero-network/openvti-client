@@ -28,7 +28,7 @@ import path from "node:path";
 import { expiresWith, phoneOwnEntry } from "./lib/aclCleanup.js";
 import { generateKeyPairSync } from "node:crypto";
 import { dumpSource, ensureAppium, existsTestId, screenshot as rawScreenshot, scrollToTestId, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { pasteLinkFromHome } from "./lib/flows.js";
 import { communityCardKey } from "./lib/testIdKeys.js";
 import { createRows } from "./lib/rows.js";

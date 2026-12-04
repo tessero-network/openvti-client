@@ -966,7 +966,7 @@ const Developer: React.FC = () => {
       const servers = await client.listServers()
       mark('[VTA-PROBE] servers', String(servers.length), servers.map((x) => x.id).join(','))
       const base = Config.VTI_PERSONA_BASE_URL
-      const label = `keyring-${Date.now().toString(36)}`
+      const label = `openvti-client-${Date.now().toString(36)}`
       const persona = await client.mintPersona(
         servers[0] ? { contextId, serverId: servers[0].id, label } : { contextId, didUrl: `${base}/${label}`, label }
       )

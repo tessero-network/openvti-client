@@ -31,7 +31,7 @@ const message = (connectionId: string, at: string, opts: { seen?: boolean; conte
     },
   }) as unknown as DidCommBasicMessageRecord
 
-/** A stored keyring/chat event, as the chat repository returns one. */
+/** A stored openvti-client/chat event, as the chat repository returns one. */
 const chatEvent = (
   connectionId: string,
   at: string,
@@ -43,25 +43,25 @@ const chatEvent = (
     role: opts.role ?? 'received',
     eventType: opts.eventType ?? 'message',
     createdAt: new Date(at),
-    metadata: { get: (key: string) => (key === '_keyring/chatSeen' && opts.seen ? { at } : undefined) },
+    metadata: { get: (key: string) => (key === '_openvti_client/chatSeen' && opts.seen ? { at } : undefined) },
   }) as unknown as ChatEventRecord
 
-describe('which chat a tap opens, BasicMessages and keyring/chat messages together', () => {
+describe('which chat a tap opens, BasicMessages and openvti-client/chat messages together', () => {
   afterEach(() => clearExcludedNotificationConnectionIds())
 
-  it('a keyring/chat message newer than any BasicMessage: its chat', () => {
+  it('a openvti-client/chat message newer than any BasicMessage: its chat', () => {
     expect(
       newestUnreadAcross([message('ada', '2026-10-20T10:00:00Z')], [chatEvent('cal', '2026-10-20T10:05:00Z')])
     ).toBe('cal')
   })
 
-  it('a BasicMessage newer than any keyring/chat message: its chat', () => {
+  it('a BasicMessage newer than any openvti-client/chat message: its chat', () => {
     expect(
       newestUnreadAcross([message('ada', '2026-10-20T10:09:00Z')], [chatEvent('cal', '2026-10-20T10:05:00Z')])
     ).toBe('ada')
   })
 
-  it('reads keyring/chat as the badge does: a seen message, a reaction or one this phone sent is not unread', () => {
+  it('reads openvti-client/chat as the badge does: a seen message, a reaction or one this phone sent is not unread', () => {
     const events = [
       chatEvent('cal', '2026-10-20T10:01:00Z'),
       chatEvent('dee', '2026-10-20T10:02:00Z', { seen: true }),

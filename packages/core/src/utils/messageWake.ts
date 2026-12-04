@@ -23,7 +23,7 @@
  *      has no chat message of its own, so the unread rule never finds it):
  *      open the asker's chat, where its card is, and the sheet pops over it;
  *    - otherwise the chat with the newest unread message, a BasicMessage or a
- *      keyring/chat message alike — the rule the Messages badge counts by — or
+ *      openvti-client/chat message alike — the rule the Messages badge counts by — or
  *      the list when nothing is unread.
  *
  * A person who has gone anywhere by then is not moved: the tap brought them to
@@ -47,7 +47,7 @@ import {
 } from '@credo-ts/didcomm'
 
 import { isConnectionExcludedFromNotifications } from '../hooks/notifications'
-import { isUnreadChatMessage, isUnreadKeyringChatEvent } from '../hooks/useUnreadMessages'
+import { isUnreadChatMessage, isUnreadOpenVTIClientChatEvent } from '../hooks/useUnreadMessages'
 import { getChatEventRepository } from '../modules/chat/ChatModule'
 import { ChatEventRecord } from '../modules/chat/records/ChatEventRecord'
 import { confirmEvents, confirmPromptStore } from '../modules/trust-tasks/confirmItsYou'
@@ -81,7 +81,7 @@ export function newestUnreadConnection(
 }
 
 /**
- * The connection of the newest unread message of all, BasicMessages and keyring/chat messages together, each by the
+ * The connection of the newest unread message of all, BasicMessages and openvti-client/chat messages together, each by the
  * badge's own rule. Both kinds are timed by when this phone stored them (createdAt), so they compare on one clock.
  * Never by the sender's own time (a chat event's clientTs): a peer could then make its message win every tap by
  * claiming a time in the future.
@@ -97,7 +97,8 @@ export function newestUnreadAcross(
   }
   for (const message of basicMessages)
     if (isUnreadChatMessage(message)) consider(message.connectionId, message.createdAt)
-  for (const event of chatEvents) if (isUnreadKeyringChatEvent(event)) consider(event.connectionId, event.createdAt)
+  for (const event of chatEvents)
+    if (isUnreadOpenVTIClientChatEvent(event)) consider(event.connectionId, event.createdAt)
   return newest?.connectionId
 }
 
@@ -380,7 +381,7 @@ export async function pickUpNow(agent: Agent, timeoutMs: number = MESSAGE_WAKE_W
   })
 }
 
-/** The next chat message this phone receives: a BasicMessage from either DIDComm version, or a keyring/chat message. */
+/** The next chat message this phone receives: a BasicMessage from either DIDComm version, or a openvti-client/chat message. */
 export function nextReceivedMessage(agent: Agent): { arrived: Promise<void>; cancel(): void } {
   let cancel = () => undefined as void
   const arrived = new Promise<void>((resolve) => {
@@ -396,13 +397,13 @@ export function nextReceivedMessage(agent: Agent): { arrived: Promise<void>; can
         DidCommBasicMessageEventTypes.DidCommBasicMessageV2StateChanged
       )
       .subscribe((event) => received(event.payload.basicMessageRecord))
-    // A keyring/chat message is stored once, when it arrives; a reaction, a redaction or what this phone sent never
+    // A openvti-client/chat message is stored once, when it arrives; a reaction, a redaction or what this phone sent never
     // ends the wait.
     // The role and type are checked here as in newestUnread's query, not left to the unread rule alone.
     const chat = agent.events.observable<BaseEvent>(RepositoryEventTypes.RecordSaved).subscribe((event) => {
       const record = (event.payload as { record?: ChatEventRecord } | undefined)?.record
       if (record?.type !== ChatEventRecord.type || record.role !== 'received' || record.eventType !== 'message') return
-      if (isUnreadKeyringChatEvent(record)) resolve()
+      if (isUnreadOpenVTIClientChatEvent(record)) resolve()
     })
     cancel = () => {
       v1.unsubscribe()
@@ -513,7 +514,7 @@ export function appMessageWakeDeps(options: {
     newestUnread: async () => {
       const basicMessages = (agent.modules as { didcomm?: any }).didcomm?.basicMessages
       const records: DidCommBasicMessageRecord[] = (await basicMessages?.findAllByQuery?.({})) ?? []
-      // Received keyring/chat messages; if they cannot be read, the BasicMessages still decide.
+      // Received openvti-client/chat messages; if they cannot be read, the BasicMessages still decide.
       let chatEvents: ChatEventRecord[] = []
       try {
         chatEvents = await getChatEventRepository(agent).findByQuery(agent.context, {

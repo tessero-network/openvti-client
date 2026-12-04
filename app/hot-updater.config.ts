@@ -2,7 +2,7 @@
  * hot-updater CLI configuration: how an over-the-air bundle is built, signed
  * and published (docs/plans/release-cadence-and-testing-strategy/ota_updates_subtask.md).
  *
- * Phase 1: the update server is deploy/keyring-ota (bundles and metadata on that
+ * Phase 1: the update server is deploy/openvti-client-ota (bundles and metadata on that
  * server); bundles are signed with the loader's own RSA key, whose public half
  * is in the binary. Nothing here holds a secret; the CLI reads them from the
  * environment:

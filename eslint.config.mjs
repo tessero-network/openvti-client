@@ -166,17 +166,17 @@ export default [
     files: ['packages/core/src/**/*.{jsx,tsx}'],
     ignores: ['**/*.test.{jsx,tsx}', '**/__tests__/**', '**/__mocks__/**'],
     plugins: {
-      keyring: { rules: { 'require-testid': requireTestId } },
+      'openvti-client': { rules: { 'require-testid': requireTestId } },
     },
     rules: {
-      'keyring/require-testid': 'warn',
+      'openvti-client/require-testid': 'warn',
     },
   },
   {
     files: ['packages/core/src/modules/trust-tasks/**/*.{jsx,tsx}', 'packages/core/src/modules/vrc/**/*.{jsx,tsx}'],
     ignores: ['**/*.test.{jsx,tsx}', '**/__tests__/**', '**/__mocks__/**'],
     rules: {
-      'keyring/require-testid': 'error',
+      'openvti-client/require-testid': 'error',
     },
   },
 ]

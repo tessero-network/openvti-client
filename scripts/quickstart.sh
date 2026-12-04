@@ -28,7 +28,7 @@ cd "$REPO_ROOT"
 NODE_VERSION="$(cat .nvmrc 2>/dev/null || echo 20.19.2)"
 YARN_VERSION="4.9.2"
 ANDROID_API="33"
-AVD_NAME="Keyring_API_${ANDROID_API}"
+AVD_NAME="OpenVTIClient_API_${ANDROID_API}"
 
 PLATFORM="android"
 DO_INSTALL=1
@@ -230,7 +230,7 @@ shell_profile() {
 persist_android_env() {
   local profile marker
   profile="$(shell_profile)"
-  marker="# added by keyring quickstart"
+  marker="# added by openvti-client quickstart"
   if grep -q "$marker" "$profile" 2>/dev/null; then return 0; fi
   {
     echo ""

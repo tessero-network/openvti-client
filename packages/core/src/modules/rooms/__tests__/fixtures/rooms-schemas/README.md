@@ -17,6 +17,6 @@ happened.
 
 These are knowingly **ahead of the shared pin** (`scripts/openvtc/PINS.json`).
 `rooms/keys/seal/0.3` and the record members of `SealedRecordBody`
-(trust-tasks-tf #1027) postdate the pin, and Keyring sends them.
+(trust-tasks-tf #1027) postdate the pin, and OpenVTI Client sends them.
 
 Licence: OWFa 1.0, as for the `pcs-schemas` fixtures (see their README).

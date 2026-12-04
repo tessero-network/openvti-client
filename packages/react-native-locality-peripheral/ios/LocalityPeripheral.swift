@@ -77,7 +77,7 @@ class LocalityPeripheral: NSObject {
   /// (deliberate duplicate; the two pods share the record through UserDefaults so
   /// neither depends on the other, and the pid check keeps it process-local).
   private static let userAuthReuseWindowSeconds: TimeInterval = 300
-  private static let userAuthDefaultsKey = "org.keyring.userAuth.last"
+  private static let userAuthDefaultsKey = "network.tessero.openvti.userAuth.last"
 
   private static func recordUserAuth(mode: String) {
     UserDefaults.standard.set(
@@ -197,7 +197,7 @@ class LocalityPeripheral: NSObject {
   /// Everything touching `activeCall` or CoreBluetooth runs here — CB delivers
   /// its callbacks on the queue it was constructed with, and the RN method
   /// calls arrive on RN's own queue.
-  private let queue = DispatchQueue(label: "org.keyring.locality.peripheral")
+  private let queue = DispatchQueue(label: "network.tessero.openvti.locality.peripheral")
   /// Set while waiting for `poweredOn`, since a manager's state is not ready
   /// the instant it is constructed.
   private var startAdvertisingWhenPoweredOn = false

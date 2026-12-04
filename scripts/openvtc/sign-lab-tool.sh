@@ -11,7 +11,7 @@
 #
 # An ad hoc build (what cargo produces) has a new code identity each time, so
 # every rebuild re-prompts for each Keychain item it opens. Signed with the
-# "Keyring lab tools" identity under identifier org.keyring.lab.<tool>, its
+# "OpenVTI Client lab tools" identity under identifier network.tessero.openvti.lab.<tool>, its
 # designated requirement stays the same across rebuilds, and an item granted
 # once stays granted. The harness defaults to the stable paths:
 #   ~/vti-stack/bin/pnm      → ~/vti-stack/bin/pnm-<rev>
@@ -23,7 +23,7 @@
 # Sources (override with the env var):
 #   pnm      VTI_SRC      (default ~/Documents/vti-main), binary target/debug/pnm
 #   openvtc  OPENVTC_SRC  (default ~/Documents/openvtc-build), binary
-#            $CARGO_TARGET_DIR/debug/openvtc (default ~/Documents/keyring-wallet/external/openvtc/target)
+#            $CARGO_TARGET_DIR/debug/openvtc (default ~/Documents/openvti-client-wallet/external/openvtc/target)
 # --build runs `cargo build --bin <tool>` there first. SIGN_IDENTITY overrides
 # the identity (a name or a SHA-1 from `security find-identity -p codesigning`).
 set -euo pipefail
@@ -37,7 +37,7 @@ fi
 BUILD=0
 [ "${2:-}" = --build ] && BUILD=1
 BIN_DIR="${LAB_BIN_DIR:-$HOME/vti-stack/bin}"
-IDENTITY_NAME="${SIGN_IDENTITY:-Keyring lab tools}"
+IDENTITY_NAME="${SIGN_IDENTITY:-OpenVTI Client lab tools}"
 
 case "$TOOL" in
   pnm|cnm|vta|vtc)
@@ -54,7 +54,7 @@ case "$TOOL" in
     ;;
   openvtc)
     SRC="${OPENVTC_SRC:-$HOME/Documents/openvtc-build}"
-    TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/Documents/keyring-wallet/external/openvtc/target}"
+    TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/Documents/openvti-client-wallet/external/openvtc/target}"
     ;;
   *)
     echo "usage: $0 pnm|cnm|openvtc|vta|vtc|mediator|did-hosting-daemon|all [--build]" >&2
@@ -74,7 +74,7 @@ REV=$(git -C "$SRC" rev-parse --short=7 HEAD)
 # sign: skip codesign, keep the stable-path job (a revisioned copy plus a link).
 # pnm/openvtc secrets on Linux: set VTI_SECURE_STORE=file for an unattended lab
 # (plaintext 0600 under pnm's config dir) or leave it unset for the Secret
-# Service (needs an unlocked keyring in the session).
+# Service (needs an unlocked openvti-client in the session).
 if [ "$(uname)" = "Linux" ]; then
   echo "$TOOL: Linux — Keychain code signing skipped (not needed); VTI_SECURE_STORE=file is the unattended-lab option"
   case "$TOOL" in
@@ -101,10 +101,10 @@ fi
 # hangs): copy, sign, check the designated requirement, move over.
 sign_copy() { # src dest
   cp -p "$1" "$2.signed.new"
-  codesign --force -s "$IDENTITY" -i "org.keyring.lab.$TOOL" "$2.signed.new"
+  codesign --force -s "$IDENTITY" -i "network.tessero.openvti.lab.$TOOL" "$2.signed.new"
   REQ=$(codesign -d -r- "$2.signed.new" 2>&1 | grep '^designated')
   case "$REQ" in
-    *"identifier \"org.keyring.lab.$TOOL\""*"certificate leaf"*) mv -f "$2.signed.new" "$2" ;;
+    *"identifier \"network.tessero.openvti.lab.$TOOL\""*"certificate leaf"*) mv -f "$2.signed.new" "$2" ;;
     *) echo "signature check failed for $2: $REQ" >&2; rm -f "$2.signed.new"; exit 1 ;;
   esac
 }

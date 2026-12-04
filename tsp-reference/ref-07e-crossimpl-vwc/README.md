@@ -1,6 +1,6 @@
 # ref-07e-crossimpl-vwc
 
-The only two implementations of the DTG credential spec that exist — Keyring
+The only two implementations of the DTG credential spec that exist — OpenVTI Client
 (TypeScript, hand-rolled) and **`dtg-credentials` 0.7.0** (Rust, the catalogue
 the VTC mints from) — talking to each other in **both directions**, with real
 signatures.
@@ -11,14 +11,14 @@ npm run mint                     # re-mint the frozen reference fixture
 ```
 
 `ref-07b` asked "does their library accept our JSON?" — a parse test. This rung
-asks the questions that matter if Keyring is going to consume VWCs from VTA/VTI
+asks the questions that matter if OpenVTI Client is going to consume VWCs from VTA/VTI
 infrastructure:
 
 | Act | Question | Answer |
 |---|---|---|
 | 1 | Can we verify a VWC **they** minted? | **Yes**, after we fixed our own bug |
 | 2 | Can they verify a VWC **we** signed? | **Yes**, same fix |
-| 3 | Do Keyring's own checks work on their VWC? | **2 of 4** today; 4 of 4 after the WD02 placement fix |
+| 3 | Do OpenVTI Client's own checks work on their VWC? | **2 of 4** today; 4 of 4 after the WD02 placement fix |
 | 4 | Do our digests agree? | **Byte-identical.** The value *form* still diverges |
 | 5 | Does the unpublished DTG context matter? | Only if your proof suite is RDF-canonicalized |
 | 6 | Brendan's gap on #45 | Demonstrated: profile test passes, claim not established |
@@ -53,12 +53,12 @@ every check passed. Nothing inside one implementation can find that class of
 error. (Re-signing those fixtures with the corrected helper was required; `ref-07`
 is green again.)
 
-## Act 3 — can Keyring consume their VWC?
+## Act 3 — can OpenVTI Client consume their VWC?
 
-Keyring's four VWC checks, run against a credential the reference implementation
+OpenVTI Client's four VWC checks, run against a credential the reference implementation
 minted:
 
-| Keyring check | on their VWC | accessor |
+| OpenVTI Client check | on their VWC | accessor |
 |---|---|---|
 | `isWitnessCredential(cred)` | works | `credentialTypes.ts:72` (imported, real) |
 | witnessed digest present | **fails** | `WitnessService.ts:2545` — reads `credentialSubject.digest` |
@@ -68,7 +68,7 @@ minted:
 Both failures are ours: they write `digestMultibase` where we read `digest`, and
 they put `taskContext` at the top level where we read it inside
 `credentialSubject`. **WD02 says they are right on both counts.** Re-running the
-same four checks with WD02 placement gives 4 of 4 — so *"can Keyring consume a
+same four checks with WD02 placement gives 4 of 4 — so *"can OpenVTI Client consume a
 VTA-issued VWC?"* has a concrete answer: **yes, after two field-placement fixes we
 already owed.**
 
@@ -97,7 +97,7 @@ The rename then splits in two, and the crate separates them cleanly:
 - the **value form** `sha256:<hex>` is rejected as malformed → *"not a well-formed
   digestMultibase value: multibase: Unknown base code: s"*
 
-Keyring emits the second one today (`witness-server`'s `computeVrcDigest`). So
+OpenVTI Client emits the second one today (`witness-server`'s `computeVrcDigest`). So
 this is `ref-07` self-finding #2 — *"legacy digest form, known, planned"* —
 measured against the other implementation instead of against spec text, and the
 error message it produces is precise enough to debug from.
@@ -112,7 +112,7 @@ error message it produces is precise enough to debug from.
 Both URLs return **HTTP 404** (checked 2026-09-10; recorded, not re-fetched in
 the run). JCS canonicalizes the JSON and never resolves a context, so an
 unpublished vocabulary costs the reference implementation nothing. Both of ours
-expand JSON-LD, so our credentials verify **only because Keyring bundles its
+expand JSON-LD, so our credentials verify **only because OpenVTI Client bundles its
 context locally**. A third party cannot verify either credential with an
 RDF-canonicalized suite today.
 

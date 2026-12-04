@@ -1,11 +1,11 @@
 # UI/UX improvements — roles, agent linking, membership and vetting, for a person rather than a test harness
 
-**Roadmap epic:** [keyring-wallet#696](https://github.com/berkmancenter/keyring-wallet/issues/696)
+**Roadmap epic:** [openvti-client-wallet#696](https://github.com/berkmancenter/keyring-wallet/issues/696)
 
-**Status:** In execution. U1–U6 and U8, "I was invited", the journey after linking (§4.1, §5.2, §5.3, §5.7), Join as (§5.8) and the application states (§9.1) are on main (keyring-bifold#56, #58, #63, #67; keyring-wallet#67, #69, #74, #78, #83), built for the live demo at OSS Summit Europe, Prague, 1 October 2026. U7, the passkey spike, has no dated companion recording its finding.
+**Status:** In execution. U1–U6 and U8, "I was invited", the journey after linking (§4.1, §5.2, §5.3, §5.7), Join as (§5.8) and the application states (§9.1) are on main (openvti-client-bifold#56, #58, #63, #67; openvti-client-wallet#67, #69, #74, #78, #83), built for the live demo at OSS Summit Europe, Prague, 1 October 2026. U7, the passkey spike, has no dated companion recording its finding.
 **Upstream asks:** §9 is the running list of what this work needs changed upstream, each with the code it points at; it feeds the reports sent to the maintainers and the upstream findings document.
 **Reasoning:** [`2026-09-21-al.md`](./ui-ux-improvements-plan/2026-09-21-al.md) — the inventory of today's screens, what upstream supports for enrolment and sign-in (measured against the pinned clones), and the design research every principle in §3 cites. [`2026-09-23-al.md`](./ui-ux-improvements-plan/2026-09-23-al.md) — seed by copy decided, superseding the live profile↔identity link for community identities. [`2026-09-22-al.md`](./ui-ux-improvements-plan/2026-09-22-al.md) — the TestFlight findings that reshaped the journey after linking, the three decisions taken that day (seed by copy, the Join as default, what Door 1 sends), and how each step maps to the OpenVTC TUI and the vetting dry run. [`2026-09-21-bm.md`](./ui-ux-improvements-plan/2026-09-21-bm.md) — why confirmations reuse the app's existing bottom-sheet modal convention (`CommonRemoveModal`/`ModalUsage`) rather than a new screen, and why the match-code checks are the one deliberate exception. This document states current design only; see [`CLAUDE.md`](./CLAUDE.md).
-**Related plans:** [`keyring-on-the-vta-farm/community_vetting_subtask.md`](./keyring-on-the-vta-farm/community_vetting_subtask.md) owns the ceremony, the protocol and the tests; this plan owns how a person meets them. It refines that subtask's §7 (user experience) — §7's screen list and one-scanner rule stand, and the changes this plan makes to them are named in §5. Once adopted, §7 there points here.
+**Related plans:** [`openvti-client-on-the-vta-farm/community_vetting_subtask.md`](./openvti-client-on-the-vta-farm/community_vetting_subtask.md) owns the ceremony, the protocol and the tests; this plan owns how a person meets them. It refines that subtask's §7 (user experience) — §7's screen list and one-scanner rule stand, and the changes this plan makes to them are named in §5. Once adopted, §7 there points here.
 **Code under discussion:** the `feat/prague-farm-membership` branch of both repositories — screens in `bifold/packages/core/src/modules/trust-tasks/screens/` (`MyAgent.tsx`, `VtiCommunity.tsx`, `VtiVetting.tsx`), the developer surface in `app/src/screens/Developer.tsx`, lab scripts in `scripts/openvtc/local-vti-stack/`.
 
 ---
@@ -26,13 +26,13 @@ This plan makes the same flows usable by someone who has never seen a terminal, 
 
 | Role | In plain words | Acts in |
 |---|---|---|
-| **Person** | Anyone with Keyring installed | Keyring |
+| **Person** | Anyone with OpenVTI Client installed | OpenVTI Client |
 | **Agent (VTA)** | A server that works for the person: holds their identities and keys, carries messages | Runs at an agent host (the Farm, or our lab); the phone is its remote control |
 | **Agent operator** | Whoever runs the agent host | The Farm console, or `pnm` on a laptop |
 | **Community (VTC)** | A group with published rules for who gets in | A server |
-| **Community admin** | Sets the rules, invites people, names vetters | The community's web portal or `cnm`; **never** Keyring |
-| **Vetter** | A member the admin trusts to check that a new person is who they say they are | Keyring |
-| **Approver** | A second device that must consent before the agent does something sensitive | Keyring — **not shown in the demo** |
+| **Community admin** | Sets the rules, invites people, names vetters | The community's web portal or `cnm`; **never** OpenVTI Client |
+| **Vetter** | A member the admin trusts to check that a new person is who they say they are | OpenVTI Client |
+| **Approver** | A second device that must consent before the agent does something sensitive | OpenVTI Client — **not shown in the demo** |
 
 ### 2.2 The stages a person moves through
 
@@ -40,7 +40,7 @@ Stages 0–1 are about the person and their agent; stages 2–4 are **per commun
 
 | Stage | Name shown | What they can do | How they leave it |
 |---|---|---|---|
-| 0 | *(none — no agent yet)* | Everything Keyring does today (contacts, credentials, VRCs) | Link an agent (§5.1) |
+| 0 | *(none — no agent yet)* | Everything OpenVTI Client does today (contacts, credentials, VRCs) | Link an agent (§5.1) |
 | 1 | **Linked** | See their agent, receive invitations | Scan an invitation, or find a community |
 | 2 | **Applicant** (per community) | See what the community asks, get vetted, apply, withdraw | The community decides |
 | 3 | **Member** (per community) | Hold the membership card, present it | The admin names them a vetter |
@@ -92,7 +92,7 @@ Agent screen
 
 A VTA has no login session a person enters and leaves: once the phone is linked, every request it sends is authenticated by the phone's key, and the phone unlocks that key with Face ID or a fingerprint. So "signed in" is not a state to display. What a person needs instead is to know that their agent is **there**, what it **holds**, what it has **done**, and what it **makes possible**.
 
-Upstream's own client shows the operator's view once connected: "Connected ✓", the VTA's DID, the wallet's DID, the role and transports, and a "Manage this agent" console of contexts, keys, credentials, access and audit (`vta-browser-plugin` `packages/extension/src/popup.tsx`, the connected view). Keyring keeps that view behind Details and leads with the person's view:
+Upstream's own client shows the operator's view once connected: "Connected ✓", the VTA's DID, the wallet's DID, the role and transports, and a "Manage this agent" console of contexts, keys, credentials, access and audit (`vta-browser-plugin` `packages/extension/src/popup.tsx`, the connected view). OpenVTI Client keeps that view behind Details and leads with the person's view:
 
 | Part | Shows | Source |
 |---|---|---|
@@ -127,7 +127,7 @@ Linked has one connection sub-state:  Online ⇄ Reconnecting(attempt, nextRetry
 
 ### 4.3 Buttons and controls
 
-They use the app's theme as it is: bifold's `Button` with its `ButtonType` (Primary, Secondary, Tertiary, Critical), colours and type from `useTheme()` and the Keyring theme, and the icon set the screens already use. The trust-task screens' hand-rolled `Pressable` buttons are replaced with it. **Confirmations reuse the app's existing bottom-sheet modal — `CommonRemoveModal`, driven by the `ModalUsage` enum — rather than a new screen or component.** It is already how the app confirms removing a contact, removing a credential, declining an offer and deleting a profile; the trust-task screens have no confirmation UI of their own today, so adopting the shared one breaks nothing local. Evidence and what this supersedes: companion §S–T.
+They use the app's theme as it is: bifold's `Button` with its `ButtonType` (Primary, Secondary, Tertiary, Critical), colours and type from `useTheme()` and the OpenVTI Client theme, and the icon set the screens already use. The trust-task screens' hand-rolled `Pressable` buttons are replaced with it. **Confirmations reuse the app's existing bottom-sheet modal — `CommonRemoveModal`, driven by the `ModalUsage` enum — rather than a new screen or component.** It is already how the app confirms removing a contact, removing a credential, declining an offer and deleting a profile; the trust-task screens have no confirmation UI of their own today, so adopting the shared one breaks nothing local. Evidence and what this supersedes: companion §S–T.
 
 - **One primary button per screen**, at the bottom, where a thumb reaches it. Everything else is Secondary or Tertiary. *(Apple HIG, buttons; EUDI Wallet Design Guide, main controls in the lower half.)*
 - **Labels are verbs that name the outcome:** "Link your agent", "Scan ticket", "Send my name", "Attest". Never "OK" or "Continue" where a verb fits. *(Apple HIG, buttons.)*
@@ -153,7 +153,7 @@ Each journey lists its steps as the person sees them. Anything marked **(off-app
 - The Farm provisions the VTA from a passkey-authenticated web console and then waits for the person to **paste** an admin DID. There is no phone hand-off.
 - **A web page for granting already exists upstream:** the browser extension's management console has an **Access** pane whose *Grant access* form takes a pasted `did:key`, a role and an expiry and sends `acl/grant` as the signed-in admin. It has no QR and no camera.
 
-**The journey Keyring builds** — linking is a step the person takes, by QR, and the demo shows it live:
+**The journey OpenVTI Client builds** — linking is a step the person takes, by QR, and the demo shows it live:
 
 | Step | Person sees | Behind it |
 |---|---|---|
@@ -170,7 +170,7 @@ Each journey lists its steps as the person sees them. Anything marked **(off-app
 1. **Automated, now (lab).** The grant is a script call on a *running* VTA (`pnm acl create --did <temporary key> --role admin --expires 1h`), made by the e2e runner with the key it reads off the phone's screen. Nothing restarts. This is what the harness uses throughout.
 2. **Upstream's own page, measured.** The browser extension's *Grant access* form, signed in as the lab agent's admin, with the key pasted from the phone's fallback screen. It needs no code from us; U8 first confirms it works against the lab agent.
 3. **The lab enrolment page, experimented locally.** A small page beside the lab stack that adds the QR half upstream's form lacks — steps 1–4 of the journey above. It is where the demo links its phones. It is not a product: it exists to prove the exchange end to end (§6, U8).
-4. **Upstream, from what stage 3 proves.** The exchange is handed to upstream as concrete indications — the enrolment link, the signed key submission, the matching code — for the extension's Access pane and for the Farm console's "admin DID" step (VTI-Q10; the enrolment contract in the vetting subtask's §9 request 2). Keyring then scans whichever of them ships it, and the lab page retires.
+4. **Upstream, from what stage 3 proves.** The exchange is handed to upstream as concrete indications — the enrolment link, the signed key submission, the matching code — for the extension's Access pane and for the Farm console's "admin DID" step (VTI-Q10; the enrolment contract in the vetting subtask's §9 request 2). OpenVTI Client then scans whichever of them ships it, and the lab page retires.
 
 **Target, conditional:** step 2–3 collapse into **"Sign in with your passkey"** — the phone opens the VTA's `/auth/portal` in the system browser session (where the VTA's own domain makes the web passkey valid without app association), gets an admin-role session, and grants its own manager key with `acl/grant`. Conditional on: (a) the person's admin DID being a `did:webvh` with a passkey method enrolled, (b) a spike proving the portal session can be handed back to the app, (c) the Farm console enrolling that passkey method. Phase U7 measures it; nothing in U1–U6 depends on it.
 
@@ -188,7 +188,7 @@ An invitation is issued to a DID named in advance: upstream requires `subject_di
 | 4 | **Waiting for your invitation** — picked up when the link is opened or pasted |
 | 5 | **Your invitation arrived** → Join → "You're a member of *Community*" |
 
-Door 1 sends the community identity, not another DID linked at join time: upstream's `subjectLinkage` would allow that (`vtc-service/src/credentials/invitation_verify.rs:197-200`), but it tells the community the two DIDs are the same person, and Keyring does not send it.
+Door 1 sends the community identity, not another DID linked at join time: upstream's `subjectLinkage` would allow that (`vtc-service/src/credentials/invitation_verify.rs:197-200`), but it tells the community the two DIDs are the same person, and OpenVTI Client does not send it.
 
 **Blocked on upstream:** an invitation is 6,331 bytes and a QR code carries at most 2,953 (VTI-32, High, open). The invitation travels as a link (a message, AirDrop) and is pasted into the scanner.
 
@@ -227,17 +227,17 @@ Publishing a vetter profile moves to the community's Details; it is optional and
 
 ### 5.5 Administer a community (off-app)
 
-The admin works in the community's web portal. Its first sign-in is an **install URL plus a claim code**, after which the admin registers a passkey and signs in with it from then on (companion §B5). Keyring shows none of this. What Keyring does need from the admin is named in the steps above: an invitation (§5.2) and a vetter grant (stage 3 → 4).
+The admin works in the community's web portal. Its first sign-in is an **install URL plus a claim code**, after which the admin registers a passkey and signs in with it from then on (companion §B5). OpenVTI Client shows none of this. What OpenVTI Client does need from the admin is named in the steps above: an invitation (§5.2) and a vetter grant (stage 3 → 4).
 
 ### 5.6 What is out of scope by design
 
-**The identity document never enters Keyring.** The vetting session specification forbids it: the vetter "MUST NOT capture or store any detail of the documentation it inspects", and the applicant "MUST NOT put a document number, a document image, a portrait … on the card" (`specs/vetting/session/0.1`, Trust Tasks). The vetter looks at the physical document and checks it against the typed name the applicant sends. Reading an eMRTD chip or scanning a document is not planned.
+**The identity document never enters OpenVTI Client.** The vetting session specification forbids it: the vetter "MUST NOT capture or store any detail of the documentation it inspects", and the applicant "MUST NOT put a document number, a document image, a portrait … on the card" (`specs/vetting/session/0.1`, Trust Tasks). The vetter looks at the physical document and checks it against the typed name the applicant sends. Reading an eMRTD chip or scanning a document is not planned.
 
 ### 5.7 Which community — from a link, not the build
 
 A community is named by its DID, and everything else is resolved from there. The person reaches one by scanning or pasting:
 
-- a **community link**, `keyring://vti/community?d=<DID>[&n=<name>]`, which opens §5.3 on that community;
+- a **community link**, `openvti://vti/community?d=<DID>[&n=<name>]`, which opens §5.3 on that community;
 - a **vetter's ticket**, which names its community (`community=`);
 - an **invitation**, whose issuer is the community.
 
@@ -275,7 +275,7 @@ Each phase ends with the vetting, invitation and enrolment e2e runners green on 
 
 ### U4 — One scanner and the ticket QR
 
-- The one scanner is the app's existing **Scan** screen — camera, plus the *paste URL* button in its header — the same screen the VRC exchange uses. It dispatches three new kinds of link to their flows: the agent enrolment link, `vetting-ticket:` and `keyring://vti/invitation`. Each also opens as a deep link.
+- The one scanner is the app's existing **Scan** screen — camera, plus the *paste URL* button in its header — the same screen the VRC exchange uses. It dispatches three new kinds of link to their flows: the agent enrolment link, `vetting-ticket:` and `openvti://vti/invitation`. Each also opens as a deep link.
 - The vetter's ticket renders as a QR with its link twin under it (*Copy link*), and, in dev builds, the hidden link text the VRC screens already expose for the harness.
 - **Done when:** the vetting runner hands the ticket over through the Scan screen's paste button, as the VRC runners do; the same ticket scanned by a real phone camera opens the same flow; and a link of the wrong kind is refused with a plain message, not a parse error.
 
@@ -349,16 +349,16 @@ What the runners need that no single phase owns:
 
 ## 9. What we ask upstream
 
-This is the running list of what this work needs from upstream, kept here as it builds so that anyone can see what has to change outside Keyring and why. Each ask carries the code it points at. When a report goes to the maintainers, the asks ready by then go into it with these references, and are entered in the upstream findings document (`docs/VTI_UPSTREAM_FINDINGS.md` on the feature branch) — which is where they get their permanent `VTI-` number. Numbers are never assigned here.
+This is the running list of what this work needs from upstream, kept here as it builds so that anyone can see what has to change outside OpenVTI Client and why. Each ask carries the code it points at. When a report goes to the maintainers, the asks ready by then go into it with these references, and are entered in the upstream findings document (`docs/VTI_UPSTREAM_FINDINGS.md` on the feature branch) — which is where they get their permanent `VTI-` number. Numbers are never assigned here.
 
-| # | Ask | Code it points at (commit) | Why Keyring needs it | Status |
+| # | Ask | Code it points at (commit) | Why OpenVTI Client needs it | Status |
 |---|---|---|---|---|
 | U-1 | **"Add a device" by QR in the extension's Access pane:** show a one-time, short-lived enrolment link as a QR and a copyable link; accept the device's key submitted with proof it holds the key; show the key's fingerprint; grant with an expiry | `vta-browser-plugin` `d045a7a`: `packages/extension/src/manager/panes/access.tsx:380-500` (*Grant access* takes a pasted `did:key`, `:455`); `packages/extension/src/grant-command.ts:1-70` | A phone cannot paste into a laptop's form; linking should be a scan (§5.1) | Open. Upstream's response (Q10) names paste-free ways to admit a first admin — `vta setup --from`, `pnm setup --name` then `pnm setup continue`, `vta import-did --role admin` — but no QR in the extension. The no-QR link screen names the extension's Grant access and the role to choose (admin) |
 | U-2 | **The same at the Farm console's "admin DID" step** | `vtafarm` `04fde81`: `src/pages/portal/CreateVTAView.tsx:910` ("paste the admin DID"); `vtafarm-api` `a3b8e52`: `internal/handler/setup.go:1129-1174` | Linking a phone to a Farm-hosted agent without a paste | Open; the same Q10 paths apply to a Farm VTA's first admin |
 | U-3 | **Question: should the enrolment link live in the agent, so every console can offer it?** An admin-minted, single-use offer a device redeems with proof of possession | `verifiable-trust-infrastructure` `a96fe02f`: the removed token flow, `docs/05-design-notes/sealed-bootstrap.md:232-272`, and `vta-service/src/routes/bootstrap.rs:10-13` (why it was removed) | Otherwise the extension, the Farm and any other console each build their own | To send with U-1 |
 | U-4 | **Correct the design note's status:** `sealed-bootstrap.md` says "Implemented" for a flow the code says was removed | `verifiable-trust-infrastructure` `a96fe02f`: `docs/05-design-notes/sealed-bootstrap.md:3-11` vs `vta-service/src/routes/bootstrap.rs:10-13` | It sent us looking for a self-enrolment path that does not exist | Ready — a documentation defect |
 | U-5 | **One QR for the mobile agent:** its pairing QR says only where to connect, and enrolment is out of its scope; align it with the enrolment link so one scan both finds and enrols | `vta-mobile-agent-ios` `035dd65`: `README.md:75-77`, `Sources/VtaMobileAgent/PairingPayload.swift:3-16` | Two phone clients should link the same way | To send with U-1 |
-| U-6 | **Invitations small enough for a QR** — by reference instead of the whole credential | Recorded as VTI-32 (an invitation is 6,331 bytes; a QR holds at most 2,953) | Scanning an invitation (§5.2) | **Answered:** `vtc/invitations/deliver/0.1` (Trust Tasks #581, VTI #1648) — an `offer` channel returns a QR-sized offer that names the credential instead of containing it. Keyring's client side is not built yet (see below) |
+| U-6 | **Invitations small enough for a QR** — by reference instead of the whole credential | Recorded as VTI-32 (an invitation is 6,331 bytes; a QR holds at most 2,953) | Scanning an invitation (§5.2) | **Answered:** `vtc/invitations/deliver/0.1` (Trust Tasks #581, VTI #1648) — an `offer` channel returns a QR-sized offer that names the credential instead of containing it. OpenVTI Client's client side is not built yet (see below) |
 | U-7 | **Native-app passkey sign-in:** publish app association on the agent's domain, or document how `/auth/portal` hands a session back to a native app | `verifiable-trust-infrastructure` `a96fe02f`: `vta-service/src/routes/auth_portal/mod.rs:1-37`; `docs/05-design-notes/mobile-agent-architecture.md:505-507` | The passkey sign-in target in §5.1 | **Conditional** on U7's measurement |
 | U-8 | **Where a client writes the typed legal name:** the persona model keeps faces on the agent but is still a proposal | `verifiable-trust-infrastructure` `a96fe02f`: `docs/05-design-notes/persona-context-first.md:3` ("Status: proposed"), `vta-persona/README.md:1-25` | Step 2 of Get vetted (§5.3) | Partly answered: sign the Vetting Card through `keys/sign` rather than borrowing the persona's key (Q4, VTI #1619). Where faces live is still open |
 | U-9 | **Question: an invitation with no DID up front** — a one-time, short-lived invitation the admin can hand out as a link or QR, bound to whoever redeems it first, with proof of possession at redemption | `verifiable-trust-infrastructure` `187ad9cd`: `vtc-service/src/routes/invitations.rs:43-44` (`subject_did` required); `vtc-service/src/credentials/invitation_verify.rs:197-200` (`subjectLinkage` lets a *different* presenter redeem, but a DID is still named at issue) | Today the invited person must first send the admin a DID ("Send this to the community's admin"); a bearer invitation would remove that step, and pairs with U-6 so one scan both invites and joins | Still open. `deliver/0.1` delivers and shrinks an invitation, but it is still made out to a named DID and redeemed by proving its key — the "send who you are" step stays. Recorded as VTI-Q12 (with VTI-32) |

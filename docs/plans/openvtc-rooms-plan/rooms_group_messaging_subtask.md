@@ -2,10 +2,10 @@
 
 **Status:** Draft — architecture subtask. Nothing here is built, and it is not a commitment to implement.
 **Scope:** A group messaging service — conversations, threads, edits, reactions, real-time delivery, offline sync — plus **file sharing where files are linked to conversations**: attachments on messages, a per-conversation file library, file-to-thread references, one file reused across conversations, and file versions. Built as an **application profile on top of VTI data rooms**, not beside them.
-**Parent:** [`openvtc-rooms-plan.md`](../openvtc-rooms-plan.md) (Keyring as a member client of rooms). Section references to it are marked "plan §". Sibling subtasks it relies on: [`rooms_s3_storage_subtask.md`](./rooms_s3_storage_subtask.md) ("S3 subtask §") and [`rooms_encrypted_spaces_subtask.md`](./rooms_encrypted_spaces_subtask.md) ("ES subtask §").
+**Parent:** [`openvtc-rooms-plan.md`](../openvtc-rooms-plan.md) (OpenVTI Client as a member client of rooms). Section references to it are marked "plan §". Sibling subtasks it relies on: [`rooms_s3_storage_subtask.md`](./rooms_s3_storage_subtask.md) ("S3 subtask §") and [`rooms_encrypted_spaces_subtask.md`](./rooms_encrypted_spaces_subtask.md) ("ES subtask §").
 **Conversations on the shared record format:** [`rooms-chat-plan.md`](../rooms-chat-plan.md) — its record members (trust-tasks-tf #1027) replace §5.3–5.4's event body for conversations.
 **Reasoning:** [`2026-10-13-bam.md`](./2026-10-13-bam.md) (re-baselining onto the pin), [`2026-10-26-bam-rebaseline.md`](./2026-10-26-bam-rebaseline.md) (re-baselining onto fc157f76, including the blobs family). Decisions proposed here are marked **(proposed)**; when one is made, record it in a dated companion, not by editing this file.
-**Baseline:** VTI `main` at `fc157f76` (2026-10-26; vta-service 0.65.0, vta-sdk 0.73.0), read from `/srv/dev/code/seas/verifiable-trust-infrastructure` and abbreviated `VTI/`. Keyring's pin in `scripts/openvtc/PINS.json` still names an earlier commit (`49f5f1be`) until bumped. Claims about that code carry a path. Everything about the messaging and file layers is design, not measurement. **§5.5 and §8–§9 are written to the upstream `rooms/blobs/*` shape**, and §10.2, §10.3, §12.2, §12.3, §13 and §14 follow it where they touch files. §4.3, §9.2 and §9.5 keep "unlink" wording for library removal and old versions, which now means retracting the record that names the blob (§8.5).
+**Baseline:** VTI `main` at `fc157f76` (2026-10-26; vta-service 0.65.0, vta-sdk 0.73.0), read from `/srv/dev/code/seas/verifiable-trust-infrastructure` and abbreviated `VTI/`. OpenVTI Client's pin in `scripts/openvtc/PINS.json` still names an earlier commit (`49f5f1be`) until bumped. Claims about that code carry a path. Everything about the messaging and file layers is design, not measurement. **§5.5 and §8–§9 are written to the upstream `rooms/blobs/*` shape**, and §10.2, §10.3, §12.2, §12.3, §13 and §14 follow it where they touch files. §4.3, §9.2 and §9.5 keep "unlink" wording for library removal and old versions, which now means retracting the record that names the blob (§8.5).
 
 **References** (the `[[…]]` tags follow the plan's header; new ones are added here):
 
@@ -66,7 +66,7 @@ Two upstream frictions are load-bearing and are called out early because they de
 
 ```
  ┌────────────────────────────────────────────────────────────────────────┐
- │ Clients: Keyring wallet · web console · mobile agent · AI agents       │  no keys
+ │ Clients: OpenVTI Client wallet · web console · mobile agent · AI agents       │  no keys
  ├────────────────────────────────────────────────────────────────────────┤
  │ NEW  Messaging client library (profile codec, local store, search idx) │
  ├───────────────────────────────┬────────────────────────────────────────┤
@@ -629,7 +629,7 @@ Phases are prefixed **M** to keep them apart from the plan's R-phases and the S3
 | Q8 | Are record-class prefixes (`e/`, `p/`, `r/`) an acceptable leak, or must every key look the same? | Privacy | M1 key scheme |
 | Q9 | Which conversations need **per-commit anchoring** (high assurance), and who pays for the witness load? | Product / ops | M6 |
 | Q10 | Should read markers and typing indicators exist at all on sealed tiers, given what they leak? | Product / privacy | M1, M2 |
-| Q11 | Does Keyring want messaging at all (plan Q1 is still open), or is the first client the web console / mobile agent? | Product owner | everything client-side |
+| Q11 | Does OpenVTI Client want messaging at all (plan Q1 is still open), or is the first client the web console / mobile agent? | Product owner | everything client-side |
 
 **Risks**
 
@@ -647,7 +647,7 @@ Phases are prefixed **M** to keep them apart from the plan's R-phases and the S3
 - **Upstream (VTI + `dtgwg-trust-tasks-tf`):** feed task, append-mode AAD, `rooms/keys/write`. Specs first, code through a `trust-tasks-rs` bump.
 - **`room-host` / `vtc-service`:** feed fan-out. Blob sessions, the blob-store backends and the GC sweeper exist upstream (§8).
 - **`vta-service`:** feed subscription, per-room watermark and root memory, search index, batched open (`rooms/keys/file-key/0.2` exists).
-- **Client library (new, TypeScript, beside [[ROOMS-TS]]):** messaging profile codec, outbox, local store, library index, chunked crypto (wasm), preview generation. Keyring consumes it through the `vti-client` package the PNM/CNM subtask designs (plan §3.1).
+- **Client library (new, TypeScript, beside [[ROOMS-TS]]):** messaging profile codec, outbox, local store, library index, chunked crypto (wasm), preview generation. OpenVTI Client consumes it through the `vti-client` package the PNM/CNM subtask designs (plan §3.1).
 
 This plan edits neither the rooms plan nor its companions.
 

@@ -6,7 +6,7 @@
 import { setSharedConnectEnabled, setSharedConnectLabelEnabled } from '../module/sharedConnectFlag'
 import {
   endpointHost,
-  KEYRING_TRIGGER_CONFIG,
+  OPENVTI_CLIENT_TRIGGER_CONFIG,
   readTrigger,
   sanitizeLabel,
   SHARED_CONNECT_LABEL_MAX,
@@ -18,7 +18,7 @@ import {
 
 import {
   ENCOUNTER_ID,
-  KEYRING_STYLE_DID,
+  OPENVTI_CLIENT_STYLE_DID,
   MEDIATOR_DID,
   NOW,
   peer2,
@@ -39,11 +39,11 @@ describe('with the developer flag off', () => {
   })
 
   it('leaves the shipped config untouched', () => {
-    expect(KEYRING_TRIGGER_CONFIG.flows?.map((f) => f.flow)).toEqual(['sign-in', 'vta-claim'])
+    expect(OPENVTI_CLIENT_TRIGGER_CONFIG.flows?.map((f) => f.flow)).toEqual(['sign-in', 'vta-claim'])
   })
 
   it('still refuses a did:peer contact for the flows it already knew, with the same words as before', () => {
-    const link = `https://link.trustoverip.org/t#_from=${KEYRING_STYLE_DID}&_id=${ENCOUNTER_ID}&_exp=${NOW + 60}&_type=/vti/flow/sign-in/0.1`
+    const link = `https://link.trustoverip.org/t#_from=${OPENVTI_CLIENT_STYLE_DID}&_id=${ENCOUNTER_ID}&_exp=${NOW + 60}&_type=/vti/flow/sign-in/0.1`
     expect(read(link)).toEqual({ outcome: 'reject', reason: 'unsupported-vid', ui: 'update' })
   })
 })
@@ -55,7 +55,7 @@ describe('with the developer flag on', () => {
     const result = read(sharedConnectLink())
     expect(result).toMatchObject({
       outcome: 'accept',
-      from: KEYRING_STYLE_DID,
+      from: OPENVTI_CLIENT_STYLE_DID,
       id: ENCOUNTER_ID,
       exp: NOW + 600,
       flow: 'shared-connect',
@@ -131,7 +131,7 @@ describe('with the developer flag on', () => {
   })
 
   it('does not change what the other flows accept: a did:peer sign-in is refused for its method', () => {
-    const link = `https://link.trustoverip.org/t#_from=${KEYRING_STYLE_DID}&_id=${ENCOUNTER_ID}&_exp=${NOW + 60}&_type=/vti/flow/sign-in/0.1`
+    const link = `https://link.trustoverip.org/t#_from=${OPENVTI_CLIENT_STYLE_DID}&_id=${ENCOUNTER_ID}&_exp=${NOW + 60}&_type=/vti/flow/sign-in/0.1`
     expect(read(link)).toMatchObject({ outcome: 'reject', reason: 'from-not-allowed' })
   })
 })
@@ -221,7 +221,7 @@ describe('sanitizeLabel', () => {
 describe('choosing the carriage from the inviter document', () => {
   const doc = (services: Record<string, unknown>[]) => ({ verified: true, services: services as never })
 
-  it("reads Keyring's spelling, TSPTransport with a mediator DID, and prefers it to DIDComm", () => {
+  it("reads OpenVTI Client's spelling, TSPTransport with a mediator DID, and prefers it to DIDComm", () => {
     const result = selectService(
       doc([
         { id: '#didcomm', type: 'DIDCommMessaging', serviceEndpoint: { uri: MEDIATOR_DID, accept: ['didcomm/v2'] } },

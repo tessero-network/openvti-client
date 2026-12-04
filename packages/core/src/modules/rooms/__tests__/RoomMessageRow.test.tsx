@@ -47,7 +47,7 @@ const row = (over: Partial<RoomRow> = {}): RoomRow => ({
   roomName: toInertText('Planning'),
   nameFrom: 'community',
   communityDid: LAB,
-  communityName: toInertText('Keyring Lab'),
+  communityName: toInertText('OpenVTI Client Lab'),
   lastActivityAt: new Date('2026-10-30T09:52:00Z'),
   unread: 3,
   lastPost: {
@@ -63,7 +63,7 @@ const offer = (roomId: string, communityDid = LAB): RoomOffer => ({
   roomId,
   roomName: toInertText(roomId === 'kernel' ? 'Kernel notes' : 'Welcome desk'),
   communityDid,
-  communityName: toInertText(communityDid === LAB ? 'Keyring Lab' : 'Test VTC'),
+  communityName: toInertText(communityDid === LAB ? 'OpenVTI Client Lab' : 'Test VTC'),
   tier: 'open',
   verbs: ['read'],
 })
@@ -74,7 +74,7 @@ describe("a room's Messages row", () => {
     const onOpen = jest.fn()
     const tree = show(<RoomMessageRow row={row()} onOpen={onOpen} />)
     expect(tree.getByText('P', { includeHiddenElements: true })).toBeTruthy()
-    expect(tree.getByText('Keyring Lab')).toBeTruthy()
+    expect(tree.getByText('OpenVTI Client Lab')).toBeTruthy()
     expect(tree.getByText('Rooms.RowBy')).toBeTruthy()
     expect(tree.getByTestId(id('MessagesListUnread'))).toHaveTextContent('3')
     const label = tree.getByTestId(id('RoomMessageRow')).props.accessibilityLabel as string
@@ -295,7 +295,7 @@ describe('the words', () => {
       i.t('Rooms.RowPost'),
       i.t('Rooms.RowNoPosts'),
       i.t('Rooms.RowLabel', { room: 'Planning', preview: 'Hi' }),
-      i.t('Rooms.RowLabelIn', { room: 'Planning', community: 'Keyring Lab', preview: 'Hi' }),
+      i.t('Rooms.RowLabelIn', { room: 'Planning', community: 'OpenVTI Client Lab', preview: 'Hi' }),
       i.t('Rooms.OfferWaiting'),
       i.t('Rooms.OfferLook'),
       i.t('Rooms.OfferLookLabel', { room: 'Kernel notes' }),
@@ -303,7 +303,7 @@ describe('the words', () => {
       i.t('Rooms.Hidden', { room: 'Planning' }),
     ]
     for (const words of said) expect(words).not.toMatch(/\{\{|Rooms\./)
-    expect(said[6]).toContain('Keyring Lab')
+    expect(said[6]).toContain('OpenVTI Client Lab')
   })
 
   // "N+" said aloud agrees in number, at 1 too: a window of others' posts mostly retracted or the member's own can

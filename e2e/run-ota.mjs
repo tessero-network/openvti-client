@@ -23,7 +23,7 @@ import { readFileSync, statSync } from "node:fs";
 import { promisify } from "node:util";
 import { byTestId, ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestId } from "./lib/driver.js";
 import { completeOnboarding, openDeveloperScreen, restartApp } from "./lib/flows.js";
-import { makeDriver } from "./lib/keyringRoles.js";
+import { makeDriver } from "./lib/openvtiClientRoles.js";
 import { createRows } from "./lib/rows.js";
 import { crashRolledBack, servedPattern } from "./lib/otaEvidence.js";
 

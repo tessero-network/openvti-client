@@ -9,10 +9,10 @@ in `2026-10-14-al.md` §5); each phase below names what it still waits on.
 
 ## What the gate is for
 
-Five things people use Keyring for today stay end to end, on a device, on
+Five things people use OpenVTI Client for today stay end to end, on a device, on
 every release, whatever else moves down the pyramid:
 
-1. Keyring-to-Keyring vetting (a Keyring applicant vetted by a Keyring vetter).
+1. OpenVTI Client-to-OpenVTI Client vetting (an OpenVTI Client applicant vetted by an OpenVTI Client vetter).
 2. Joining a community (plain join with admin review, and join by vetting).
 3. Connecting an agent on the VTA Farm (one-scan setup, and linking).
 4. The mediator carrying messages between the phone and its agent.
@@ -81,7 +81,7 @@ manifest in the same diff.
 | `relaunch-android` joins `update-android`: link the previous build, join, add the second agent, install the candidate over it, run the after-update rows, force-stop, run the relaunch rows | 15 minutes of identical setup | About 12 min | The relaunch is proven on an app updated in place, with data the previous build wrote. The plain-relaunch case of bifold #336 keeps a Jest guard (`relaunch-keys-fetched-on-use` as a unit test on the use-time key fetch) |
 | `testreq`'s rows and `devices`' three screen rows (`in124`, rename, scan-beside) run on the shared linked phone (§4) | Each paid a fresh onboarding and link for a row about a later screen | Two links and two boots; about 10 min | Nothing; the #306 refusal row keeps its own link, as the refusal is the subject |
 | `lostreq`'s offline error becomes a component test; the device row runs nightly, not per release | The row asserts the app's words when the host is cut; the recorded-then-lost case is already `joinLostRequest.test.tsx` | 10 min per gate | The device row still exists, once a night |
-| `p2` runs nightly, not per release | Keyring as vetter is proven per release by `kk`; `p2` adds cross-implementation interop with the TUI applicant, which broke last on upstream skew, not on Keyring | 6 min | Interop is checked daily instead of per pin |
+| `p2` runs nightly, not per release | OpenVTI Client as vetter is proven per release by `kk`; `p2` adds cross-implementation interop with the TUI applicant, which broke last on upstream skew, not on OpenVTI Client | 6 min | Interop is checked daily instead of per pin |
 | Everything else keeps its leg | `kk`, `p1`, `agents`, `waiting`, both smokes, both updates, `linkfail`, `pnmlink` each own a boundary | | |
 
 Not eliminated: no leg is a strict subset of another. The overlaps are in
@@ -155,14 +155,14 @@ port range. Legs of one lane run one after another; lanes run side by side.
 | Lane | Machine | Identity | Runners | Legs |
 |---|---|---|---|---|
 | mac | the MacBook | the gate's | prague (main), uiux (A), openvtc (B), the community's agent | iOS: `kk`, `smoke-ios`, `update-ios`; Android: `agents` (needs all three runners), `waiting`, `p1`, `update-android` (merged; needs B and the community's admin credential), `devices`' refusal row (it links to the community's agent and cleans its keys) |
-| mini | the Mac mini | `keyring-mini-gate`, generated on the mini (file session store) | `keyring-runner-mini1`, its own main runner, and nothing else | Android only: `smoke-android`, `testreq`; `linkwait` and `linkresume` until item 11 moves them to ci; `devices`' screen rows once item 7 splits them off; `lostreq`'s nightly twin only if it needs no community credential; the layout sweep |
-| ci | GitHub runners | `keyring-ci-gate` | its own main runner (an existing runner's DID serves as `linkfail`'s approver, with no admin on it) | `linkwait` (merged), `linkfail`, `pnmlink`, `testreq`'s twin when the shared phone is not available |
+| mini | the Mac mini | `openvti-client-mini-gate`, generated on the mini (file session store) | `openvti-client-runner-mini1`, its own main runner, and nothing else | Android only: `smoke-android`, `testreq`; `linkwait` and `linkresume` until item 11 moves them to ci; `devices`' screen rows once item 7 splits them off; `lostreq`'s nightly twin only if it needs no community credential; the layout sweep |
+| ci | GitHub runners | `openvti-client-ci-gate` | its own main runner (an existing runner's DID serves as `linkfail`'s approver, with no admin on it) | `linkwait` (merged), `linkfail`, `pnmlink`, `testreq`'s twin when the shared phone is not available |
 
 Two lanes on one runner collide on its ACL and its rate limit (the
 coordinator's rule of 14 October), so the mini and ci lanes need runner VTAs
 of their own on the Farm: two more "main" runners, and nothing else, since
 only the mac lane's legs need A, B or the community's agent. The mini's runner
-exists (`keyring-runner-mini1`, vta-service 0.60), with `keyring-mini-gate` a
+exists (`openvti-client-runner-mini1`, vta-service 0.60), with `openvti-client-mini-gate` a
 super admin on it and nowhere else; the ci lane's is still to be created
 (item 11). Until both exist, two lanes share the Farm by turns (ci runs while
 the Mac is idle), which is the ordering the coordinator set.
@@ -225,10 +225,10 @@ Google's guidance is 70/20/10 (unit, integration, end to end) or 80/15/5,
 with large tests flaky at 14% against 0.5% for small ones and the Android
 emulator the flakiest tool it measured; React Native's own guidance is to
 keep end-to-end tests for "the vital parts of your app" and use "faster JS
-tests for the non-vital parts" (sources in `2026-10-14-al.md` §4). Keyring's
+tests for the non-vital parts" (sources in `2026-10-14-al.md` §4). OpenVTI Client's
 unit and component layer already exists (bifold core: 406 test files, 205 of
 them in the trust-tasks module; the app: 62 files, 325 tests; the harness:
-47 node tests), and upstream's own SDK already judges Keyring's vetting card
+47 node tests), and upstream's own SDK already judges OpenVTI Client's vetting card
 and statement in CI (`vti-conformance.yaml`). What moves:
 
 **Component tests (React Native Testing Library, Jest), per pull request.**
@@ -332,7 +332,7 @@ runners; `gate.sh run --lanes mac,mini,ci` scheduling by `needs` and runner
 set; one report across lanes.
 *Done when* one pin's full gate completes in 75 minutes or less across three
 lanes with the same rows as a Mac-only run, three times.
-**Waits on** the ci lane's runner VTA (item 11); the mini's (`keyring-runner-mini1`) exists, with its identity live.
+**Waits on** the ci lane's runner VTA (item 11); the mini's (`openvti-client-runner-mini1`) exists, with its identity live.
 
 **Phase 4: down the pyramid.** The component tests in §7, each landing with
 its device twin kept for two releases; the timer tests; the VTA contract
@@ -356,7 +356,7 @@ lane; "app" is whichever application lane the coordinator assigns.
 
 | # | Change | Owner | Depends on |
 |---|---|---|---|
-| 1 | The CI cleanup deletes the phone key the link driver keeps (`keys_since` in CI covers `keyring-admin` keys made after the leg start) | harness | nothing |
+| 1 | The CI cleanup deletes the phone key the link driver keeps (`keys_since` in CI covers `openvti-client-admin` keys made after the leg start) | harness | nothing |
 | 2 | Phase 0: a `step` helper writing `steps.tsv` in every leg, per-step time in `gate.sh report`, the coverage manifest generator with its committed manifest, the flakiness ledger over `runs/*/summary.json`, each with a node test | harness | nothing |
 | 3 | `E2E_CLOCKS=short`: the switch read by bifold's clock constants, the Developer screen showing the effective values under testIDs, the unit tests pinning the real durations and the background pause; `test-builds.yml` sets it | app, then harness for the workflow line | nothing |
 | 4 | `linkwait` reads the effective clocks from the Developer screen; `linkresume`'s cases join it; the nightly real-clock run in the watcher's schedule | harness | 3 built |

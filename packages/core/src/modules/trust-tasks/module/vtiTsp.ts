@@ -421,7 +421,7 @@ function nextRecord(
   }
 }
 
-const RECORD_TYPE = 'keyring/tsp-peer-revision'
+const RECORD_TYPE = 'openvti-client/tsp-peer-revision'
 
 /**
  * Survives a restart. Read by the reply rule (answer a peer in the version it

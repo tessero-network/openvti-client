@@ -304,7 +304,7 @@ const VtiVetting: React.FC<VtiVettingProps> = ({ config }) => {
   }, [ticketLink, application, communityDid])
 
   // Step 2's own "Scan": a ticket that comes back from it is asked with at
-  // once, as a scan acts elsewhere in Keyring. A pasted link still waits for
+  // once, as a scan acts elsewhere in OpenVTI Client. A pasted link still waits for
   // "Use this link" (TestFlight 236).
   const scanAsked = useRef(false)
   const onScanTicket = useCallback(() => {
@@ -1619,7 +1619,7 @@ const VtiVetting: React.FC<VtiVettingProps> = ({ config }) => {
       ) : null}
       {/* Advisory, as the spec makes the eligibility check: the step goes on,
           but the person is told this vetter could not be confirmed, and why
-          (keyring-bifold#125). A legacy acceptance is logged, never shown. */}
+          (openvti-client-bifold#125). A legacy acceptance is logged, never shown. */}
       <EligibilityNote request={r} style={styles.label} />
       <DidDetails did={r.vetterDid} testIdStem={VtiVettingIds.requestVetter} />
       {/* The identity this person is vetted as: the one the vetter and the
@@ -1715,7 +1715,7 @@ const VtiVetting: React.FC<VtiVettingProps> = ({ config }) => {
   return (
     // Which step the page is on, for whoever drives it: the step text says
     // "Step 4 of 5", which cannot tell "waiting for the statement" from a
-    // screen that moved on (openvtc interop harness, keyring-wallet#150).
+    // screen that moved on (openvtc interop harness, openvti-client-wallet#150).
     <SafeAreaView
       style={styles.container}
       edges={['left', 'right']}

@@ -1,5 +1,5 @@
 /**
- * A document from the other side that was refused unread (keyring-bifold#128):
+ * A document from the other side that was refused unread (openvti-client-bifold#128):
  * its proof, issuer or type did not hold, so nothing it said was acted on. The
  * request's status stays where it was; this says why the step has not moved.
  *

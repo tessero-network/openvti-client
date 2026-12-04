@@ -30,7 +30,7 @@ export interface VtaLink {
    * The Farm this agent was claimed from (`vta-claim`), and the did:key the
    * phone claimed it with: the Farm's sign-in binding for the person's account
    * there (vtafarm-api c437bfbb walletauth, `mobile_connections.admin_did`),
-   * which Keyring signs in to the Farm with. Once the swap onto the long-term
+   * which OpenVTI Client signs in to the Farm with. Once the swap onto the long-term
    * key settles, the claim key is off the agent's access list and no longer
    * administers it; it only signs in to the Farm, and nothing on the phone
    * deletes it. Absent for an agent linked any other way, or claimed before
@@ -96,11 +96,11 @@ import type { AgentLabel } from './agentLabel'
  * inside it and writes once (vtaAgent `changeLink`); so does taking a link out, or a change that read the link before
  * would write it back.
  */
-export const vtaLinkLockKey = (vtaDid: string): string => `keyring/vta-link:${vtaDid}`
+export const vtaLinkLockKey = (vtaDid: string): string => `openvti-client/vta-link:${vtaDid}`
 
-const RECORD_TYPE = 'keyring.vta-link'
+const RECORD_TYPE = 'openvti-client.vta-link'
 /** Which agent is current: one record, its DID. */
-const CURRENT_TYPE = 'keyring.vta-link.current'
+const CURRENT_TYPE = 'openvti-client.vta-link.current'
 
 const oldestFirst = (a: VtaLink, b: VtaLink) => String(a.linkedAt).localeCompare(String(b.linkedAt))
 

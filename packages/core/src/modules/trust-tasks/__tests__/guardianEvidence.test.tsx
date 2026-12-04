@@ -275,7 +275,7 @@ const expectPage = (
 ) => expect(tree.getByTestId(testIdWithKey(pageIdOf(kind, personId)))).toBeTruthy()
 
 /**
- * Row E (Alberto, 11-16): an approver's state card shows one line until Details opens what Keyring checked. Rows that
+ * Row E (Alberto, 11-16): an approver's state card shows one line until Details opens what OpenVTI Client checked. Rows that
  * read the checks open it first; with no card, or the state-verified switch off, there is nothing to open.
  */
 const openDetails = async (tree: { queryByTestId: (testId: string) => unknown }, did: string = JORDAN) => {
@@ -518,9 +518,9 @@ describe("on the person's phone: the card names this phone's OWN ward code (K1 t
     await setStateWard(own.agent, OTHER)
     await unsetStateWard(own.agent)
     // The real write: an empty ward kept, not no record.
-    expect(own.rows.filter((r) => r.tags.recordType === 'keyring.sedi-state-ward').map((r) => r.content.ward)).toEqual([
-      '',
-    ])
+    expect(
+      own.rows.filter((r) => r.tags.recordType === 'openvti-client.sedi-state-ward').map((r) => r.content.ward)
+    ).toEqual([''])
     ownCode(own, SAM)
     own.ask()
     await handleGuardianEvidence(own.agent, own.service, documentOf(card('G-ok')), context)

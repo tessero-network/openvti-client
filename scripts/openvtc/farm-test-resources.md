@@ -1,6 +1,6 @@
-# Keyring's test resources on the VTA Farm
+# OpenVTI Client's test resources on the VTA Farm
 
-What Keyring's harness runs against on the VTA Farm, so that a run can name
+What OpenVTI Client's harness runs against on the VTA Farm, so that a run can name
 what it used and nobody "fixes" a resource that is deliberately odd. **Public
 identifiers only.** Admin keys live in `pnm` profiles and credential files on the
 machine that runs the harness, never here.
@@ -24,14 +24,14 @@ under new `pnm` slugs (`farm2-*`). What the old ones held is kept read-only in
 
 | VTA | DID | `pnm` slug | Used by | REST |
 |---|---|---|---|---|
-| `keyring-runner-prague` | `did:webvh:QmVqeyPbHZ5kVdtusmwvphWqGUVFsy17YQgpBNoVDFUxUi:dids.ic3.dev:keyring-runner-prague-vta` | `farm2-runner-prague` | the Prague / VTI harness | `https://vta-keyring-runner-prague.ic3.dev` |
-| `keyring-runner-uiux` | `did:webvh:QmXoLDBV3PcHkwMXXMWsjhZvPeadTTM4Dc8vgBf9oFi6ji:dids.ic3.dev:keyring-runner-uiux-vta` | `farm2-runner-uiux` | the UI/UX harness | `https://vta-keyring-runner-uiux.ic3.dev` |
-| `keyring-runner-openvtc` | `did:webvh:QmPxMQ5zvDFJfNMV4trXSz8xaBZwK53reRwWVmui9zw8fA:dids.ic3.dev:keyring-runner-openvtc-vta` | `farm2-runner-openvtc` | the openvtc TUI in the interop harness | `https://vta-keyring-runner-openvtc.ic3.dev` |
+| `openvti-client-runner-prague` | `did:webvh:QmVqeyPbHZ5kVdtusmwvphWqGUVFsy17YQgpBNoVDFUxUi:dids.ic3.dev:keyring-runner-prague-vta` | `farm2-runner-prague` | the Prague / VTI harness | `https://vta-keyring-runner-prague.ic3.dev` |
+| `openvti-client-runner-uiux` | `did:webvh:QmXoLDBV3PcHkwMXXMWsjhZvPeadTTM4Dc8vgBf9oFi6ji:dids.ic3.dev:keyring-runner-uiux-vta` | `farm2-runner-uiux` | the UI/UX harness | `https://vta-keyring-runner-uiux.ic3.dev` |
+| `openvti-client-runner-openvtc` | `did:webvh:QmPxMQ5zvDFJfNMV4trXSz8xaBZwK53reRwWVmui9zw8fA:dids.ic3.dev:keyring-runner-openvtc-vta` | `farm2-runner-openvtc` | the openvtc TUI in the interop harness | `https://vta-keyring-runner-openvtc.ic3.dev` |
 
 All three have the Farm's DID host (`dids.ic3.dev`) registered. The spare
-`keyring-runner` and the no-DID-host runner were not recreated.
+`openvti-client-runner` and the no-DID-host runner were not recreated.
 
-**The no-DID-host runner (keyring-bifold#79's live target) is gone with the
+**The no-DID-host runner (openvti-client-bifold#79's live target) is gone with the
 reset.** Recreate it, then remove its `control` server
 (`did-mgmt servers delete control`), before the next check that needs an agent
 with nowhere to publish.
@@ -69,7 +69,7 @@ only once the new community's DID and REST base replace them here.
 
 | VTC | DID | REST | Admission | Mediator |
 |---|---|---|---|---|
-| `keyring-test-vtc` (published name *Keyring Lab Community*) | `did:webvh:QmdervYcngPtJnKGuZSzH2tvDe8q274cty8324G4finFnV:dids-keyring-stack.ic3.dev:keyring-test-vtc` | `https://vtc-keyring-test.ic3.dev/v1` | **one vetter's statement** (it also publishes an invitation criterion, which does not admit on its own — see below) | its stack's own (`keyring-stack-mediator`), so a runner reaches it **across mediators** |
+| `keyring-test-vtc` (published name *OpenVTI Client Lab Community*) | `did:webvh:QmdervYcngPtJnKGuZSzH2tvDe8q274cty8324G4finFnV:dids-keyring-stack.ic3.dev:keyring-test-vtc` | `https://vtc-keyring-test.ic3.dev/v1` | **one vetter's statement** (it also publishes an invitation criterion, which does not admit on its own — see below) | its stack's own (`keyring-stack-mediator`), so a runner reaches it **across mediators** |
 
 **An invitation does not admit to `keyring-test-vtc`.** It publishes two
 criteria, `invited-member` and `vetted-member`. On VTI a community that
@@ -135,13 +135,13 @@ covered by one from-scratch setup per openvtc version bump
 fixture).
 
 **The Farm fixture below was lost in the 2026-09-29 reset** and has to be
-set up again on the new `keyring-runner-openvtc` (one `setup-fixture.mjs` run).
+set up again on the new `openvti-client-runner-openvtc` (one `setup-fixture.mjs` run).
 The rest of this section is the record of the old one.
 
-The fixture lived on `keyring-runner-openvtc`. It was on
-`keyring-runner-prague` for the first hour (06:03–06:15Z, 2026-09-25), before
+The fixture lived on `openvti-client-runner-openvtc`. It was on
+`openvti-client-runner-prague` for the first hour (06:03–06:15Z, 2026-09-25), before
 this runner existed, and was removed from there completely: the persona DID
-`…:pattern-useful`, the contexts `openvtc` and `openvtc/keyring-harness-vetter`,
+`…:pattern-useful`, the contexts `openvtc` and `openvtc/openvti-client-harness-vetter`,
 and the ACL entry. An invitation issued to `…:pattern-useful` stays unused on
 `keyring-test-vtc` until it expires on 2026-10-25.
 
@@ -149,11 +149,11 @@ and the ACL entry. An invitation issued to `…:pattern-useful` stays unused on
 
 - **On `farm-runner-openvtc`:**
   - the trust context `openvtc` (`OpenVTC`), and the persona's context
-    `openvtc/keyring-harness-vetter`;
+    `openvtc/openvti-client-harness-vetter`;
   - one ACL entry, role `admin`, label `openvtc`: the TUI's long-lived key,
     which the wizard rotated to from its one-hour setup key, with
     `persona-holder`;
-  - the TUI's persona, *Keyring Harness Vetter*, minted by the TUI at 06:18Z:
+  - the TUI's persona, *OpenVTI Client Harness Vetter*, minted by the TUI at 06:18Z:
     `did:webvh:QmebJi2vMYhdevi3y2hLRD8yEyEcXu7MHRG5RAYn6z8v5T:dids.ic3.dev:diagram-process`.
     An invitation for it to `keyring-test-vtc` was issued at 06:18Z (valid until
     2026-10-25). Its join did not reach the community: openvtc sends a join over
@@ -174,7 +174,7 @@ and any applicant ACL entries on the runners.
 ```sh
 L=scripts/openvtc/pnm-locked
 $L --vta farm-runner-openvtc did-mgmt dids delete did:webvh:QmebJi2vMYhdevi3y2hLRD8yEyEcXu7MHRG5RAYn6z8v5T:dids.ic3.dev:diagram-process
-$L --vta farm-runner-openvtc contexts delete -y openvtc/keyring-harness-vetter
+$L --vta farm-runner-openvtc contexts delete -y openvtc/openvti-client-harness-vetter
 $L --vta farm-runner-openvtc contexts delete -y openvtc    # also removes the openvtc ACL entry
 security delete-generic-password -s openvtc -a harness-vetter-ed13d29
 rm -rf ~/vti-stack/openvtc-harness
@@ -234,12 +234,12 @@ a `429` (`limiter: unauth`, with `Retry-After`). Run one at a time.
 **What exists** (2026-09-25, openvtc `ed13d29`; created on the lab at VTI
 `a96fe02f` and carried through the upgrade):
 
-- **On `bob`:** the contexts `openvtc` and `openvtc/keyring-harness-vetter`,
+- **On `bob`:** the contexts `openvtc` and `openvtc/openvti-client-harness-vetter`,
   the TUI's admin key (label `openvtc`), and two personas:
   - `did:webvh:Qmb97Mk6YoB95cLBxeX2zJ8LoKQh6ypipgMpKJB6DeuPW1:keyring-vti-dids.ngrok.app:hope-recycle`
     ("Harness Vetter Two"), **the vetter the runs use**;
   - `did:webvh:Qma92JAy69UxYmcc7dwDhX1Gpk3mFaSfWTrJXFrmYKrNqS:keyring-vti-dids.ngrok.app:draft-ugly`
-    ("Keyring Harness Vetter"), **unusable**: see below.
+    ("OpenVTI Client Harness Vetter"), **unusable**: see below.
 - **In the lab community `keyring-vti-vtc`:** `hope-recycle` is a member,
   joined by invitation during an announced criteria window
   (06:53:03–06:53:58Z, restore verified), and holds a vetter grant
@@ -257,7 +257,7 @@ a `429` (`limiter: unauth`, with `Retry-After`). Run one at a time.
   `divide-leaf`, 09:22Z) stays open: the phone that made it was reinstalled, so
   nobody holds the persona to withdraw it, and an admin cannot decide a
   Deferred request (VTI-Q25). The phone had shown "Your agent didn't answer"
-  for that submit (keyring-bifold deadline sweep, 2026-09-25).
+  for that submit (openvti-client-bifold deadline sweep, 2026-09-25).
   Tickets `39TA-2HT0` and `6DBZ-4P55` are live and unused (1 use each, until
   2026-10-09), left by runs that failed on the harness's side.
 - **On this Mac:** `~/vti-stack/openvtc-harness-lab/` (profile
@@ -274,6 +274,6 @@ restores `vetted-member` from `~/vti-stack/criterion.json` and checks the digest
 (Tickets view, `d`), have both personas leave the community (`draft-ugly`
 cannot leave from the TUI, which holds it as Pending, so an admin removes it),
 then on `bob`: `dids delete` both personas, `contexts delete -y
-openvtc/keyring-harness-vetter`, `contexts delete -y openvtc`; on the Mac,
+openvtc/openvti-client-harness-vetter`, `contexts delete -y openvtc`; on the Mac,
 `security delete-generic-password -s openvtc -a harness-vetter-lab` and remove
 the directory.

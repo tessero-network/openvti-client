@@ -20,7 +20,7 @@ import { ROOMS_LEFT_EVENT } from './useMyRooms'
 import { refreshRoomRows } from './useRoomRows'
 
 /** Where the community's records are kept (VtiCommunityStore). */
-const COMMUNITY_RECORDS = 'keyring/vti-community'
+const COMMUNITY_RECORDS = 'openvti-client/vti-community'
 
 type Json = Record<string, unknown>
 

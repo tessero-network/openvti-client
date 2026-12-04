@@ -1,4 +1,4 @@
-# PNM and CNM in Keyring — Phased Plan
+# PNM and CNM in OpenVTI Client — Phased Plan
 
 **Status:** Draft for discussion. Not a commitment to implement.
 **Scope:** a new bifold package (`vti-client`, per parent §5.2) plus the RN edges it needs; no change to the VRC/witness stack except where §6 says so.
@@ -18,8 +18,8 @@
 
 ## 1. What this adds, and why it has its own critical path
 
-The parent plan makes Keyring **speak the ecosystem's transport and operation
-layers**. This document makes Keyring **do what a person wants a personal agent
+The parent plan makes OpenVTI Client **speak the ecosystem's transport and operation
+layers**. This document makes OpenVTI Client **do what a person wants a personal agent
 to do**: approve or refuse what an agent is about to do on their behalf, hold an
 authenticated session with a VTA, manage credentials and secrets, exchange a
 relationship credential with a peer, and join a community.
@@ -163,8 +163,8 @@ each of these has a documented way to fail silently:
   member is exactly what is in dispute when the error fires.
 
   **The other DIDComm binding answers the same question in the opposite way,
-  and Keyring runs both.** The framework's DIDComm **v1** binding carries
-  Keyring's legacy VRC/witness stack, which the parent plan requires to keep
+  and OpenVTI Client runs both.** The framework's DIDComm **v1** binding carries
+  OpenVTI Client's legacy VRC/witness stack, which the parent plan requires to keep
   running alongside v2 and TSP. It cannot represent a `urn:uuid:` correlator at
   all — Credo enforces RFC 0008's id shape — so its 0.2 rule is that an
   unrepresentable `threadId`, `parentThreadId`, or fallback `id` is **omitted,
@@ -185,9 +185,9 @@ is finer than "TSP is off":
 | Crate | TSP at Cypress | Source |
 |---|---|---|
 | `vta-sdk` | **off** by default | `vta-sdk/Cargo.toml` (no `default` key) |
-| **`vta-service`** | **OFF** by default | `default = ["setup","keyring","rest","didcomm","cli-synthesis"]` |
-| `pnm-cli` | **on** — but its own comment scopes it to "**Trust Spanning Protocol probe in `pnm health`**" | `pnm-cli/Cargo.toml`, `default = ["keyring","tsp"]` |
-| `cnm-cli` | **off** | `cnm-cli/Cargo.toml`, `default = ["keyring"]` |
+| **`vta-service`** | **OFF** by default | `default = ["setup","openvti-client","rest","didcomm","cli-synthesis"]` |
+| `pnm-cli` | **on** — but its own comment scopes it to "**Trust Spanning Protocol probe in `pnm health`**" | `pnm-cli/Cargo.toml`, `default = ["openvti-client","tsp"]` |
+| `cnm-cli` | **off** | `cnm-cli/Cargo.toml`, `default = ["openvti-client"]` |
 | `vtc-service` | on, **receive-side only** until "Phase B" | `vtc-service/Cargo.toml` |
 | `vta-mobile-core` | on | `vta-mobile-core/Cargo.toml:75-79` |
 
@@ -254,8 +254,8 @@ So the consent half retains an out-of-band step; it is approver-set membership,
 not an account. P1 must say so in its runbook rather than promising
 zero-configuration for both.
 
-**This is the cheapest useful thing Keyring can be, and it is also the most
-valuable** — it is the parent plan's Phase E demo ("Keyring buzzes… deny → it
+**This is the cheapest useful thing OpenVTI Client can be, and it is also the most
+valuable** — it is the parent plan's Phase E demo ("OpenVTI Client buzzes… deny → it
 never happens") reachable without solving enrolment. §6 therefore makes the
 approver **P1**, ahead of enrolment.
 
@@ -301,7 +301,7 @@ first: *"a VTC cannot exist without a VTA to mint its identity"*
 
 ### 3.1 The decision
 
-**Keyring's PNM client is `@openvtc/pnm-core`'s protocol layers made
+**OpenVTI Client's PNM client is `@openvtc/pnm-core`'s protocol layers made
 runtime-agnostic, with React Native implementations of its platform seams,
 consumed through a new `vti-client` bifold package.**
 
@@ -397,10 +397,10 @@ narrow, isolated, and mostly already behind an interface:
 
 | Coupling | Where | RN answer | Size |
 |---|---|---|---|
-| `crypto.subtle.digest` (SHA-256) | `trust-tasks/canonical.ts:114`, `did/verification-method.ts:40` | `@noble/hashes`. **Keyring already polyfills `subtle.digest`** (parent ref-03c), so these two may already run unmodified — measure, don't assume | trivial |
+| `crypto.subtle.digest` (SHA-256) | `trust-tasks/canonical.ts:114`, `did/verification-method.ts:40` | `@noble/hashes`. **OpenVTI Client already polyfills `subtle.digest`** (parent ref-03c), so these two may already run unmodified — measure, don't assume | trivial |
 | `globalThis.crypto.randomUUID` / `getRandomValues` | 8 sites incl. `vta/trust-task.ts:52` | `react-native-get-random-values` + a `randomUUID` shim | trivial |
 | `KVStore` → `IndexedDBKVStore` | `store/kv-store.ts` | already a **clean 4-method interface** with an in-memory sibling; add an RN backend | small |
-| `navigator.credentials` / WebAuthn | `webauthn/*`, `store/{holder-identity,approver-prf-wrap}.ts` | genuinely browser-bound, and already a **separate export path** (`"./webauthn"`). Keyring substitutes Secure Enclave / StrongBox — §6 P1 | medium, **and it is our differentiator** |
+| `navigator.credentials` / WebAuthn | `webauthn/*`, `store/{holder-identity,approver-prf-wrap}.ts` | genuinely browser-bound, and already a **separate export path** (`"./webauthn"`). OpenVTI Client substitutes Secure Enclave / StrongBox — §6 P1 | medium, **and it is our differentiator** |
 | `cbor-x` | `provision/open.ts` only (one `Decoder`) | one import; swap or shim if Hermes objects | small |
 | `chrome.*` | **none** — one mention, in a comment | — | — |
 
@@ -410,7 +410,7 @@ ships 28 Node-runnable `.mjs` tests, which is our conformance idiom, and
 `src/vta/smoke.ts` (528 lines) is an offline in-memory wire-construction suite —
 a ready-made Hermes-vs-Node identity probe (§6 P0).
 
-Keyring's side is likewise mostly present: `jcsCanonicalize` (RFC 8785) is
+OpenVTI Client's side is likewise mostly present: `jcsCanonicalize` (RFC 8785) is
 exported from `@bifold/vrc-contexts` (`src/index.ts:46-48`),
 `@noble/{curves,hashes}` are vendored and Hermes-proven, and
 `@react-native-firebase/messaging` is already a dependency
@@ -507,7 +507,7 @@ authorizes it — while every signature still verified."
 > and why a surface that rendered the payload instead would be confidently
 > misinforming the person it was asking.
 
-So Keyring's consent card renders the VTA's `effects`, never the requester's
+So OpenVTI Client's consent card renders the VTA's `effects`, never the requester's
 payload, and never renders anything from an unverified signer. Server-side this
 is enforced too: the approver identity is taken **from the verified proof, never
 from the session** (`vta-service/src/trust_tasks/task_consent.rs:122-143`) — a
@@ -519,7 +519,7 @@ bytes** (`vta-mobile-core/src/consent.rs:79-96`). Slicing the *encoded*
 multibase string instead leaves ~17.6 bits of entropy where the operator
 believes ~35. Match the decoded-bytes behaviour, and cover it with a fixture.
 
-### 4.3 Persist-before-ack — an open upstream defect Keyring can fix
+### 4.3 Persist-before-ack — an open upstream defect OpenVTI Client can fix
 
 [[PLUGIN-GUIDE]] documents an open defect against its own rule R1.6:
 
@@ -677,7 +677,7 @@ defining the computation from first principles.
 **#18 is still open, but the obligation on us is not waiting for it.** The
 credential *schema* — where `taskDigestMultibase` is defined — lands with #18.
 The *holder's* duty is already normative and already in our pin, stated by the
-merged `witness/session/submit/0.1` specification for exactly the case Keyring
+merged `witness/session/submit/0.1` specification for exactly the case OpenVTI Client
 cares about:
 
 > A holder later presenting that VWC as proof the witnessing occurred **MUST**
@@ -766,10 +766,10 @@ not a preference we can design around:
   through that family, so approvals-management inherits the tier.
 - **`vta/seeds/*` is admin**, one tier lower.
 
-**This plan's position: Keyring holds super-admin only for a VTA the user
+**This plan's position: OpenVTI Client holds super-admin only for a VTA the user
 personally owns, and the surfaces that need it are gated on that.** The PNM
 persona *is* a personal VTA's owner, so the tier is not a privilege escalation
-in that deployment — it is the deployment. But it does not generalise: a Keyring
+in that deployment — it is the deployment. But it does not generalise: an OpenVTI Client
 enrolled as one device among many on somebody else's VTA should not be offering
 these screens.
 
@@ -788,7 +788,7 @@ it gets expensive (§9 Q9):
    somebody else runs? Store the answer locally beside the session. It is **not
    a security boundary** — the VTA authorizes every call regardless, and a user
    who lies to their own wallet gains nothing they did not already hold — it is
-   a scoping input for what Keyring *offers*.
+   a scoping input for what OpenVTI Client *offers*.
 2. **Default to "somebody else's" when unanswered**, so the consequential
    surfaces are opt-in rather than opt-out.
 3. **Reads follow the claim alone** — approvals and approver sets, seed list,
@@ -854,7 +854,7 @@ lose a backup silently:
   is Argon2id KDF + AES-256-GCM, and the descriptor pattern is "*transport*, not
   *encryption*". A wallet that re-wraps the bundle in its own scheme produces a
   file the operator's CLI cannot restore.
-- **REST-only means the fallback ladder does not apply.** A Keyring that has
+- **REST-only means the fallback ladder does not apply.** An OpenVTI Client that has
   negotiated DIDComm or TSP still needs a reachable REST base URL for the blob
   leg alone. Where it has none, backup is unavailable and must say so, rather
   than appearing to work through a transport that cannot carry it.
@@ -863,7 +863,7 @@ lose a backup silently:
 
 ## 5. Relationship credentials — what exists, and what we would be building
 
-The demo we want is **a Keyring wallet and a CLI exchanging VRCs**. The
+The demo we want is **an OpenVTI Client wallet and a CLI exchanging VRCs**. The
 ecosystem has two unrelated things under that name, and the difference decides
 the phase.
 
@@ -911,7 +911,7 @@ generated, so nothing breaks, but **new work targets 0.2** — and any phase tha
 touches this family must read the registry and the VTI implementation, because
 they disagree today.
 
-**This is not a peer-to-peer exchange**, and it is not what Keyring's VRC module
+**This is not a peer-to-peer exchange**, and it is not what OpenVTI Client's VRC module
 does. It is a community-custodial edge registry.
 
 ### 5.2 The peer-to-peer exchange exists — in the `openvtc` CLI, not in VTI
@@ -957,7 +957,7 @@ pre-Trust-Task bespoke protocol.**
    `setup` and `health` (`openvtc/src/cli.rs:36-44`); everything else is a
    ratatui TUI driven through `state_handler/relationship_actions.rs` (2124
    lines). So the three-phase handshake cannot be scripted from a terminal
-   today, in either CLI. An automated Keyring↔CLI interop test has **no
+   today, in either CLI. An automated OpenVTI Client↔CLI interop test has **no
    counterparty it can drive** — which is why P4 carries a prerequisite
    contribution rather than an assumption.
 
@@ -969,7 +969,7 @@ pre-Trust-Task bespoke protocol.**
    `Relationships`/`Vrcs` stores). Headless subcommands are a thin dispatcher
    over code that already runs without a terminal, not a port.
 3. **The credential is not the problem; the protocol is.** `openvtc` carries
-   `dtg_credentials::DTGCredential` (`Cargo.toml:40`, crate 0.2), and Keyring's
+   `dtg_credentials::DTGCredential` (`Cargo.toml:40`, crate 0.2), and OpenVTI Client's
    VRCs already use the `DTGCredential` base type and `firstperson.network`
    contexts (`bifold/packages/vrc-contexts/src/{relationshipContext,
    witnessedExchangeContext}.ts`). Interop is a protocol and canonicalization
@@ -985,7 +985,7 @@ pre-Trust-Task bespoke protocol.**
    `packages/tsp-js/src/cesr/wire.ts:105-107` with no reader or writer).
    True at that pin only: under TSP Rev 3 those markers are load-bearing and a
    peer enforcing §7.2.2 drops what an unrelated VID sends — see
-   [`tsp_rev3_subtask.md`](../keyring-on-the-vta-farm/tsp_rev3_subtask.md) §3.4.
+   [`tsp_rev3_subtask.md`](../openvti-client-on-the-vta-farm/tsp_rev3_subtask.md) §3.4.
    **Namespace note:** the framework editor settled ours as **`vrc/relationships/*`
    — plural**, matching `vtc/relationships/*`, with `witness/` staying top-level
    ([#173](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues/173), 2026-08-14).
@@ -1048,7 +1048,7 @@ enumerated in the rung's README against §3.3's table.
 
 ### P1 — The approver (`ref-11-approver`)
 
-**Keyring becomes useful with no VTA account.** Per §2.4, a device answering
+**OpenVTI Client becomes useful with no VTA account.** Per §2.4, a device answering
 only the three ceremony tasks needs no ACL entry and no token. Inbound
 `task-consent/request/0.1` or `auth/step-up/approve-request/0.2` over an
 authcrypt DIDComm session → verify the request's own DI proof against a
@@ -1059,7 +1059,7 @@ gated on Secure Enclave / StrongBox → signed `task-consent/decision/0.1` or
 Note what must be built rather than adopted: **there is no SDK client helper for
 `task-consent/decision/0.1`** — it is server-side only at this tag, and
 `vta-mobile-core/src/consent.rs` is the reference implementation. The inbound
-`*/request` types are VTA-produced and therefore absent from `ALL_URIS`; Keyring
+`*/request` types are VTA-produced and therefore absent from `ALL_URIS`; OpenVTI Client
 must parse them.
 
 Two deliverables here are ours specifically:
@@ -1067,7 +1067,7 @@ Two deliverables here are ours specifically:
 - **Durable-then-ack** (§4.3) — the inbound body is persisted before the
   mediator is acknowledged. The fix the extension cannot make alone.
 - **Hardware-attested decisions** — where the browser wallet gates on WebAuthn
-  PRF, Keyring gates on Secure Enclave / StrongBox. Note that
+  PRF, OpenVTI Client gates on Secure Enclave / StrongBox. Note that
   `device/register`'s `attestation` and `keyCustody` fields are *"accepted but
   not yet acted on"* server-side (`vta-service/src/trust_tasks/device.rs:40-41`),
   so at Cypress this is evidence we carry, not a gate the VTA enforces — a
@@ -1076,10 +1076,10 @@ Two deliverables here are ours specifically:
 Push completes the loop: `push/register/0.2` to the gateway, `device/set-wake/0.2`
 to convey the opaque `WakeHandle` to the VTA, contentless wake-ups triggering a
 mediator pickup ([[MOBILE-ARCH]] §4.8, whose instruction is that "a new client
-should target the gateway model directly"). Keyring already has
+should target the gateway model directly"). OpenVTI Client already has
 `@react-native-firebase/messaging`.
 
-**Done when:** a VTA-initiated privileged operation wakes a backgrounded Keyring
+**Done when:** a VTA-initiated privileged operation wakes a backgrounded OpenVTI Client
 by push, renders only verified `effects`, and both approve and deny round-trip
 with the VTA acting accordingly; a request signed by a non-enrolled executor
 never reaches a rendering surface (negative test); killing the app between
@@ -1106,7 +1106,7 @@ invite token or OTP for VTA enrolment anywhere in the repo. Every path ends in a
 
 | Option | Shape | Cost |
 |---|---|---|
-| **Operator grant** | Keyring displays its `did:key`; an operator runs `pnm acl create --did … --role admin`, then the client auto-rotates via `acl/swap-key/0.1` | smallest; needs a human step |
+| **Operator grant** | OpenVTI Client displays its `did:key`; an operator runs `pnm acl create --did … --role admin`, then the client auto-rotates via `acl/swap-key/0.1` | smallest; needs a human step |
 | **provision-integration** | signed `BootstrapRequest` VP → HPKE-sealed bundle containing **VTA-minted** long-term keys; `pnm-core`'s `runProvisionIntegration` implements the wallet side | larger; still needs an out-of-band ACL grant for the ephemeral |
 | **TEE sealed bootstrap** | attestation-gated, single-use, "closes permanently on first success" | not applicable to a phone |
 
@@ -1123,7 +1123,7 @@ rules. Note the auth family is **REST-routed** — not reachable via
 §10.4), so the new one must be persisted before the next refresh or the session
 is unrecoverable.
 
-**Done when:** a Keyring build enrols against a local Cypress VTA and completes
+**Done when:** an OpenVTI Client build enrols against a local Cypress VTA and completes
 `auth/authenticate/0.1` with a proof the VTA accepts; the `IS_PROOF_REQUIRED`
 matrix is honoured per-operation and tested; `vta/contexts/list/1.0` returns over
 REST and, unchanged, over DIDComm v2; a refresh preserves AAL and the rotated
@@ -1184,7 +1184,7 @@ Build order follows proof cost and user value:
    identifier, not an individual key", it is one-shot under `MnemonicExportGuard`
    and "zeroized on drop" (`vta-sdk/src/trust_tasks.rs:1382-1389`). A wallet
    screen labelled "your recovery phrase" over this task tells the user something
-   false — Keyring's own Askar store is backed up by Keyring's own mechanism and
+   false — OpenVTI Client's own Askar store is backed up by OpenVTI Client's own mechanism and
    has nothing to do with this family. `vta/seeds/rotate/1.0` is deliberately not
    built: rotating a VTA's seed from a phone is an operator action with no
    recovery path if it half-completes.
@@ -1209,7 +1209,7 @@ minors of `trust-task-error` are handled without a crash.
 **Additionally, for the three surfaces this phase newly absorbs:**
 
 - **Approvals** — the rules and approver sets a VTA holds are readable from
-  Keyring and match `pnm approvals list` against the same VTA; the write paths
+  OpenVTI Client and match `pnm approvals list` against the same VTA; the write paths
   are offered only where the session carries super-admin **and** the §4.7
   ownership declaration says the VTA is the user's own, and are otherwise
   rendered as a stated absence rather than failing on submit or vanishing
@@ -1218,9 +1218,9 @@ minors of `trust-task-error` are handled without a crash.
 - **Seeds** — the mnemonic export completes once and is refused on a second
   attempt against the same guard; the surrounding copy names the VTA as the
   subject of the export; and the value is held only as long as it is displayed.
-- **Backup/restore** — a backup exported from Keyring restores through
+- **Backup/restore** — a backup exported from OpenVTI Client restores through
   `pnm backup import` against a second VTA, and one exported by `pnm` restores
-  through Keyring: the `.vtabak` bytes are unmodified in both directions, which
+  through OpenVTI Client: the `.vtabak` bytes are unmodified in both directions, which
   is the test that we did not re-wrap them (§4.8). An export interrupted
   mid-download leaves no reusable token and the abandoned bundle is closed with
   `vta/backup/abort/1.0`. A bundle larger than the device can hold in memory
@@ -1251,7 +1251,7 @@ screen.
 
 ### P4 — VRC interop with the CLI (`ref-14-vrc-interop`)
 
-The demo (§5.2): a Keyring wallet and an `openvtc` CLI establish a relationship
+The demo (§5.2): an OpenVTI Client wallet and an `openvtc` CLI establish a relationship
 and exchange VRCs. Implement the seven bespoke DIDComm v2 types as a
 compatibility dialect behind the task-model boundary.
 
@@ -1277,21 +1277,21 @@ work is exposure, not protocol — `create_send_message_accepted`,
 `create_send_message_rejected`, `VrcRequest::create_message` and the
 `Relationships`/`Vrcs` stores are all public in `openvtc-core` today.
 
-**Do this before the Keyring side, not alongside it.** It is the only piece
-that gates a *repeatable* interop test, it is small, and building the Keyring
+**Do this before the OpenVTI Client side, not alongside it.** It is the only piece
+that gates a *repeatable* interop test, it is small, and building the OpenVTI Client
 dialect first would mean hand-driving a TUI for every run — which produces a
 demo but not evidence, and the ladder's whole discipline is that a rung is
 re-runnable.
 
 **Done when:** the three-phase handshake completes in both directions between
-Keyring and `openvtc` at its pinned commit, **driven end-to-end from a script
-with no human at the TUI**; each side stores the other's VRC; Keyring's issued
+OpenVTI Client and `openvtc` at its pinned commit, **driven end-to-end from a script
+with no human at the TUI**; each side stores the other's VRC; OpenVTI Client's issued
 VRC deserializes as a `dtg_credentials::DTGCredential` 0.2 and verifies on the
 CLI side, and vice versa; R-DID privacy holds (the VRC leg runs on R-DIDs, not
 P-DIDs); and the exchange replays from frozen fixtures without a live CLI.
 
 **Foreseeable:** the same exchange over `vrc/relationships/{propose,issue}` Trust
-Tasks once the sibling subplan's specs land — at which point Keyring is the
+Tasks once the sibling subplan's specs land — at which point OpenVTI Client is the
 second implementation the framework's candidate status requires (parent §2.3),
 and the dialect becomes a translator we retire on our own schedule.
 
@@ -1328,7 +1328,7 @@ Three consequences for this phase, none of which the Cypress implementation show
   existing VWC digest algorithm verbatim"** — so the digest work of §4.6
   ([cred-spec #14](https://github.com/trustoverip/dtgwg-cred-spec/pull/14) for
   the edge digest, [#18](https://github.com/trustoverip/dtgwg-cred-spec/pull/18)
-  for `taskDigestMultibase`) becomes load-bearing for membership too. Keyring is
+  for `taskDigestMultibase`) becomes load-bearing for membership too. OpenVTI Client is
   already the implementation of that algorithm, which is the cheap part; §4.6's
   retention rule is the part this phase has to budget for.
 - **The verifier rule is deliberately direction-sensitive**, and #12 flags it as
@@ -1345,7 +1345,7 @@ Three consequences for this phase, none of which the Cypress implementation show
 Revocation is explicitly deferred to a *planned Trust Task Protocols
 specification*, so it is out of scope here and should not be improvised.
 
-**Done when:** Keyring completes a join ceremony against a running `vtc-service`,
+**Done when:** OpenVTI Client completes a join ceremony against a running `vtc-service`,
 stores the community-issued VMC, and closes the reciprocal half with a correctly
 computed acknowledgement digest; a membership is displayed from the
 community-issued half **alone**, without requiring the acknowledgement (the
@@ -1377,16 +1377,16 @@ Bootstrap, DidTemplates` (`cnm-cli/src/main.rs:109`). Nothing in it decides a
 join request. The membership operations live in `vtc-client`
 (`list_join_requests`, `approve_join`, `reject_join`, `list_members`,
 `remove_member`, `update_member_extensions` — `vtc-client/src/lib.rs:279-436`),
-against the VTC. So a Keyring CNM is **not** a port of `cnm-cli`; it is the VTA
+against the VTC. So an OpenVTI Client CNM is **not** a port of `cnm-cli`; it is the VTA
 surface P3 already built, re-scoped, plus a VTC client P5 already stood up.
 
 That also means the tokens do not interchange: the VTC issues its own JWT with
-`aud: "VTC"` and **cross-audience tokens are rejected** (§2.5), so a Keyring
+`aud: "VTC"` and **cross-audience tokens are rejected** (§2.5), so an OpenVTI Client
 holding a live VTA session still authenticates separately against the VTC.
 
 **Done when:**
 
-- A community admin reviews the pending join queue from Keyring and can approve
+- A community admin reviews the pending join queue from OpenVTI Client and can approve
   or reject a request, with the decision visible to the applicant's own wallet
   (the P5 leg, run against a second device or a CLI applicant).
 - The member roster lists and filters by role, and a member can be removed.
@@ -1456,7 +1456,7 @@ upstream contribution to `openvtc` (§8 #6). It is small and it is ours to write
 but it lands in someone else's repo, so P4's *evidence* — a scripted, repeatable
 interop run — is gated on review there in a way no earlier phase is. Two
 consequences worth planning around: start the `openvtc` PR early, well before
-the Keyring dialect is ready, since latency is the risk rather than effort; and
+the OpenVTI Client dialect is ready, since latency is the risk rather than effort; and
 keep the ladder's own rung runnable against a locally-built `openvtc` branch
 meanwhile, per the parent's rule that the ladder never blocks on upstream review.
 
@@ -1477,7 +1477,7 @@ workflow (parent §7) — nothing is pushed anywhere without review:
    usable on every non-browser runtime. Restates parent §7 #5 from "propose a
    new repo" to "port the existing one", on §3.3's evidence.
 2. **Durable-then-ack in `vti-didcomm-js`** (from P1) — the open defect in
-   [[PLUGIN-GUIDE]] the extension cannot fix alone, with Keyring as the
+   [[PLUGIN-GUIDE]] the extension cannot fix alone, with OpenVTI Client as the
    implementation that proves the contract change.
 3. **A React Native section for [[MOBILE-ARCH]]**, plus corrections: the §4.5
    dual-transport claim contradicts the code (§4.4), and the whole document
@@ -1524,10 +1524,10 @@ workflow (parent §7) — nothing is pushed anywhere without review:
    implementation where extending `pnm-cli` would mean porting the protocol into
    a crate that has never seen it. Recorded as standing rationale rather than
    deleted, because "add `relationships` to `pnm-cli`" is the obvious-looking
-   move for anyone reading the demo's phrasing ("Keyring PNM ↔ CLI PNM") and the
+   move for anyone reading the demo's phrasing ("OpenVTI Client PNM ↔ CLI PNM") and the
    reason it is wrong is a fact about where the code lives. *Was: Q1. Now P4's
    prerequisite and §8 #6.*
-2. **Does Keyring keep a Secure-Enclave-generated key, or adopt a VTA-minted
+2. **Does OpenVTI Client keep a Secure-Enclave-generated key, or adopt a VTA-minted
    one?** `pnm-core`'s live onboarding path hands the wallet a private key
    generated off-device, which is in tension with hardware attestation as our
    differentiator. The operator-grant + `acl/swap-key/0.1` path avoids it and is
@@ -1540,7 +1540,7 @@ workflow (parent §7) — nothing is pushed anywhere without review:
    (`propose`) on its own key and never touches the credential-bearing
    identity. This question still stands for whatever else P2's custody model
    covers, but the VRC/VWC case is no longer part of what's riding on it.
-3. **Which VTA does a Keyring user enrol with, and who performs the out-of-band
+3. **Which VTA does an OpenVTI Client user enrol with, and who performs the out-of-band
    grant?** §2.4 means P1 ships without answering this; P2 cannot. Self-hosted,
    one we operate, or the user's choice? Not a technical question. *Blocks: P2's
    onboarding design.* **Ours.**
@@ -1577,7 +1577,7 @@ workflow (parent §7) — nothing is pushed anywhere without review:
    and P4/P5's evidence-retention budget shrinks. *Blocks: nothing — building
    the pair is right either way — but it decides whether §4.6 is conformance or
    good practice.* **Waiting on the working group.**
-9. **What does Keyring offer when it holds super-admin on a VTA the user does
+9. **What does OpenVTI Client offer when it holds super-admin on a VTA the user does
    not own?** §4.7 carries a **recommended design, adopted provisionally**:
    ownership is not derivable from the wire, so it is declared once by the user
    at enrolment and defaults to "somebody else's"; reads follow the claim alone;
@@ -1592,7 +1592,7 @@ workflow (parent §7) — nothing is pushed anywhere without review:
      changes the enrolment flow (P2), so the cost of revisiting it rises sharply
      once both are built. This is the deadline that matters.
    - **When Q3 is answered.** The two are coupled and the coupling is easy to
-     miss: if Keyring users enrol with a VTA *we* operate, then "not personally
+     miss: if OpenVTI Client users enrol with a VTA *we* operate, then "not personally
      owned" stops being the edge case and becomes the **default** deployment, at
      which point a design tuned for personal agents is gating the common path.
      Q3 should not be settled without re-reading this.
@@ -1638,7 +1638,7 @@ All paths are inside the pinned clones; commits in the header.
   `openvtc-core/src/{relationships,vrc,messaging,capabilities}.rs`,
   `openvtc/src/state_handler/agent_name_manage.rs`, `Cargo.toml`.
   **Not yet pinned — §9 Q5**
-- **Keyring** — `bifold/packages/vrc-contexts/src/{index,relationshipContext,
+- **OpenVTI Client** — `bifold/packages/vrc-contexts/src/{index,relationshipContext,
   witnessedExchangeContext}.ts`, `app/package.json`
 - **Trust Tasks framework (`dtgwg-trust-tasks-tf` @ 7e0d755)** — `SPEC.md`: §4.3
   (the `id` member), §4.9/§4.9.1/§4.9.2 (thread correlation and naming an

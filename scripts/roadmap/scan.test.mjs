@@ -30,7 +30,7 @@ const CANARIES = {
   'a time of day': 'It started at 18:20 UTC.',
   'a device model': 'Seen on an iPhone 15 only.',
   'an OS minor version': 'Only on iOS 26.1 so far.',
-  'a session name': 'keyring-wallet-ff picked it up.',
+  'a session name': 'openvti-client-wallet-ff picked it up.',
   'a phone number': 'Call +1 617 555 0100 about it.',
   'a local file path': 'Screens are in Documents/some-folder/236/README.md for now.',
 };
@@ -79,8 +79,8 @@ test('a card written to the card standard is clean', () => {
     '<details>',
     '<summary>Technical details</summary>',
     '',
-    'Plan: https://github.com/berkmancenter/keyring-wallet/blob/main/docs/plans/rich-messaging-plan.md',
-    'Refs berkmancenter/keyring-wallet#561, keyring-bifold#600. Shipped in 0.2.1. Seen on an Android phone, recently.',
+    'Plan: https://github.com/tessero-network/openvti-client/blob/main/docs/plans/rich-messaging-plan.md',
+    'Refs berkmancenter/keyring-wallet#561, openvti-client-bifold#600. Shipped in 0.2.1. Seen on an Android phone, recently.',
     '</details>',
   ].join('\n');
   const r = scanItem({ title: 'Photos in chat', body, labels: ['area:chat', 'community'] }, { names });

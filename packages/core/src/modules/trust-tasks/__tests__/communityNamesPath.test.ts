@@ -144,7 +144,7 @@ describe('each read from a screen ends as one log line', () => {
 describe('the names saved on the phone are put where the screens read them, once at app start', () => {
   const record = (communityDid: string, name: string) => ({
     content: { communityDid, name, at: '2026-11-25T00:00:00.000Z' },
-    getTags: () => ({ recordType: 'keyring/vti-community', kind: 'community-name', key: communityDid }),
+    getTags: () => ({ recordType: 'openvti-client/vti-community', kind: 'community-name', key: communityDid }),
     updatedAt: new Date(Date.UTC(2026, 10, 25)),
   })
   const agentHolding = (findAllByQuery: jest.Mock) => {

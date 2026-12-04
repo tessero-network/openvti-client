@@ -25,7 +25,7 @@
       "localityWindowSeconds": 120,
       "localityKeyMatchesCredentialSigner": true,
       "localityHardwareAttestation": "verified",
-      "localityEvidenceCommitment": "zQme3owi6AisJ2XbP3BaETSRiPnmek6fp3j4YdJWLcLejK3",
+      "localityEvidenceCommitment": "zQmWwJjLk5hze2PTytdvSWW3NK1mx41SQyQfDYfDfVekttQ",
       "localityRttMs": 180,
       "localityRssiDbm": -58,
       "localityRttBoundMs": 400
@@ -36,7 +36,7 @@
       "verificationMethod": "did:peer:4wendy#key-1",
       "created": "2026-08-21T15:04:05Z",
       "proofPurpose": "assertionMethod",
-      "proofValue": "GUifCYZ8w26lYme_rhHWz1JyKz2gpDOCJJCn0mqg4cB3fczqFXy58NpZwYvnzX2cziPaC0kgg7r9UyxCdAdQDA"
+      "proofValue": "fSZq9CGiliT9Ewj5rQ4Zuv-Nf-NOZvpTOnvk19Vh_CJUQ0KZuXYZxvUWh7BXVcY62r4bl3ezPDZLQh9WxjpHDQ"
     }
   },
   "sessionDoc": {
@@ -70,9 +70,9 @@
           "WitnessCredential"
         ]
       },
-      "vwcDigestMultibase": "zQmdbZA54ch6J6yScAX2PuiQrb8cHJedx31k3Fg3vM4PFiM",
+      "vwcDigestMultibase": "zQmZzsMERb9ud3qWoLt5qvNh6Q9aCVC6v7FV1GAHcL6TGFY",
       "ext": {
-        "edu.harvard.seas.atl.keyring": {
+        "network.tessero.openvti": {
           "locality": {
             "observation": {
               "method": "ble-challenge-response/0.1",
@@ -82,7 +82,7 @@
               "windowSeconds": 120,
               "confirmed": true,
               "deviceKeyId": "z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S",
-              "transcriptDigestMultibase": "zQme3owi6AisJ2XbP3BaETSRiPnmek6fp3j4YdJWLcLejK3",
+              "transcriptDigestMultibase": "zQmWwJjLk5hze2PTytdvSWW3NK1mx41SQyQfDYfDfVekttQ",
               "corroboration": {
                 "rttMs": 180,
                 "rssiDbm": -58,
@@ -103,7 +103,7 @@
       "verificationMethod": "did:peer:4wendy#key-1",
       "created": "2026-08-21T15:04:05Z",
       "proofPurpose": "assertionMethod",
-      "proofValue": "3xdF_1gACK-RxrchC8YC4htk7AG3MEkQ0Pnpvob5ocD6ofalwhKux8JX4iJowshsSH0mSTUVAYIi4fF6lxWdDg"
+      "proofValue": "Y07svMBfsOH5rgXWnvjVutHbwDcudDiQtXLGsdYYopwFU8ZPPiCs7dWYKFplB920L8aFoAu4JRuhwqFKPTfZAg"
     }
   },
   "transcript": {
@@ -113,7 +113,7 @@
     "sensorNonce": "5a6b7c8d9e0f1a2b3c4d5e6f70819200",
     "sensorDid": "did:peer:4wendy",
     "keyId": "z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S",
-    "signature": "Vrcn9XrSNeCeeDwGypZyI2_rfm92etTzrfCm_rBnsW-SUwkgg1HqdbKd-w7fl9PuYDbXM-9qzCP35p6Fw419CA",
+    "signature": "gXWOj34DiVvY7jRlnV27OFT1UIsRSOPWKLbPAmPbU4z9M2quPjFX5QTdHqAfWTtuNTTA82QB_dFTnXPWc9mXAA",
     "hardwareAttestation": "verified"
   },
   "vrcSignerKeyId": "z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S"

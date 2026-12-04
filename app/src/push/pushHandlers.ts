@@ -4,7 +4,7 @@
  * `urgency`), and the handler never opens the agent, starts message pickup or
  * reads the wallet: the approval itself is fetched when the person opens the
  * app. The wake is logged; the visible notification itself is shown by the
- * system from the app's own `KEYRING_WAKE` string (Localizable.strings on iOS,
+ * system from the app's own `OPENVTI_CLIENT_WAKE` string (Localizable.strings on iOS,
  * a string resource on Android), so no code here displays anything.
  */
 
@@ -38,10 +38,10 @@ export interface NotificationOpenSource {
 
 /**
  * The prefix of a message wake's collapse id. The gateway gives every wake for
- * a message waiting at the mediator its own (`keyring-msg-<random>`, gateway
- * patch 0003); approval wakes share the configured `keyring-wake`.
+ * a message waiting at the mediator its own (`openvti-client-msg-<random>`, gateway
+ * patch 0003); approval wakes share the configured `openvti-client-wake`.
  */
-export const MESSAGE_WAKE_PREFIX = 'keyring-msg-'
+export const MESSAGE_WAKE_PREFIX = 'openvti-client-msg-'
 
 export type TapKind = 'approvals' | 'messages'
 

@@ -3,7 +3,7 @@
  * scripts — extracted from run.mjs so run-pending.mjs doesn't duplicate the
  * signing algorithm. Mirrors @bifold/trust-tasks/src/documentProof.ts
  * exactly (same JCS-canonicalize, same proof-config-hash || document-hash
- * construction, same proofValue encoding) — Keyring's own signer is this
+ * construction, same proofValue encoding) — OpenVTI Client's own signer is this
  * proof, just against a different counterparty.
  *
  * `signDocument` is generic over any JSON object, not just Trust Task

@@ -34,7 +34,7 @@ export interface Developer {
   enableV2Mailbox: boolean
   /** Mediator pickup over a live WebSocket instead of polling (utils/livePickup.ts). */
   enableLivePickup: boolean
-  /** Connecting from a code someone shared (shared-connect, keyring-wallet #853): bifold's setSharedConnectEnabled. */
+  /** Connecting from a code someone shared (shared-connect, openvti-client-wallet #853): bifold's setSharedConnectEnabled. */
   enableSharedConnect: boolean
   /**
    * Showing a shared-connect code for someone else to scan ("Show a code", plan WP9): bifold's

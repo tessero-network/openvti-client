@@ -6,7 +6,7 @@ description: Use when someone wants the trading-card demo to look or behave diff
 # Customizing the trading-card demo
 
 `app/src/demo-profiles/trading-card/` is a **render-layer** demo: two people run
-Keyring's ordinary VRC exchange and each ends up holding the other's R-Card;
+OpenVTI Client's ordinary VRC exchange and each ends up holding the other's R-Card;
 this profile only decides how that R-Card is drawn. Read
 `app/src/demo-profiles/README.md` once before the first change.
 
@@ -150,7 +150,7 @@ rather than describing it):
 **This part is theirs, not yours** — don't try to do it for them, even with
 device/shell access:
 
-5. **Onboarding and the wallet PIN.** A fresh install lands on Keyring's
+5. **Onboarding and the wallet PIN.** A fresh install lands on OpenVTI Client's
    onboarding flow; an existing install lands on a PIN-unlock screen. Both
    involve the person's own choices (their PIN, biometric prompts, terms
    screens) — hand it back with "unlock/finish setup on your device, then

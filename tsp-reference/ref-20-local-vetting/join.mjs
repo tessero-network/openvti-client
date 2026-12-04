@@ -2,7 +2,7 @@
  * ref-20 — the applicant half: a join request to a community over DIDComm,
  * through the mediator the community's DID document advertises.
  *
- * This is the wire Keyring speaks as Alice (community_vetting_subtask.md §3.1):
+ * This is the wire OpenVTI Client speaks as Alice (community_vetting_subtask.md §3.1):
  *
  *   vtc/join-requests/manifest/0.2  → what the community requires
  *   vtc/join-requests/submit/0.2    → the application itself
@@ -46,7 +46,7 @@ const hexToBytes = (h) => new Uint8Array(h.match(/.{2}/g).map((b) => parseInt(b,
  * the DIDComm sender ("document issuer does not match the authenticated
  * holder"), so an applicant's member DID *is* its messaging DID. A `did:key`
  * Ed25519 identity carries a derived X25519 keyAgreement, which is what
- * authcrypt uses — the same shape Keyring's join persona needs.
+ * authcrypt uses — the same shape OpenVTI Client's join persona needs.
  */
 function ed25519Holder(seedHex) {
   const seed = hexToBytes(seedHex);
@@ -119,7 +119,7 @@ async function main() {
     // A presentation the community can read. With no credentials to hand yet,
     // an empty `verifiableCredential` array is the honest shape: the verdict
     // should be `requestMore` naming the vetting need, which is exactly what
-    // this rung wants to observe before Keyring builds the real one.
+    // this rung wants to observe before OpenVTI Client builds the real one.
     const vp = vpFile
       ? JSON.parse(readFileSync(vpFile, "utf8"))
       : {
@@ -151,7 +151,7 @@ async function main() {
   // cannot tell a reply lost once from a route that never answers — this
   // client asks the same community for the same verb over the same carriage,
   // and its answer (or its silence) is the community's, not the wallet's.
-  // The id is optional, as it is for Keyring: without it the community
+  // The id is optional, as it is for OpenVTI Client: without it the community
   // resolves the request from who is asking.
   if (command === "withdraw") {
     const payload = { ...(args[0] ? { requestId: args[0] } : {}), reason: "ref-20 probe" };

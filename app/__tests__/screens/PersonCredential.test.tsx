@@ -3,7 +3,7 @@ import React from 'react'
 
 import { useNavigation } from '../../__mocks__/custom/@react-navigation/core'
 import { BasicAppContext } from '../../__mocks__/helpers/app'
-import PersonCredential from '../../src/keyring-theme/features/person-flow/screens/PersonCredential'
+import PersonCredential from '../../src/openvti-client-theme/features/person-flow/screens/PersonCredential'
 
 const mockNavigation = jest.fn()
 jest.mock('@react-navigation/native', () => ({

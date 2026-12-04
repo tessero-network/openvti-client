@@ -156,7 +156,7 @@ const VtiCommunity: React.FC = () => {
     }
   }, [agent, communityDid])
 
-  // Leaving tells the community (members/self-remove, keyring-bifold#102), then
+  // Leaving tells the community (members/self-remove, openvti-client-bifold#102), then
   // the phone forgets the identity, card and vetting. It used to forget them
   // only on the phone, while the community still counted a member (220).
   const onLeave = useCallback(async () => {

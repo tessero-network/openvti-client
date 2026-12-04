@@ -8,7 +8,7 @@ a check in [`run.mjs`](./run.mjs); reproduce with `npm run check`.*
 *Context: the binding spec is explicitly "offered to the DTG Core Credentials
 task force … to take over and amend". This file is the amendment queue. Verified
 against `dtgwg-trust-tasks-tf` @ `fbe196a`, `@credo-ts/*` 0.6.3 (the version
-Keyring ships), 2026-08-10.*
+OpenVTI Client ships), 2026-08-10.*
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * Posting to a room (R5): Send writes a keyring.chat/1 message through the service's two steps and the post shows
+ * Posting to a room (R5): Send writes a openvti-client.chat/1 message through the service's two steps and the post shows
  * at once as sending, then as the member's own; one that fails stays, marked, and a tap sends the same event again;
  * a preview gone stale between the steps is prepared once more. Where the member may not post, the composer gives
  * the reason instead of a field.
@@ -144,7 +144,7 @@ describe('posting to a room', () => {
     expect(prepareWrite).toHaveBeenCalledTimes(1)
     const [roomId, draft] = prepareWrite.mock.calls[0] as [string, WriteDraft]
     expect(roomId).toBe(PLANNING)
-    // As every other client writes a record, and shows one: the words, not a keyring.chat/1 message (IN-447).
+    // As every other client writes a record, and shows one: the words, not a openvti-client.chat/1 message (IN-447).
     expect(draft.body).toBe('See you Thursday.')
     expect(chatMessageText(draft.body)).toBeUndefined()
     expect(confirmWrite).toHaveBeenCalledTimes(1)
@@ -236,10 +236,10 @@ describe('posting to a room', () => {
       throw new Error('timed out waiting for the agent')
     })
     const tree = show(PLANNING)
-    await type(tree, 'Testing a message from Keyring')
+    await type(tree, 'Testing a message from OpenVTI Client')
     await send(tree)
     // No pull and no wait for the next poll: a failure that was not a refusal reads the room once more.
-    await waitFor(() => expect(tree.getAllByText('Testing a message from Keyring')).toHaveLength(1))
+    await waitFor(() => expect(tree.getAllByText('Testing a message from OpenVTI Client')).toHaveLength(1))
     expect(tree.queryByTestId(id('RoomPostNotSent'))).toBeNull()
   })
 

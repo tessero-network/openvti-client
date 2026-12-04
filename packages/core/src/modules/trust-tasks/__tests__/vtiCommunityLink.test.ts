@@ -7,7 +7,7 @@ import {
   resolveChosenCommunityDid,
   resolveCommunityDid,
 } from '../module/vtiCommunityLink'
-import { keyringAgentLinkKind, routeKeyringAgentLink } from '../module/vtiLinks'
+import { openvtiClientAgentLinkKind, routeOpenVTIClientAgentLink } from '../module/vtiLinks'
 import { communityLabelOf } from '../screens/communityName'
 
 // Which community a join is about comes from a link, not the build: a
@@ -24,14 +24,14 @@ describe('the community link', () => {
 
   it('round-trips, with and without a name', () => {
     expect(parseCommunityLink(buildCommunityLink({ communityDid: community }))).toEqual({ communityDid: community })
-    const named = buildCommunityLink({ communityDid: community, name: 'Keyring Lab & Friends' })
-    expect(parseCommunityLink(named)).toEqual({ communityDid: community, name: 'Keyring Lab & Friends' })
-    expect(keyringAgentLinkKind(named)).toBe('community')
+    const named = buildCommunityLink({ communityDid: community, name: 'OpenVTI Client Lab & Friends' })
+    expect(parseCommunityLink(named)).toEqual({ communityDid: community, name: 'OpenVTI Client Lab & Friends' })
+    expect(openvtiClientAgentLinkKind(named)).toBe('community')
   })
 
   it('refuses a link that names no community', () => {
-    expect(() => parseCommunityLink('keyring://vti/community?d=not-a-did')).toThrow('names no community')
-    expect(() => parseCommunityLink('keyring://vti/invitation?c=abc')).toThrow('not a community link')
+    expect(() => parseCommunityLink('openvti://vti/community?d=not-a-did')).toThrow('names no community')
+    expect(() => parseCommunityLink('openvti://vti/invitation?c=abc')).toThrow('not a community link')
   })
 
   it('a link chooses the community; the build only suggests one', () => {
@@ -42,7 +42,11 @@ describe('the community link', () => {
 
   it('routes to "Join a community" with that community chosen', async () => {
     const navigate = jest.fn()
-    await routeKeyringAgentLink(buildCommunityLink({ communityDid: community, name: 'Lab' }), {} as never, navigate)
+    await routeOpenVTIClientAgentLink(
+      buildCommunityLink({ communityDid: community, name: 'Lab' }),
+      {} as never,
+      navigate
+    )
     expect(navigate).toHaveBeenCalledWith('VtiJoin')
     expect(communityTarget.get()).toEqual({ communityDid: community, name: 'Lab' })
   })
@@ -53,7 +57,7 @@ describe('the community link', () => {
       vetter: 'did:webvh:QmVetter:vtc.example.org:vetter',
       presentation: { code: { code: 'ABCD-EFGH' } },
     } as never)
-    await routeKeyringAgentLink(ticket, {} as never, jest.fn())
+    await routeOpenVTIClientAgentLink(ticket, {} as never, jest.fn())
     expect(communityTarget.get()?.communityDid).toBe(community)
   })
 
@@ -90,8 +94,8 @@ describe('the community link', () => {
 
   it("the community's published name survives a launch, wherever the community is named by its DID", async () => {
     communityTarget.clear()
-    communityTarget.set({ communityDid: community, name: 'keyring-test' })
-    communityTarget.publishedName(community, 'Keyring Lab Community')
+    communityTarget.set({ communityDid: community, name: 'openvti-client-test' })
+    communityTarget.publishedName(community, 'OpenVTI Client Lab Community')
     communityTarget.choose(community)
     // A new launch: nothing in memory — not even the published names — only what was kept.
     const target = communityTarget as unknown as { viewing?: unknown; chosen?: unknown; published: Map<string, string> }
@@ -99,8 +103,8 @@ describe('the community link', () => {
     target.chosen = undefined
     target.published.clear()
     await communityTarget.restore()
-    expect(communityTarget.publishedNameOf(community)).toBe('Keyring Lab Community')
-    expect(communityLabelOf(community, ((key: string) => key) as never)).toBe('Keyring Lab Community')
+    expect(communityTarget.publishedNameOf(community)).toBe('OpenVTI Client Lab Community')
+    expect(communityLabelOf(community, ((key: string) => key) as never)).toBe('OpenVTI Client Lab Community')
   })
 
   it("a link's name, kept, is still only a claim after a launch", async () => {

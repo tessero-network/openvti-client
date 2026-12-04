@@ -74,7 +74,7 @@ describe("the rooms backend's leave", () => {
     ])
     mockHeld = [{ did: 'did:key:still-held' }]
     expect(await createAgentRoomsBackend(agent).departedPersonas?.()).toEqual(['did:key:left'])
-    expect(mockListKeyed).toHaveBeenCalledWith(agent, 'keyring/vti-community', 'departure')
+    expect(mockListKeyed).toHaveBeenCalledWith(agent, 'openvti-client/vti-community', 'departure')
   })
 
   // 277.7, 11-03: removed by First VTC, the member still saw "Rooms · 3 rooms": a removal keeps the identity, and the
@@ -86,7 +86,7 @@ describe("the rooms backend's leave", () => {
   })
 
   // A known limit, not a judgement: the agent's key list names the identity a room's keys are held as, never its
-  // community, so an identity removed from one community and a member of another keeps the rooms of both. Keyring
+  // community, so an identity removed from one community and a member of another keeps the rooms of both. OpenVTI Client
   // never makes such an identity: it mints one per community (VtaClient `ensurePersona`). One made by another client
   // on the same agent and adopted here could be one.
   it('not one still a member of another community (a known limit), nor a current member (control)', async () => {

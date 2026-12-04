@@ -1,5 +1,5 @@
 {
-  "name": "keyring-e2e",
+  "name": "openvti-client-e2e",
   "version": "0.1.0",
   "private": true,
   "type": "module",

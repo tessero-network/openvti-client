@@ -43,7 +43,7 @@ old records and new `taskContext`s share an identifier space.
 
 ## Honest limits (signal, not production)
 
-Keyring is pre-production, so this rung *signals* the compatibility story
+OpenVTI Client is pre-production, so this rung *signals* the compatibility story
 rather than building it: the legacy VWC delivery here is a legacy-shaped
 message, whereas today's real delivery runs Credo's `issue-credential`
 protocol (keeping that channel while the `#response` carries a

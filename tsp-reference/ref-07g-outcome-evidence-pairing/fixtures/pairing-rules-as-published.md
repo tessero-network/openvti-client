@@ -13,7 +13,7 @@
 
 and `witness/session/0.1`, Conformance item 1: the session request is emitted "with a fresh `id`, `threadId` equal to that `id`".
 
-## B. Keyring — bifold/packages/core/src/modules/trust-tasks/outcomeEvidence.ts @ 7dc1de2a, "The pairing checklist" (guarded by run.mjs Act 0)
+## B. OpenVTI Client — bifold/packages/core/src/modules/trust-tasks/outcomeEvidence.ts @ 7dc1de2a, "The pairing checklist" (guarded by run.mjs Act 0)
 
 ```ts
 if (taskContext && String(initiating.id ?? '') !== taskContext) { … }

@@ -1,7 +1,7 @@
 # ref-07-dtg-edge-semantics
 
 Six checks against the DTG credential spec's edge-verifiability semantics, run
-over **real Keyring credentials** — an independent second-implementation test of
+over **real OpenVTI Client credentials** — an independent second-implementation test of
 the claims in Glenn's [conformance review](https://docs.fpp.storm.ws/dtg-conformance-infographic.html)
 and cred-spec issues [#21](https://github.com/trustoverip/dtgwg-cred-spec/issues/21),
 [#22](https://github.com/trustoverip/dtgwg-cred-spec/issues/22),
@@ -17,11 +17,11 @@ No network. Fixtures are frozen; the run is deterministic.
 
 ## The fixtures are real
 
-- **`edge-pairwise-captured.json`** is an **actual Keyring edge**: minted by the
+- **`edge-pairwise-captured.json`** is an **actual OpenVTI Client edge**: minted by the
   real Credo-TS DIDComm exchange in `bifold/packages/vrc-reference`
   (`__tests__/integration/captureEdge.local-al.test.ts`, untracked local
   capture tool), both halves cryptographically verified at capture time by
-  `agent.w3cCredentials.verifyCredential` — Keyring's own verifier — with the
+  `agent.w3cCredentials.verifyCredential` — OpenVTI Client's own verifier — with the
   receipt frozen in `captureMeta`. Shape note: the wallet already emits VC 2.0
   context + `validFrom`, but signs with `Ed25519Signature2018` (JWS) rather
   than the `DataIntegrityProof`/`eddsa-jcs-2022` that #17 / PR #18 recommend —
@@ -44,7 +44,7 @@ All spec text is taken verbatim from the pinned clone
   `:237` (unique R-DID MUST), `:274` (membership not a precondition), `:575-576`
   (Privacy Considerations 1–2)
 
-The fixture shape is what the Keyring wallet emits —
+The fixture shape is what the OpenVTI Client wallet emits —
 `["VerifiableCredential", "DTGCredential", "RelationshipCredential"]` over
 pairwise peer DIDs, self-issued halves
 (`bifold/packages/core/src/modules/vrc/credentialTypes.ts`) — which is also the
@@ -108,7 +108,7 @@ and audits our artifacts the way Glenn audits VTI. Three self-findings:
    only `witnessContext` — but the witness-server trust-tasks path ALREADY
    implements Trust Task Context Binding (`taskContext` = session document id,
    plus `taskDigestMultibase`, per §4.9.1/§4.9.3 —
-   `witness-server/src/trustTasks/WitnessTaskSessions.ts:260`). So Keyring is
+   `witness-server/src/trustTasks/WitnessTaskSessions.ts:260`). So OpenVTI Client is
    NOT in the VTI #1065 state; the legacy demo path lags the real one.
 
 **Check E — one identifier, two scope vocabularies (cross-spec).** Trust Tasks
@@ -124,7 +124,7 @@ unresolvable is read as "no less correlatable than `public`") makes the gap
 load-bearing rather than cosmetic: a bounded-scope identifier ends up reasoned
 about as unbounded, overstating disclosure in the privacy-relevant direction.
 
-This is not hypothetical for Keyring — a witnessed exchange carries pairwise
+This is not hypothetical for OpenVTI Client — a witnessed exchange carries pairwise
 VRC halves (cred-spec vocabulary) inside witness-session Trust Task documents
 (framework vocabulary), so one identifier is described twice, in one flow, by
 two specifications with no defined mapping between them. Scope vocabulary

@@ -9,7 +9,7 @@
  * relationship on the connection, a document is dropped (and logged). An answer counts only against a request this
  * phone sent on that connection, on that thread, still open, carrying its challenge back.
  *
- * Person to person: no agent or VTA is involved, so it works between any two Keyring contacts.
+ * Person to person: no agent or VTA is involved, so it works between any two OpenVTI Client contacts.
  *
  * On for everyone, unless a release turns it off (confirmItsYouFlag.ts).
  *
@@ -53,9 +53,9 @@ const NO_RELATIONSHIP = 'no relationship with this contact to check it against'
 const refusedAs = (kind: string) => `it did not pass its check (${kind})`
 
 /** genericRecords recordType of the requests this phone sent to a contact: one record per connection, kept in place. */
-export const CONFIRM_ASKS = 'keyring.confirm-its-you-asks'
+export const CONFIRM_ASKS = 'openvti-client.confirm-its-you-asks'
 /** genericRecords recordType of a request from a contact to this phone's person: one per connection, kept in place. */
-export const CONFIRM_PROMPT = 'keyring.confirm-its-you-prompt'
+export const CONFIRM_PROMPT = 'openvti-client.confirm-its-you-prompt'
 
 const MINUTE = 60 * 1000
 /** How long a request can be answered, unless the asker chose otherwise. */

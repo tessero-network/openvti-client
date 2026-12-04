@@ -5,7 +5,7 @@
  * a second member's read. Each run adds a file to the room: a lab write, on Alberto's word.
  *
  * The picker is another process, so Appium's source doesn't show it: tap by point, measured on iOS 26.3 at 402×874
- * (ee, ~/.keyring-gate/handoff/rooms-f4). A first open starts on Recents; a later one lands in "On My iPhone", so set
+ * (ee, ~/.openvti-client-gate/handoff/rooms-f4). A first open starts on Recents; a later one lands in "On My iPhone", so set
  * PICKER_IN_FOLDER=1 there. The composer's file chip must name this run's file, so a wrong tap fails instead of posting
  * something else.
  *
@@ -21,20 +21,20 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFile
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ensureAppium, existsTestId, screenshot, sleep, stopAppium, tapTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { postState, roomHandles, troubleOn } from "./lib/pages/rooms.js";
 import { createRows } from "./lib/rows.js";
 
 const { UDID, ROOM_NAME, KNOWN_FILE, KNOWN_SHA256 } = process.env;
 const FILE_BYTES = Number(process.env.FILE_BYTES ?? 300000);
-const PUT = process.env.PUT_FILE ?? `${process.env.HOME}/.keyring-gate/handoff/rooms-f4/put-file-on-sim.sh`;
+const PUT = process.env.PUT_FILE ?? `${process.env.HOME}/.openvti-client-gate/handoff/rooms-f4/put-file-on-sim.sh`;
 const BID = process.env.E2E_APP_ID ?? "asml.bkc.harvard.wallet";
 const rows = createRows({ label: "file-roundtrip" });
 const POINTS = { browse: [287, 821], onMyIphone: [125, 324], firstFile: [71, 258] };
 
 /** A text file no earlier run posted: the chip and the copy can only be this run's. */
 function makeFile() {
-  const name = `keyring-rtt-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}.txt`;
+  const name = `openvti-client-rtt-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}.txt`;
   const path = join(mkdtempSync(join(tmpdir(), "rtt-")), name);
   writeFileSync(path, randomBytes(FILE_BYTES).toString("base64").slice(0, FILE_BYTES));
   return { name, path, sha256: createHash("sha256").update(readFileSync(path)).digest("hex") };
@@ -53,7 +53,7 @@ function walk(dir, out = []) {
 }
 const copies = () => {
   const data = execFileSync("xcrun", ["simctl", "get_app_container", UDID, BID, "data"], { encoding: "utf8" }).trim();
-  return walk(join(data, "Library/Caches/keyring-room-files"));
+  return walk(join(data, "Library/Caches/openvti-client-room-files"));
 };
 
 /** A room with a post sits in Messages as one row; the room's name on the screen says it was the right one. */
@@ -179,7 +179,7 @@ try {
 
   await rows.row("rtt-sha256", () => {
     const found = copies();
-    if (found.length !== 1) return { ok: false, detail: `${found.length} copies under keyring-room-files` };
+    if (found.length !== 1) return { ok: false, detail: `${found.length} copies under openvti-client-room-files` };
     const sha = createHash("sha256").update(readFileSync(found[0])).digest("hex");
     return { ok: sha === file.sha256 && found[0].endsWith(`/${file.name}`), detail: `${sha} against ${file.sha256}` };
   });

@@ -28,7 +28,7 @@
  *   PNM_BIN         the pnm that speaks to that agent's version
  *   E2E_KEEP_APP=1  leave the phone linked (and its keys on the agent) for a next step
  *   DEVICE_PIN      Android: set this screen lock after the link and type it into the owner
- *                   check. Since keyring-bifold #317 Approve asks for the owner (Face ID, or
+ *                   check. Since openvti-client-bifold #317 Approve asks for the owner (Face ID, or
  *                   the device PIN), and a phone with no lock cannot approve at all.
  *   CARD_ROWS=1     the card in plain words (#321, #328): "<who> asks your agent to <what>" with no DID, no "run "
  *                   and no raw task name; the task's technical name only behind RequestTaskToggle; and the card
@@ -49,7 +49,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { dumpSource, ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { unlockIfLocked } from "./lib/flows.js";
 import { listAcl, ownedBy, removeRunKeys } from "./lib/aclCleanup.js";
 import { printFailure, printSuccess } from "./lib/banner.js";
@@ -258,7 +258,7 @@ try {
   }
 
   // ANDROID-NOTIF-CHANNEL (wallet #421, 241): an approval wake reaching the phone in the background is posted on
-  // the app's own high-importance channel keyring_wake ("Requests and messages"), so it shows as a heads-up banner,
+  // the app's own high-importance channel openvti_client_wake ("Requests and messages"), so it shows as a heads-up banner,
   // not on FCM's fallback channel. WAKE_CHANNEL_CHECK=1 (p1, on a build whose dex has the channel) and push on.
   const notifCheck = PLATFORM === "android" && process.env.WAKE_CHANNEL_CHECK === "1" && approver && pushCapableOf(approver) === "true";
   if (notifCheck) {
@@ -280,26 +280,26 @@ try {
       record = adb("shell", "dumpsys", "notification", "--noredact").split("\n").find((l) => l.includes(`pkg=${BID}`) && /channel=/.test(l)) ?? "";
     }
     const channel = (record.match(/channel=([^\s)]+)/) || [])[1] ?? "(no notification)";
-    // when= says which wake this is: wakes share the collapse id keyring-wake, so a later one replaces an earlier.
+    // when= says which wake this is: wakes share the collapse id openvti-client-wake, so a later one replaces an earlier.
     const when = (record.match(/when=(\d+)/) || [])[1] ?? "?";
     const all = adb("shell", "dumpsys", "notification");
-    const def = (all.match(/NotificationChannel\{mId='keyring_wake'[^}]*\}/) || [""])[0];
+    const def = (all.match(/NotificationChannel\{mId='openvti_client_wake'[^}]*\}/) || [""])[0];
     const importance = Number((def.match(/mImportance=(\d+)/) || [])[1] ?? 0);
     const name = (def.match(/mName=([^,]+)/) || [])[1] ?? "";
     // Whether a wake reached the phone at all, apart from where it was posted: the agent's own view of this phone
     // (pushCapable) and the phone's FCM lines since Home, saved whole (wake-logcat.txt) for the verdict.
     const capable = pushCapableOf(approver);
     const lc = adb("logcat", "-d", "-v", "threadtime");
-    const fcm = lc.split("\n").filter((l) => /FirebaseMessaging|FcmBroadcast|CloudMessag|com\.google\.android\.c2dm|keyring[-_]wake/i.test(l));
+    const fcm = lc.split("\n").filter((l) => /FirebaseMessaging|FcmBroadcast|CloudMessag|com\.google\.android\.c2dm|openvti-client[-_]wake/i.test(l));
     try {
       writeFileSync(path.join(process.env.E2E_RUN_DIR || "artifacts", "wake-logcat.txt"), lc);
     } catch (e) {
       log(`wake-logcat.txt not saved: ${e.message}`);
     }
     const seen = record
-      ? `wake posted (when=${when}) on channel ${channel} (want keyring_wake, not fcm_fallback_notification_channel)`
-      : "no wake arrived in 2 min (no Keyring notification posted)";
-    await row("ANDROID-NOTIF-CHANNEL", channel === "keyring_wake" && importance >= 4,
+      ? `wake posted (when=${when}) on channel ${channel} (want openvti_client_wake, not fcm_fallback_notification_channel)`
+      : "no wake arrived in 2 min (no OpenVTI Client notification posted)";
+    await row("ANDROID-NOTIF-CHANNEL", channel === "openvti_client_wake" && importance >= 4,
       `${seen} · agent says pushCapable ${capable} · ${fcm.length} FCM line(s) in the phone's log since Home (wake-logcat.txt) · channel importance ${importance} (4 = high: heads-up) · name "${name}"`);
     // A real check again (10-14): the misses of 1014-0451/1651/2239 were the gate AVD's stale Play-services state
     // (a .pushtest leftover) swallowing FCM; after one -wipe-data boot the wake arrived 1 s after the hold
@@ -334,7 +334,7 @@ try {
       technical = (await existsTestId(d, "RequestTaskDid", 5000)) ? (await textOf(d, "RequestTaskDid")).trim() : "";
     }
     await row("card technical name behind the toggle", /contexts\/get/.test(technical), technical ? `"${technical}"` : "no RequestTaskToggle / RequestTaskDid", { skip: lacksCard });
-    // What it would do: the agent's own effects (ApprovalOutcome), else Keyring's words with the caution line.
+    // What it would do: the agent's own effects (ApprovalOutcome), else OpenVTI Client's words with the caution line.
     const outcome = await existsTestId(d, "ApprovalOutcome", 1000);
     const unknown = await existsTestId(d, "ApprovalOutcomeUnknown", 1000);
     await row("card says what it would do", outcome || (Boolean(does) && unknown), outcome ? "the agent's effects (ApprovalOutcome)" : `"${does}"${unknown ? " + ApprovalOutcomeUnknown" : " (no ApprovalOutcomeUnknown)"}`, { skip: lacksCard });
@@ -379,7 +379,7 @@ try {
   log(`after Approve: "${decided}"`);
   if (!/approved/i.test(decided)) throw new Error(`the phone did not show the approval as given: "${decided}"`);
   await sleep(1500);
-  // Since keyring-bifold #260 the card sits on its own Requests screen, where
+  // Since openvti-client-bifold #260 the card sits on its own Requests screen, where
   // the banner never is: go back to Your agent before checking it went away.
   if (await existsTestId(d, "Requests", 1500)) {
     await backFromRequests(d);

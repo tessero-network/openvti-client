@@ -35,7 +35,7 @@ const ANDROID_BUNDLE = "assets/index.android.bundle";
 const IOS_BUNDLE = "main.jsbundle";
 
 /** Where the cached answers live: the gate names a folder under its home; elsewhere the system temp dir. */
-export const cacheDir = (env = process.env) => env.BUILDHAS_CACHE_DIR || path.join(os.tmpdir(), "keyring-buildhas");
+export const cacheDir = (env = process.env) => env.BUILDHAS_CACHE_DIR || path.join(os.tmpdir(), "openvti-client-buildhas");
 
 /** The platform a build file is for, from its name: an .apk, or a .app folder. */
 export const platformOf = (file) => (/\.apk$/i.test(file) ? "android" : /\.app\/?$/i.test(file) ? "ios" : undefined);

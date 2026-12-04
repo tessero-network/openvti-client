@@ -62,7 +62,7 @@ async fn main() -> Result<()> {
                 Some(now + Duration::days(7)),
                 "urn:uuid:5e5510f0-0000-4000-8000-000000000001".to_string(),
                 Some("zQmdfTbBqBPQ7VNxZEYEj14VmRuZBkqFbiwReogJgS1zR1n".to_string()),
-                // The same three members Keyring's witness-server already emits.
+                // The same three members OpenVTI Client's witness-server already emits.
                 Some(WitnessContext {
                     event: Some("ref-07e cross-implementation".to_string()),
                     session_id: Some("urn:uuid:5e5510f0-0000-4000-8000-000000000001".to_string()),
@@ -72,7 +72,7 @@ async fn main() -> Result<()> {
             vwc.sign(&issuer_secret, Some(now)).await?;
 
             let doc = serde_json::json!({
-                "_provenance": "Minted and signed by dtg-credentials 0.7.0 via DTGCredential::new_vwc + .sign() — the reference implementation's own wire shape, not Keyring's.",
+                "_provenance": "Minted and signed by dtg-credentials 0.7.0 via DTGCredential::new_vwc + .sign() — the reference implementation's own wire shape, not OpenVTI Client's.",
                 "issuerDid": issuer_did,
                 "publicKeyBytesHex": hex(&pubkey_from_did_key(&issuer_did)?),
                 "credential": serde_json::to_value(&vwc)?,
@@ -93,7 +93,7 @@ async fn main() -> Result<()> {
         "digest-json" => {
             // digest_multibase_json works on any JSON document, so it can digest a
             // credential the catalogue cannot parse — e.g. one signed with
-            // Ed25519Signature2018, which every captured Keyring VRC is.
+            // Ed25519Signature2018, which every captured OpenVTI Client VRC is.
             let path = args.get(1).ok_or_else(|| anyhow!("digest-json needs a path"))?;
             let raw = fs::read_to_string(path)?;
             let v: serde_json::Value = serde_json::from_str(&raw)?;

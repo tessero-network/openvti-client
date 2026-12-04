@@ -24,8 +24,8 @@ import {
   verifyAppAttestAssertion,
 } from '../../src/trustTasks/appAttest'
 
-const APP_ID = 'ABCDE12345.org.keyring.wallet'
-const MESSAGE = new TextEncoder().encode('{"challenge":"abc","context":"keyring-locality-v1"}')
+const APP_ID = 'ABCDE12345.network.tessero.openvti.wallet'
+const MESSAGE = new TextEncoder().encode('{"challenge":"abc","context":"openvti-client-locality-v1"}')
 
 // ------------------------------------------------------------ CBOR encoding
 // Only the three forms an assertion uses. Kept here rather than in the module:

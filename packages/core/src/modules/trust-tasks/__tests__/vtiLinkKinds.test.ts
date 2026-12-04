@@ -1,7 +1,7 @@
 import { encodeEnrolmentLink, encodeTicketUri, type EnrolmentOffer } from '@bifold/trust-tasks'
 
 import { buildCommunityLink } from '../module/vtiCommunityLink'
-import { APPROVALS_LINK, keyringAgentLinkKind, type KeyringAgentLinkKind } from '../module/vtiLinks'
+import { APPROVALS_LINK, openvtiClientAgentLinkKind, type OpenVTIClientAgentLinkKind } from '../module/vtiLinks'
 
 // What every link the scanner, a paste and a deep link share is classified as, one example of each kind. It records
 // today's behaviour, order included: a link is claimed by the first rule that matches it.
@@ -27,7 +27,7 @@ const oobInvitation = Buffer.from(
   JSON.stringify({ '@type': 'https://didcomm.org/out-of-band/1.1/invitation', '@id': 'x', services: [] })
 ).toString('base64url')
 
-const table: [string, string, KeyringAgentLinkKind | undefined][] = [
+const table: [string, string, OpenVTIClientAgentLinkKind | undefined][] = [
   [
     'agent host QR (JSON with a callback)',
     '{"vta_did":"did:webvh:Qm:a","callback_url":"https://h.example/cb"}',
@@ -45,7 +45,7 @@ const table: [string, string, KeyringAgentLinkKind | undefined][] = [
   ],
   ['approvals link', APPROVALS_LINK, 'approvals'],
   ['enrolment offer', encodeEnrolmentLink(offer), 'enrolment'],
-  ['invitation', 'keyring://vti/invitation?c=abc', 'invitation'],
+  ['invitation', 'openvti://vti/invitation?c=abc', 'invitation'],
   [
     'invitation offer (OID4VCI, DID issuer)',
     `openid-credential-offer://?credential_offer=${credentialOffer}`,
@@ -71,15 +71,15 @@ const table: [string, string, KeyringAgentLinkKind | undefined][] = [
   ['garbage', 'not a link at all', undefined],
   ['empty', '', undefined],
   // The one row that is the SEDI demo's: claimed by its prefix before every other rule.
-  ['keyring://guardian-card', 'keyring://guardian-card?u=https%3A%2F%2Foffice.example%2Fcard', 'guardianCard'],
+  ['openvti://guardian-card', 'openvti://guardian-card?u=https%3A%2F%2Foffice.example%2Fcard', 'guardianCard'],
 ]
 
 describe('the kind of each link', () => {
   it.each(table)('%s', (_name, link, kind) => {
-    expect(keyringAgentLinkKind(link)).toBe(kind)
+    expect(openvtiClientAgentLinkKind(link)).toBe(kind)
   })
 
   it('ignores the whitespace around a link', () => {
-    expect(keyringAgentLinkKind(`  ${APPROVALS_LINK}\n`)).toBe('approvals')
+    expect(openvtiClientAgentLinkKind(`  ${APPROVALS_LINK}\n`)).toBe('approvals')
   })
 })

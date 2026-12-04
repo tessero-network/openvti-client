@@ -4,7 +4,7 @@
 # own public HTTPS hostname.
 #
 # Every step here was run by hand on 2026-09-15 (see
-# docs/plans/keyring-on-the-vta-farm/community_vetting_subtask.md and
+# docs/plans/openvti-client-on-the-vta-farm/community_vetting_subtask.md and
 # tsp-reference/ref-20-local-vetting/README.md); this script is that sequence,
 # with the parts that bit recorded as code rather than as prose.
 #
@@ -631,7 +631,7 @@ EOF
 cat > e2e.env <<EOF
 export PNM_HOME=$STACK_DIR/pnm-bob
 export VTI_SECURE_STORE=file
-export KEYRING_COMMUNITY_DID=$VTC_DID
+export OPENVTI_CLIENT_COMMUNITY_DID=$VTC_DID
 EOF
 
 log "up"

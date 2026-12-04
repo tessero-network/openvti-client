@@ -28,7 +28,7 @@ const flat = (style: unknown): TextStyle => StyleSheet.flatten(style as StylePro
 const room = (over: Partial<RoomSummary> = {}) =>
   ({
     roomId: 'r1',
-    name: toInertText('Keyring lab open'),
+    name: toInertText('OpenVTI Client lab open'),
     nameFrom: 'name',
     tier: 'open',
     validUntil: '2027-01-26T00:00:00Z',
@@ -72,8 +72,8 @@ describe('header B', () => {
       `${key}|${o?.community ?? ''}|${o?.date ? 'date' : ''}`) as unknown as TFunction
     jest
       .spyOn(communityTarget, 'publishedNameOf')
-      .mockImplementation((did) => (did === LAB ? 'Keyring Lab' : undefined))
-    expect(roomWhere(t, room())).toBe('Rooms.RoomInUntil|Keyring Lab|date')
+      .mockImplementation((did) => (did === LAB ? 'OpenVTI Client Lab' : undefined))
+    expect(roomWhere(t, room())).toBe('Rooms.RoomInUntil|OpenVTI Client Lab|date')
     // The record's own name comes first; a community the phone doesn't know is left out (control).
     expect(roomWhere(t, room({ communityName: toInertText('Lab (record)') }))).toBe(
       'Rooms.RoomInUntil|Lab (record)|date'

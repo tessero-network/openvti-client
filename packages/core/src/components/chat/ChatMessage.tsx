@@ -54,7 +54,7 @@ export interface ExtendedChatMessage extends IMessage {
   // Collapsible witness message support
   collapsedContent?: () => React.JSX.Element // Content shown when collapsed
   expandedContent?: () => React.JSX.Element // Additional content shown when expanded
-  // A chat event (keyring/chat/1.0), rather than a BasicMessage: only these can be reacted or replied to.
+  // A chat event (openvti-client/chat/1.0), rather than a BasicMessage: only these can be reacted or replied to.
   chatEventId?: string
   /** Its current reactions, folded in (at most one per person). */
   reactions?: ChatReaction[]

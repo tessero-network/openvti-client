@@ -28,7 +28,7 @@ function jcs(v) {
 function taskDigestHex(doc) {
   return createHash("sha256").update(Buffer.from(jcs(doc), "utf8")).digest("hex");
 }
-const EID_SALT = "keyring-locality-eid-v1";
+const EID_SALT = "openvti-client-locality-eid-v1";
 const EID_BYTES = 12;
 const UUID_PREFIX = "4b524c31";
 function deriveEid(challenge, sessionTaskDigestHex) {

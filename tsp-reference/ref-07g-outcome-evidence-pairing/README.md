@@ -18,7 +18,7 @@ every task digest is computed per Trust Tasks framework 0.5.0.
 | Rule | Source |
 |---|---|
 | **witness spec** | `witness/session/submit/0.1`, *This response is the outcome evidence* — `trustoverip/dtgwg-trust-tasks-tf` @ `dd1f8059` |
-| **Keyring** | `bifold/packages/core/src/modules/trust-tasks/outcomeEvidence.ts` @ `7dc1de2a`, guarded against drift in Act 0 |
+| **OpenVTI Client** | `bifold/packages/core/src/modules/trust-tasks/outcomeEvidence.ts` @ `7dc1de2a`, guarded against drift in Act 0 |
 | **#18** | cred-spec PR #18 @ `fc2276b`, *Matching outcome evidence* |
 | **generic** | the rule proposed for `dtgwg-trust-tasks-spec` in the #18 split, merged as trust-tasks-spec#15 |
 | **#17** | the generic rule as amended by trust-tasks-spec#17: check 2 also requires the declared binding (item 20.5), check 4 fails without a `recipient` |
@@ -27,7 +27,7 @@ The first four texts are quoted verbatim in `fixtures/pairing-rules-as-published
 
 ## What it proves
 
-| Exchange | truth | witness spec | Keyring | #18 | generic |
+| Exchange | truth | witness spec | OpenVTI Client | #18 | generic |
 |---|---|---|---|---|---|
 | witness ceremony, honest | completed | ✓ | ✓ | **✗ false negative** | ✓ |
 | vetting ceremony, honest | completed | ✗ *(out of scope)* | ✓ | ✓ | ✓ |
@@ -39,7 +39,7 @@ The first four texts are quoted verbatim in `fixtures/pairing-rules-as-published
 
 The four exchanges trust-tasks-spec#17 adds, with the #17 column (Act 6):
 
-| Exchange | truth | Keyring | #18 | generic | #17 |
+| Exchange | truth | OpenVTI Client | #18 | generic | #17 |
 |---|---|---|---|---|---|
 | reused `threadId`, generic exchange | not | **✓ false positive** | **✓ false positive** | **✓ false positive** | ✗ |
 | reused `threadId`, witness ceremony | not | **✓ false positive** | ✗ | **✓ false positive** | ✗ |
@@ -55,12 +55,12 @@ an initiator mint a fresh one. Its "the evidence's issuer is the credential's
 issuer" clause fails for vetting, where the vetter issues the credential and the
 applicant signs the response.
 
-**Keyring accepts two things it must not (Act 3).** A `trust-task-control`
-`#response` in the session's thread passes, because Keyring only checks that the
+**OpenVTI Client accepts two things it must not (Act 3).** A `trust-task-control`
+`#response` in the session's thread passes, because OpenVTI Client only checks that the
 type ends in `#response` — the `cancelled` hazard Glenn Gore raised on
-trust-tasks-tf#173. A `#response` the holder signed itself passes, because Keyring
+trust-tasks-tf#173. A `#response` the holder signed itself passes, because OpenVTI Client
 verifies the proof under whatever issuer the document names and never asks
-whether that is the party the exchange was addressed to. Both are Keyring fixes.
+whether that is the party the exchange was addressed to. Both are OpenVTI Client fixes.
 
 **#18's own text rejects the real witness ceremony (Act 4).** It requires the
 terminal to be *the originating request's* Type URI plus `#response`. The witness
@@ -93,7 +93,7 @@ A missing `recipient` already failed the merged rule's signer check; #17 states 
   pairing, not the credential signature.
 - **Not the full witness check.** The witness spec's final clause (the presented
   credential's digest equals `vwcDigestMultibase`) is not modelled.
-- **Keyring is modelled, not executed.** `outcomeEvidence.ts` needs a Credo agent;
+- **OpenVTI Client is modelled, not executed.** `outcomeEvidence.ts` needs a Credo agent;
   its checklist is transcribed, and Act 0 fails if the source stops matching.
 - **The binding declarations are this rung's.** Neither registry ceremony makes
   the item 20.5 declaration yet; the pointers follow #17's own description of

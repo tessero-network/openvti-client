@@ -1,5 +1,5 @@
 /**
- * Receiving `keyring/chat/1.0` events (rich-messaging-plan.md §4).
+ * Receiving `openvti-client/chat/1.0` events (rich-messaging-plan.md §4).
  *
  * The handler only validates and stores. A message's photo is written to the
  * chat's media folder before its record is stored, so a record never names a

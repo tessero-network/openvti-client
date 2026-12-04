@@ -1,9 +1,9 @@
 # OpenVTC interop harness
 
-**Roadmap epic:** [keyring-wallet#699](https://github.com/berkmancenter/keyring-wallet/issues/699)
+**Roadmap epic:** [openvti-client-wallet#699](https://github.com/berkmancenter/keyring-wallet/issues/699)
 
-Every Keyring release candidate proves that Keyring works with upstream's
-reference implementations, and not only with another copy of Keyring.
+Every OpenVTI Client release candidate proves that OpenVTI Client works with upstream's
+reference implementations, and not only with another copy of OpenVTI Client.
 
 **Companions** (`openvtc-interop-harness-plan/`):
 - [2026-09-24-d3.md](./openvtc-interop-harness-plan/2026-09-24-d3.md): why
@@ -14,40 +14,40 @@ reference implementations, and not only with another copy of Keyring.
 - [2026-09-25-cd.md](./openvtc-interop-harness-plan/2026-09-25-cd.md):
   Alberto's go; the real TUI instead of a bot; conformance vectors in every PR;
   what the release waits for; the third self-agreeing defect. Afternoon: both
-  directions green against the real TUI, the two Keyring defects Phase 2
+  directions green against the real TUI, the two OpenVTI Client defects Phase 2
   found, VTI-44, and why the pin is `ed13d29` and `177a218` is not a gate.
 
 **Related:** [openvtc-integration-plan.md](./openvtc-integration-plan.md)
-(what Keyring implements), [release-flow-plan.md](./release-flow-plan.md)
+(what OpenVTI Client implements), [release-flow-plan.md](./release-flow-plan.md)
 (where the release-candidate gate sits),
-[keyring-on-the-vta-farm.md](./keyring-on-the-vta-farm.md) (the Farm
+[openvti-client-on-the-vta-farm.md](./openvti-client-on-the-vta-farm.md) (the Farm
 resources used here). Findings are filed in
 [`docs/VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md).
 
 ## 1. Goal
 
-A Keyring harness that only ever meets Keyring proves that Keyring agrees
-with itself. It cannot catch a Keyring defect that Keyring makes on both
+An OpenVTI Client harness that only ever meets OpenVTI Client proves that OpenVTI Client agrees
+with itself. It cannot catch an OpenVTI Client defect that OpenVTI Client makes on both
 sides. On 2026-09-24 two such defects shipped to testers:
 
-- **The Vetting Card's identity commitment.** Keyring's card hashed a member
-  the spec leaves out. Keyring's vetters never recompute it, so every Keyring
+- **The Vetting Card's identity commitment.** OpenVTI Client's card hashed a member
+  the spec leaves out. OpenVTI Client's vetters never recompute it, so every OpenVTI Client
   run passed. An openvtc vetter recomputes it with the VTI SDK and refused
-  every card (keyring-bifold#108).
-- **"You're a member" on a deferred join.** Keyring showed membership for any
+  every card (openvti-client-bifold#108).
+- **"You're a member" on a deferred join.** OpenVTI Client showed membership for any
   answer that was not an error. The harness read the screen, so runs passed
-  while the community had admitted no one (keyring-wallet#148).
+  while the community had admitted no one (openvti-client-wallet#148).
 
 A third followed on 2026-09-25: **the card digest in a vetting statement.**
-Keyring hashed the card with its proof on both sides, while the spec and the
-VTI SDK hash it without. Keyring↔Keyring passed, and every openvtc vetter's
-statement was dropped by a Keyring applicant without a word
-(keyring-bifold#116).
+OpenVTI Client hashed the card with its proof on both sides, while the spec and the
+VTI SDK hash it without. OpenVTI Client↔OpenVTI Client passed, and every openvtc vetter's
+statement was dropped by an OpenVTI Client applicant without a word
+(openvti-client-bifold#116).
 
 Both were found only when an openvtc vetter and the community's own records
 were in the loop. This harness keeps them in the loop on every release
 candidate. **Its assertions read the other party's state and the community's
-records, never only Keyring's screen.**
+records, never only OpenVTI Client's screen.**
 
 Public sources only: upstream repositories, published specs, and the Farm's
 public endpoints and admin API.
@@ -59,15 +59,15 @@ column names the openvtc code that already walks each flow headlessly: the
 fallback for a step the TUI cannot take (§3), and the reference for what
 openvtc concludes.
 
-| # | Flow | Keyring role | openvtc role | Upstream headless driver at openvtc `177a218` | New code |
+| # | Flow | OpenVTI Client role | openvtc role | Upstream headless driver at openvtc `177a218` | New code |
 |---|---|---|---|---|---|
 | F1 | Vetting ceremony: ticket, request, session, card, statement | applicant | vetter | `openvtc-core/tests/vetting_e2e.rs` walks it over an in-process mediator; `vetter.rs` `open_session`, `receive_card` | TUI as vetter: issue a ticket (its `vetting-ticket:` link, openvtc-core `vetting/tickets.rs`), accept the request, open a session, verify the card, attest (`openvtc/src/state_handler/vetting_actions.rs`) |
 | F2 | Vetting ceremony | vetter | applicant | `vetting_e2e.rs` (applicant half); `applicant.rs` | TUI as applicant: paste our ticket, request, compare the code, send its card, receive our statement |
 | F3 | Statement acceptance | both | both | the applicant checks inside `applicant.rs` | Assert that each side accepts the other's statement by its own check, and that the community counts it at intake |
-| F4 | Reopen or replace a session | both | both | `vetter.rs` `open_session` (*"Reopening replaces an earlier session, whose card will no longer be accepted"*) | A card on the replaced session is refused. Keyring shows the new code and nothing hangs |
+| F4 | Reopen or replace a session | both | both | `vetter.rs` `open_session` (*"Reopening replaces an earlier session, whose card will no longer be accepted"*) | A card on the replaced session is refused. OpenVTI Client shows the new code and nothing hangs |
 | F5 | Refusal paths: expired card, card for a replaced session, ticket for another community, wrong audience | both | both | the refusal branches of `verify_card` (VTI `vta-sdk/src/vetting/card.rs`) | Stage each one and assert the refusal on the receiving side. Today openvtc refuses silently (VTI-Q24), so until that is answered the runner reads openvtc's log and state |
-| F6 | Join by invitation, and join status | applicant | none (the VTC is the party) | `openvtc-core/tests/join_lifecycle_e2e.rs` (in-process mediator) | Against the real Farm VTC: the outcome Keyring shows equals the community's record (`join-list`, `members`). This already runs through `run-vti-invite.js` `EXPECT_JOIN` |
-| F7 | Leave (`members/self-remove`) | member | member | `openvtc-core/src/join.rs` sends `MEMBER_SELF_REMOVE` | Keyring leaves, and the community's member list agrees. The TUI leaves the same way, as a cross-check that both clients produce the same record |
+| F6 | Join by invitation, and join status | applicant | none (the VTC is the party) | `openvtc-core/tests/join_lifecycle_e2e.rs` (in-process mediator) | Against the real Farm VTC: the outcome OpenVTI Client shows equals the community's record (`join-list`, `members`). This already runs through `run-vti-invite.js` `EXPECT_JOIN` |
+| F7 | Leave (`members/self-remove`) | member | member | `openvtc-core/src/join.rs` sends `MEMBER_SELF_REMOVE` | OpenVTI Client leaves, and the community's member list agrees. The TUI leaves the same way, as a cross-check that both clients produce the same record |
 
 openvtc's side of every row is the openvtc TUI, driven as a maintainer drives
 it (§3). **Out of scope:** flows neither side implements today, such as VRC
@@ -77,9 +77,9 @@ here.
 ## 3. Architecture
 
 ```
-  conformance vectors (PR CI) ── upstream Rust ⇄ Keyring TS, both directions
+  conformance vectors (PR CI) ── upstream Rust ⇄ OpenVTI Client TS, both directions
 
-  e2e runner (Node) ──── Appium ────▶ Keyring on a sim / phone   (e4's drivers)
+  e2e runner (Node) ──── Appium ────▶ OpenVTI Client on a sim / phone   (e4's drivers)
         │
         ├── PTY ──────────────────────▶ openvtc TUI binary (the pin; upstream main in the drift run)
         │                                 persona on a Farm runner agent
@@ -87,13 +87,13 @@ here.
         └── vtc-admin (read-only) ────▶ the community's admin API (truth)
 ```
 
-- **Conformance vectors first, in every PR.** Every value Keyring exchanges
+- **Conformance vectors first, in every PR.** Every value OpenVTI Client exchanges
   with VTI that is hashed, canonicalised, committed or signed has two tests:
-  upstream's own function, at the pin, run on Keyring's output; and Keyring's
+  upstream's own function, at the pin, run on OpenVTI Client's output; and OpenVTI Client's
   function run on an upstream-produced fixture. Each cites the upstream
   file:line it mirrors. `scripts/openvtc/card-verify` is the upstream side: a
   small cargo binary on the pinned vta-sdk and dtg-credentials
-  (keyring-wallet#146, #162). The inventory: the card's identity commitment,
+  (openvti-client-wallet#146, #162). The inventory: the card's identity commitment,
   the card digest, card and statement proofs, the statement's bindings, task
   and envelope digests, JCS inputs and multibase encodings.
 - **The real openvtc TUI, driven over a pseudo-terminal.** Each step a
@@ -110,7 +110,7 @@ here.
 - **One step log per run.** Both sides append JSONL records: `role`, `step`,
   `ok`, times, `observed`. The TUI side adds `observed.tuiState` (the screen
   line), `observed.tuiSource` (its file:line) and `observed.openvtcVersion`.
-  Keyring's side adds `observed.stepId` (the step testID).
+  OpenVTI Client's side adds `observed.stepId` (the step testID).
 - **Where truth is read.** Every assertion comes from at least one of:
   - openvtc's own conclusion: its log and its persisted state, not only its
     screen, because openvtc refuses some things silently (VTI-Q24);
@@ -134,7 +134,7 @@ create a persona against VTA 0.42.0.
   as its own pin-only PR written against origin/main's `PINS.json`.
 - The TUI at the pin builds only from the pinned `external/openvtc`. The
   build script refuses a clone that is off the pin or has local changes, as
-  `check-keyring-card.sh` does for VTI. The `main` build is a separate
+  `check-openvti-client-card.sh` does for VTI. The `main` build is a separate
   checkout, and its commit is recorded.
 - The openvtc pin and the VTI pin move together when openvtc's `vta-sdk`
   dependency moves. At `ed13d29`, openvtc builds against the published
@@ -156,7 +156,7 @@ pin advance is upstream's until shown otherwise.
 | Scheduled drift run (Phase 4) | Nightly against the Farm, at the current pins **and** at upstream `main`, on a host with no gate running | nothing; it reports |
 
 **End-to-end flows are not run on every PR.** A TUI run needs a Farm
-community, a runner agent and a Keyring build on a device or simulator. It
+community, a runner agent and an OpenVTI Client build on a device or simulator. It
 costs minutes to tens of minutes and holds the Farm test community's criteria
 and the compile slot, which one Mac shares between sessions. The conformance
 vectors are what run on every PR: they are cheap, and each of §1's defects
@@ -165,10 +165,10 @@ was a value one of them checks.
 ## 6. Infrastructure
 
 - **Farm runner agents for the TUI.** The TUI as vetter uses
-  `keyring-runner-prague` (`farm-runner-prague`) until a dedicated runner
+  `openvti-client-runner-prague` (`farm-runner-prague`) until a dedicated runner
   exists. Its key sits on that agent's ACL for the run, and is removed at
   cleanup. The TUI as applicant (Phase 2) needs a second agent with a DID host,
-  to mint its persona: `keyring-runner-openvtc` (`farm-runner-openvtc`), which
+  to mint its persona: `openvti-client-runner-openvtc` (`farm-runner-openvtc`), which
   **Alberto creates** in the Farm portal.
 - **Communities.** Two are needed, because of how VTI treats criteria
   (VTI-Q25): a community that publishes any vetting criterion requires vetting
@@ -177,8 +177,8 @@ was a value one of them checks.
     flows F1–F5, and F6 with `EXPECT_JOIN=deferred`.
   - **An invitation-only test community:** F6 with `EXPECT_JOIN=member`, F7,
     and seeding a vetter by invitation without touching `keyring-test-vtc`'s
-    criteria. Recommended: `keyring-vetting-vtc`, on the existing and unused
-    Farm Full Stack #22 (`keyring-vetting`), once its admin is claimed and its
+    criteria. Recommended: `openvti-client-vetting-vtc`, on the existing and unused
+    Farm Full Stack #22 (`openvti-client-vetting`), once its admin is claimed and its
     criteria are set to invitation only (decision 2).
 
   Until the invitation-only community exists, seeding a vetter uses the
@@ -202,7 +202,7 @@ was a value one of them checks.
     given runner. The mediator keeps one socket per DID by design (VTI
     `vta-sdk/src/acl_setup.rs`, `a96fe02f`), so two concurrent calls on one
     slug drop one of them. Every harness pnm call goes through
-    `scripts/openvtc/pnm-locked` (keyring-wallet#154), which serializes
+    `scripts/openvtc/pnm-locked` (openvti-client-wallet#154), which serializes
     calls per slug across sessions; different slugs, such as the TUI's
     `farm-runner-openvtc` and a gate's runner, run in parallel. Nothing is
     asked upstream: the one-socket rule is deliberate.
@@ -215,7 +215,7 @@ resources.
 **Phase 0: card-verify in the gate.** *Done in code; lands with the 220
 release PR.*
 - Acceptance:
-  - `scripts/openvtc/card-verify/check-keyring-card.sh` runs in the
+  - `scripts/openvtc/card-verify/check-openvti-client-card.sh` runs in the
     release-candidate gate and reports its `OK` line;
   - a card from the pre-#108 commitment code is refused (measured
     2026-09-24);
@@ -229,35 +229,35 @@ release PR.*
   - the card-digest vector fails on bifold `eaa563d3` (before #116), and the
     commitment vector fails on the pre-#108 code.
 
-**Phase 1: the openvtc TUI as vetter against a Keyring applicant (F1, F3,
+**Phase 1: the openvtc TUI as vetter against an OpenVTI Client applicant (F1, F3,
 F4).** About 2–2.5 days.
 - Acceptance:
   - one command drives the ceremony with every step asserted on both sides
-    and at the community: a ticket is issued in the TUI → Keyring pastes or
+    and at the community: a ticket is issued in the TUI → OpenVTI Client pastes or
     deep-links it → the request reaches the TUI → a session opens → the same
     match code on both → the card is sent → the TUI shows it verified → the
-    TUI attests → Keyring receives AND accepts the statement → Keyring applies
+    TUI attests → OpenVTI Client receives AND accepts the statement → OpenVTI Client applies
     → the community's own list shows the member;
   - it runs at the pinned openvtc build, on iOS and on Android;
   - it fails at "statement accepted" on bifold `eaa563d3` and passes with #116;
   - a reopened session makes the old card refused in openvtc's state, while
-    Keyring shows the new code.
+    OpenVTI Client shows the new code.
 
-**Phase 2: Keyring as vetter against the openvtc TUI as applicant (F2,
-F3).** About 1.5 days. Needs `keyring-runner-openvtc`.
+**Phase 2: OpenVTI Client as vetter against the openvtc TUI as applicant (F2,
+F3).** About 1.5 days. Needs `openvti-client-runner-openvtc`.
 - Acceptance:
-  - the TUI pastes Keyring's ticket → request → session → the same match code
-    → the TUI sends its card → Keyring attests → the TUI shows the statement
+  - the TUI pastes OpenVTI Client's ticket → request → session → the same match code
+    → the TUI sends its card → OpenVTI Client attests → the TUI shows the statement
     received and accepted by its own check → the TUI applies → the community
     lists it as a member;
-  - it runs at the pinned openvtc build, with Keyring on iOS and on Android.
+  - it runs at the pinned openvtc build, with OpenVTI Client on iOS and on Android.
 
 **Phase 3: join, status, Leave and refusals (F5, F6, F7).** About 3 days.
 Needs the invitation-only community.
 - Acceptance:
   - F6 passes with `EXPECT_JOIN=member` on the invitation-only community and
     `EXPECT_JOIN=deferred` on `keyring-test-vtc`;
-  - after Keyring leaves, the community has no member record, and a rejoin
+  - after OpenVTI Client leaves, the community has no member record, and a rejoin
     mints a fresh persona;
   - each F5 refusal is staged and asserted from the receiving side's state.
 
@@ -273,7 +273,7 @@ Needs the invitation-only community.
 
 Every red run is classified before anyone fixes anything:
 
-- **Ours:** a Keyring defect, whichever side exposed it. Fixed in Keyring.
+- **Ours:** an OpenVTI Client defect, whichever side exposed it. Fixed in OpenVTI Client.
   Both of §1's cases were ours.
 - **Upstream defect:** filed as `VTI-NN` in the findings doc, with the
   reproducing run and the source reference.
@@ -284,7 +284,7 @@ Every red run is classified before anyone fixes anything:
 
 What blocks a release:
 - Phase 0;
-- F1 (openvtc vetter → Keyring applicant);
+- F1 (openvtc vetter → OpenVTI Client applicant);
 - F6 (join outcome agrees with the community);
 - any failure classified as ours.
 
@@ -299,13 +299,13 @@ Decided on 2026-09-25: build the harness, covering every step, against the
 real TUI; the release waits for Phase 0-bis and Phases 1–2 on both platforms
 and the pinned openvtc build; F4–F7 gate once green twice.
 
-1. **Create `keyring-runner-openvtc`** on the Farm (VTA Only, Platform
+1. **Create `openvti-client-runner-openvtc`** on the Farm (VTA Only, Platform
    stack), and confirm the pnm slug `farm-runner-openvtc`. Phase 2 needs it.
 2. **The invitation-only test community.** **Recommended:** claim the admin
-   of the existing, unused Farm Full Stack #22 `keyring-vetting` (VTC
-   `keyring-vetting-vtc`) by passkey, and set its criteria to invitation only.
+   of the existing, unused Farm Full Stack #22 `openvti-client-vetting` (VTC
+   `openvti-client-vetting-vtc`) by passkey, and set its criteria to invitation only.
    Until then, `keyring-test-vtc` is used with announced criteria windows.
 3. **Where the nightly drift run lives:** this Mac (it needs the compile slot
    and a simulator), or a CI runner with a macOS simulator.
 4. **Whether to offer the TUI driver upstream** once it works, for openvtc's
-   own CI. Nothing in it is Keyring-specific.
+   own CI. Nothing in it is OpenVTI Client-specific.

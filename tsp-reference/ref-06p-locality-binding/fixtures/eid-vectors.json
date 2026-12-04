@@ -1,6 +1,6 @@
 {
   "note": "Frozen inputs → expected EIDs. HKDF-SHA256(ikm=challenge, salt=EID_SALT, info=taskDigest(sessionDoc), L=12).",
-  "salt": "keyring-locality-eid-v1",
+  "salt": "openvti-client-locality-eid-v1",
   "prefix": "4b524c31",
   "sessions": {
     "A": {

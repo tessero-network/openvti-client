@@ -1,7 +1,7 @@
 # card-verify-dist: the VTI checkers, built once per pin
 
 bifold's **VTI conformance** job runs upstream VTI's own SDK over the card and
-statement Keyring produces (`card-verify`, and `card-verify-v047` for the 0.47
+statement OpenVTI Client produces (`card-verify`, and `card-verify-v047` for the 0.47
 statement). Since the VTI pin moved to `vta-service-v0.79.0`, one dependency
 (`trust-tasks-rs` 0.37.2) needs more than 14 GB of memory to compile, and cold
 builds on GitHub's standard runners were killed every time (11-11). So the
@@ -19,7 +19,7 @@ release asset of this repository, and the job downloads them.
   swaps to the same disk).
 - `digest.mjs` computes a checker's source digest: the VTI pin plus the hash of
   every file in the checker's directory except the inert ones it names
-  (`README.md`, `check-keyring-card.sh`, `target/`). A new build input such as a
+  (`README.md`, `check-openvti-client-card.sh`, `target/`). A new build input such as a
   `build.rs` or a `rust-toolchain.toml` is covered without changing it.
 - `DIST.json` records, per checker, the VTI pin, the source digest, the sha256
   and the download URL.

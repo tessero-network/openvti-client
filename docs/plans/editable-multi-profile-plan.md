@@ -1,6 +1,6 @@
 # Editable R-Card profile, then multiple selectable profiles
 
-**Roadmap epic:** [keyring-wallet#692](https://github.com/berkmancenter/keyring-wallet/issues/692)
+**Roadmap epic:** [openvti-client-wallet#692](https://github.com/berkmancenter/keyring-wallet/issues/692)
 
 *Phase 1: let a user change the profile (name/email/organization/photo) they set up during
 onboarding, at any time afterward. Phase 2: let a user hold more than one such profile and
@@ -12,7 +12,7 @@ what's still open.*
 
 ## 1. Executive summary
 
-Today a Keyring user's "profile" is a single unsigned R-Card template — a jCard
+Today an OpenVTI Client user's "profile" is a single unsigned R-Card template — a jCard
 (`RCardTemplate`, `bifold/packages/core/src/modules/vrc/types/rcard.ts:33-43`) holding
 first name, last name, email, organization and an optional photo. It is created exactly
 once, only during onboarding (`RCardOnboarding.tsx`), and Credo storage
@@ -133,7 +133,7 @@ behind everything in this section.
 
 ```mermaid
 flowchart TB
-  subgraph K["Keyring wallet — this plan"]
+  subgraph K["OpenVTI Client wallet — this plan"]
     Prof1["Profile: Personal"]
     Prof2["Profile: Work"]
   end

@@ -144,7 +144,7 @@ describe('reading the manifest over REST', () => {
     const manifest = await vtiAgent.fetchManifest(communityDid, fakeAgent(communityDid))
     expect(manifest.wire).toBe('0.2')
     expect(manifest.criteria.map((c) => c.id)).toEqual(['invited-member', 'vetted-member'])
-    expect(manifest.branding?.displayName).toBe('Keyring Lab Community')
+    expect(manifest.branding?.displayName).toBe('OpenVTI Client Lab Community')
     expect(asked).toEqual([`${MANIFEST}/0.4`, `${MANIFEST}/0.3`, `${MANIFEST}/0.2`])
 
     // Newest first every time, so a community that moves up is read at its newest.

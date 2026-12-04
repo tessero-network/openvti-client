@@ -255,7 +255,7 @@ log("\n— act 3: the Cypress mediator's dialect vs DIDComm v1 —");
     } catch (e) {
       status = `transport-refused (${e.cause?.code ?? e.message})`;
     }
-    check(`FINDING (measured): the v1 envelope is refused by the Cypress mediator (${status}) — Keyring's v1 traffic keeps its own mediator until the TSP transport lands`, () =>
+    check(`FINDING (measured): the v1 envelope is refused by the Cypress mediator (${status}) — OpenVTI Client's v1 traffic keeps its own mediator until the TSP transport lands`, () =>
       ok(status !== 200 && status !== 202));
   }
 }

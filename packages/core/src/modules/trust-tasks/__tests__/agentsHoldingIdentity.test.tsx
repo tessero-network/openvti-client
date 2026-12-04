@@ -12,7 +12,7 @@ jest.mock('@bifold/credo-tsp-adapter', () => ({}))
 const A = 'did:webvh:example:community-a'
 const B = 'did:webvh:example:community-b'
 const persona = (communityDid: string) => ({
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: { did: `did:webvh:me@${communityDid}`, communityDid, vtaDid: 'did:webvh:example:vta' },
 })
 

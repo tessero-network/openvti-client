@@ -74,10 +74,10 @@ const ANDROID_TABLE = Buffer.concat([Buffer.from([0xc6, 0x1f, 0xbc, 0x03]), Buff
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), "buildhas-"));
 const cache = path.join(tmp, "cache");
-const app = path.join(tmp, "KeyRing.app");
+const app = path.join(tmp, "OpenVTIClient.app");
 mkdirSync(app);
 writeFileSync(path.join(app, "main.jsbundle"), IOS_TABLE);
-const apk = path.join(tmp, "keyring-release-test.apk");
+const apk = path.join(tmp, "openvti-client-release-test.apk");
 writeFileSync(apk, zip([["AndroidManifest.xml", "<manifest/>"], ["assets/index.android.bundle", ANDROID_TABLE]]));
 const apkDeflated = path.join(tmp, "deflated.apk");
 writeFileSync(apkDeflated, zip([["assets/index.android.bundle", ANDROID_TABLE]], { deflate: true }));
@@ -85,9 +85,9 @@ const env = { BUILDHAS_CACHE_DIR: cache };
 process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
 
 test("platformOf: an .apk is Android, a .app is iOS, anything else is neither", () => {
-  assert.equal(platformOf("/b/off/keyring-android-x/keyring-release-test.apk"), "android");
-  assert.equal(platformOf("/b/off/keyring-ios-sim-x/KeyRing.app"), "ios");
-  assert.equal(platformOf("/b/off/keyring-ios-sim-x/KeyRing.app/"), "ios");
+  assert.equal(platformOf("/b/off/openvti-client-android-x/openvti-client-release-test.apk"), "android");
+  assert.equal(platformOf("/b/off/openvti-client-ios-sim-x/OpenVTIClient.app"), "ios");
+  assert.equal(platformOf("/b/off/openvti-client-ios-sim-x/OpenVTIClient.app/"), "ios");
   assert.equal(platformOf("/b/main.jsbundle"), undefined);
 });
 

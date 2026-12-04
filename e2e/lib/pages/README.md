@@ -1,6 +1,6 @@
 # Page objects (`e2e/lib/pages/`)
 
-One screen each, one function per step, the model of [`lib/keyringRoles.js`](../../KEYRING_ROLES.md): a step
+One screen each, one function per step, the model of [`lib/openvtiClientRoles.js`](../../OPENVTI_CLIENT_ROLES.md): a step
 asserts the screen it ends on, returns a record (also one JSON line in `E2E_STEP_LOG`), fails by name with a
 `StepError` that carries a screenshot and the page source, and never waits without a deadline. On the deadline
 the message is where the screen is and for how long, "stuck at `JoinMakeIdentity` for 120 s", not "timeout".

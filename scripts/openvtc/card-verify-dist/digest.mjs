@@ -17,7 +17,7 @@ import { join, relative } from "node:path";
 // Paths (relative to the checker directory) that cannot change the binary.
 // `target` is cargo's build output; the conformance job also writes the
 // downloaded binary there, after computing this digest.
-const INERT = new Set(["README.md", "check-keyring-card.sh", "target", ".DS_Store"]);
+const INERT = new Set(["README.md", "check-openvti-client-card.sh", "target", ".DS_Store"]);
 
 export function sourceDigest(dir, vtiPin) {
   const files = [];

@@ -19,12 +19,12 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsTestId, sleep, stopAppium, ensureAppium, screenshot } from "./lib/driver.js";
-import { makeDriver, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { createRows } from "./lib/rows.js";
 import { join, readStanding } from "./lib/pages/join.js";
 
 const C_DID = process.env.C_DID;
-const C_NAME = process.env.C_NAME || "Keyring Lab Community";
+const C_NAME = process.env.C_NAME || "OpenVTI Client Lab Community";
 // The app tries C's mediator a few times (8 s a socket) after making the identity (up to 2 min).
 const ERROR_WAIT_MS = 180000;
 const ADMIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../tsp-reference/ref-20-local-vetting/vtc-admin.mjs");

@@ -372,7 +372,11 @@ describe('asked proposes are forgotten once answered', () => {
     await phone.receive(proposeDoc(FIRST))
     // Marked after FIRST's, as a propose arriving mid-answer would be.
     disk.clock += 1000
-    const tags = { recordType: 'keyring.vrc-propose-awaiting-consent', connectionId: CONNECTION_ID, exchangeId: SECOND }
+    const tags = {
+      recordType: 'openvti-client.vrc-propose-awaiting-consent',
+      connectionId: CONNECTION_ID,
+      exchangeId: SECOND,
+    }
     disk.genericRecords.push({
       content: {},
       tags,

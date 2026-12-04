@@ -1,6 +1,6 @@
 # ref-04s-rev3-relationship — a Rev 3 relationship with a lab VTA, formed and ended
 
-Covers the parts of R5 ([`tsp_rev3_subtask.md`](../../docs/plans/keyring-on-the-vta-farm/tsp_rev3_subtask.md))
+Covers the parts of R5 ([`tsp_rev3_subtask.md`](../../docs/plans/openvti-client-on-the-vta-farm/tsp_rev3_subtask.md))
 that the two-device ceremony cannot reach, against upstream's own state machine:
 
 - **XRFI → XRFA.** The VTA answers our invite with an accept that names the
@@ -12,7 +12,7 @@ that the two-device ceremony cannot reach, against upstream's own state machine:
 npm install && node run.mjs     # the lab stack in ~/vti-stack
 ```
 
-The frames are `vti-tsp-js` 0.3.0's. Keyring's `packInviteRev3`,
+The frames are `vti-tsp-js` 0.3.0's. OpenVTI Client's `packInviteRev3`,
 `packAcceptRev3` and `packCancelRev3` are byte-identical to them (asserted in
 bifold `packages/trust-tasks`), so what the VTA accepts here it accepts from the
 phone.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# K↔K: an iOS applicant meets the seated iOS vetter (both Keyring) and joins C by vetting. The applicant links to
+# K↔K: an iOS applicant meets the seated iOS vetter (both OpenVTI Client) and joins C by vetting. The applicant links to
 # the main runner; the vetter simulator is seated once, by hand, and only gets the build installed over it.
 # Rows: kk-link, kk-vetting, and from the vetting driver's own ROW lines (run-vti-vetting.js, lib/rows.js): a
 # foot-<shot> row per persona line it captures (#322), desk-finished-identity (#326) and id305: the applicant's
@@ -20,7 +20,7 @@ fin() {
 }
 LEG_CLEANUP=fin
 export RUNNER_VTA=$RUNNER_MAIN_SLUG RUNNER_VTA_DID=$RUNNER_MAIN_DID RUNNER_VTA_URL=$RUNNER_MAIN_URL PNM_BIN ENROL_PORT=8186 E2E_RELEASE=1
-export KEYRING_COMMUNITY_DID=$C_DID KEYRING_COMMUNITY_REST=$C_REST KEYRING_COMMUNITY_ADMIN_CRED=$C_ADMIN_CRED KEYRING_COMMUNITY_NAME=$C_NAME
+export OPENVTI_CLIENT_COMMUNITY_DID=$C_DID OPENVTI_CLIENT_COMMUNITY_REST=$C_REST OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED=$C_ADMIN_CRED OPENVTI_CLIENT_COMMUNITY_NAME=$C_NAME
 cd "$E2E"
 
 sim_boot "$APPLICANT_SIM_UDID"; xcrun simctl uninstall "$APPLICANT_SIM_UDID" "$BID" 2>/dev/null

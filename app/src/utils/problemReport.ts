@@ -80,7 +80,7 @@ export const buildProblemReport = (
   const chain = errorChain(input.error)
   const shownLines = maxLogLines !== undefined ? logLines.slice(-maxLogLines) : logLines
   const sections = [
-    `Keyring problem report ${input.referenceCode}`,
+    `OpenVTI Client problem report ${input.referenceCode}`,
     `${env.app} ${env.version} (${env.build})${env.update ? ` · update ${env.update}` : ''} · ${env.system} · ${
       env.device
     } · ${env.time}`,
@@ -97,7 +97,7 @@ export const buildProblemReport = (
 }
 
 const reportSubject = (input: ProblemReportInput, env: ReportEnvironment) =>
-  `Keyring problem ${input.referenceCode} — ${env.version} (${env.build})`
+  `OpenVTI Client problem ${input.referenceCode} — ${env.version} (${env.build})`
 
 const emailReport = async (to: string, input: ProblemReportInput, env: ReportEnvironment) => {
   const body = buildProblemReport(input, env, getRecentLogLines(), EMAIL_LOG_LINES)
@@ -113,7 +113,7 @@ const emailReport = async (to: string, input: ProblemReportInput, env: ReportEnv
  */
 export const shareReport = async (input: ProblemReportInput, env: ReportEnvironment): Promise<void> => {
   const text = buildProblemReport(input, env, getRecentLogLines())
-  const path = `${CachesDirectoryPath}/keyring-report-${input.referenceCode}.txt`
+  const path = `${CachesDirectoryPath}/openvti-client-report-${input.referenceCode}.txt`
   await writeFile(path, text, 'utf8')
   if (Platform.OS === 'ios') {
     await Share.share({ url: `file://${path}`, title: reportSubject(input, env) })

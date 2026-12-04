@@ -3,7 +3,7 @@
 // cred-spec PR #18 is being split, and its outcome-evidence pairing rules are
 // headed for the Trust Tasks framework as a generic rule. Two task specifications
 // already carry their own version (witness/session/submit, vetting/session), and
-// Keyring implements one. This rung runs the same exchanges through all of them —
+// OpenVTI Client implements one. This rung runs the same exchanges through all of them —
 // real Trust Task document shapes, real eddsa-jcs-2022 proofs, real task digests —
 // to find which rule generalizes, and where each one says "completed" wrongly or
 // "not completed" wrongly.
@@ -124,8 +124,8 @@ const RULES = {
     if (t.issuer !== cred.issuer) f.push('evidence issuer ≠ credential issuer')
     return f
   },
-  // B — Keyring outcomeEvidence.ts @ 7dc1de2a
-  keyring: (cred, i, t) => {
+  // B — OpenVTI Client outcomeEvidence.ts @ 7dc1de2a
+  'openvti-client': (cred, i, t) => {
     const f = common(cred, i)
     if ((t.threadId ?? '') !== (i.threadId ?? i.id)) f.push('threadId does not pair')
     if (t.type.includes('/trust-task-error/')) f.push('error response')
@@ -168,17 +168,17 @@ const RULES = {
 }
 
 console.log('=== ref-07g · which outcome-evidence pairing rule generalizes? ===')
-console.log('rules: witness/session/submit 0.1 (tf @ dd1f8059) · Keyring outcomeEvidence.ts (bifold @ 7dc1de2a)')
+console.log('rules: witness/session/submit 0.1 (tf @ dd1f8059) · OpenVTI Client outcomeEvidence.ts (bifold @ 7dc1de2a)')
 console.log('       cred-spec #18 (fc2276b) · generic rule (merged as trust-tasks-spec#15) · as amended by trust-tasks-spec#17')
 
 // ------------------------------------------------------------------ Act 0 ----
 head(0, 'the rules under test are the ones actually published and shipped')
 
 const ks = readFileSync(new URL('../../bifold/packages/core/src/modules/trust-tasks/outcomeEvidence.ts', import.meta.url), 'utf8')
-line(ks.includes('initiating.threadId ?? initiating.id'), 'Keyring pairs threadId through the initiating document (threadId ?? id)')
-line(ks.includes("terminalType.endsWith('#response')"), "Keyring accepts a terminal whose type merely ends in '#response'")
-line(ks.includes('verifyDocumentProof(agent, terminal, String(terminal.issuer'), "Keyring verifies the terminal's proof under the terminal's OWN issuer")
-line(!/terminal\.issuer\s*!==|!==\s*terminal\.issuer/.test(ks), 'Keyring never compares that issuer with the party the exchange was addressed to')
+line(ks.includes('initiating.threadId ?? initiating.id'), 'OpenVTI Client pairs threadId through the initiating document (threadId ?? id)')
+line(ks.includes("terminalType.endsWith('#response')"), "OpenVTI Client accepts a terminal whose type merely ends in '#response'")
+line(ks.includes('verifyDocumentProof(agent, terminal, String(terminal.issuer'), "OpenVTI Client verifies the terminal's proof under the terminal's OWN issuer")
+line(!/terminal\.issuer\s*!==|!==\s*terminal\.issuer/.test(ks), 'OpenVTI Client never compares that issuer with the party the exchange was addressed to')
 line(readFileSync(new URL('./fixtures/pairing-rules-as-published.md', import.meta.url), 'utf8').includes('the evidence\'s `threadId` equals the\n> VWC\'s `taskContext`'), 'witness spec pairing text frozen verbatim')
 const ALL = [wSession, wSubmit, wResponse, vSession, vResponse, gOpen, gResponse, controlResponse, selfSignedResponse, errorResponse, gOpenB, wSessionB, vSessionB, gOpenN, gResponseN]
 for (const d of ALL) {
@@ -208,14 +208,14 @@ for (const s of SCENARIOS) {
 }
 
 head(1, 'every rule on every exchange (✓ = "completion evidenced")')
-console.log('   exchange                                          truth   witness  keyring  pr18     generic  #17')
+console.log('   exchange                                          truth   witness  openvti-client  pr18     generic  #17')
 for (const s of SCENARIOS) {
   const cell = (r) => {
     const ok = results[s.key][r].length === 0
     const wrong = ok !== s.truth
     return `${ok ? '✓' : '✗'}${wrong ? (ok ? ' FALSE+' : ' FALSE-') : '       '}`
   }
-  console.log(`   ${s.name.padEnd(49)} ${s.truth ? 'yes' : 'no '}     ${cell('witnessSpec')} ${cell('keyring')} ${cell('pr18')} ${cell('generic')} ${cell('tt17')}`)
+  console.log(`   ${s.name.padEnd(49)} ${s.truth ? 'yes' : 'no '}     ${cell('witnessSpec')} ${cell('openvti-client')} ${cell('pr18')} ${cell('generic')} ${cell('tt17')}`)
 }
 const why = (s, r) => results[s][r].join('; ')
 
@@ -230,12 +230,12 @@ note('the framework itself permits it, so a generic rule cannot assume threadId 
 line(results.V.witnessSpec.includes('evidence issuer ≠ credential issuer'), 'its issuer clause rejects the honest vetting ceremony — the vetter issues the credential, the applicant signs the response')
 
 // ------------------------------------------------------------------ Act 3 ----
-head(3, "Keyring's rule accepts a cancellation and a self-signed response as completion")
+head(3, "OpenVTI Client's rule accepts a cancellation and a self-signed response as completion")
 
-line(results.W.keyring.length === 0 && results.V.keyring.length === 0 && results.M.keyring.length === 0, 'accepts all three honest exchanges, including the minted thread')
-line(results.C.keyring.length === 0, "FALSE POSITIVE: a trust-task-control #response in the session's thread passes — its type ends in '#response'")
-line(results.F.keyring.length === 0, 'FALSE POSITIVE: a submit#response the holder signed itself passes — the proof verifies under its own issuer, and nobody asked whose issuer that is')
-line(results.E.keyring.length > 0 && results.X.keyring.length > 0, 'rejects the error response and the counterfeit session document')
+line(results.W.openvti-client.length === 0 && results.V.openvti-client.length === 0 && results.M.openvti-client.length === 0, 'accepts all three honest exchanges, including the minted thread')
+line(results.C.openvti-client.length === 0, "FALSE POSITIVE: a trust-task-control #response in the session's thread passes — its type ends in '#response'")
+line(results.F.openvti-client.length === 0, 'FALSE POSITIVE: a submit#response the holder signed itself passes — the proof verifies under its own issuer, and nobody asked whose issuer that is')
+line(results.E.openvti-client.length > 0 && results.X.openvti-client.length > 0, 'rejects the error response and the counterfeit session document')
 note('These are the two gaps Glenn named on tf#173 (cancelled terminal state) plus the responder check #18 carries.')
 
 // ------------------------------------------------------------------ Act 4 ----

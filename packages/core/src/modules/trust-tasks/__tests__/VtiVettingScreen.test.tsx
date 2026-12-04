@@ -25,7 +25,7 @@ import { resolveVtaDid } from '../module/vtaLinkMachine'
 import * as grantState from '../module/vtiGrantState'
 import { VtiApplicant, VtiVetterDesk } from '../module/vtiVetting'
 import * as vtiJoinModule from '../module/vtiJoin'
-import { routeKeyringAgentLink } from '../module/vtiLinks'
+import { routeOpenVTIClientAgentLink } from '../module/vtiLinks'
 import { TAB_BAR_CLEARANCE } from '../screens/aboveTabBar'
 import { readManifest, type VtiManifest } from '../module/joinManifest'
 
@@ -170,7 +170,7 @@ const communityDid = storeConfig.communityDid
 const personaDid = 'did:webvh:example:persona'
 type Rec = { tags: Record<string, string>; content: Record<string, unknown> }
 const persona: Rec = {
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: {
     communityDid,
     vtaDid: linkedVtaDid,
@@ -182,7 +182,7 @@ const persona: Rec = {
   },
 }
 const membership = (role: string): Rec => ({
-  tags: { recordType: 'keyring/vti-community', kind: 'membership', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: communityDid },
   content: { communityDid, personaDid, role, vmc: {}, grantedAt: '2026-09-23T20:04:44Z', via: 'vetting' },
 })
 const withRecords = (records: Rec[]) => ({
@@ -286,7 +286,7 @@ describe('Vetting — a membership of another identity', () => {
   })
   const scan = async () => {
     await act(async () => {
-      await routeKeyringAgentLink(ticket, {} as never, jest.fn())
+      await routeOpenVTIClientAgentLink(ticket, {} as never, jest.fn())
       jest.advanceTimersByTime(10)
     })
   }
@@ -386,7 +386,7 @@ describe('Vetting — a membership of another identity', () => {
  */
 describe('Vetting — one filled button per step', () => {
   const application: Rec = {
-    tags: { recordType: 'keyring/vti-vetting', kind: 'application', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-vetting', kind: 'application', key: communityDid },
     content: {
       communityDid,
       joinDid: personaDid,
@@ -481,7 +481,7 @@ describe('Vetting — one filled button per step', () => {
   })
 
   // TestFlight 236: a scan on Step 2 put the link in the field and waited for
-  // "Use this link"; a scan acts at once elsewhere in Keyring.
+  // "Use this link"; a scan acts at once elsewhere in OpenVTI Client.
   test('a ticket scanned from Step 2 asks the vetter at once; a pasted one still waits', async () => {
     const ask = jest.spyOn(VtiApplicant.prototype, 'requestVetter').mockResolvedValue({} as never)
     const tree = await renderWith([persona, application])
@@ -501,7 +501,7 @@ describe('Vetting — one filled button per step', () => {
     fireEvent.changeText(tree.getByTestId(testIdWithKey('VettingTicketInput')), '')
     fireEvent.press(tree.getByTestId(testIdWithKey('VettingScanTicketButton')))
     await act(async () => {
-      await routeKeyringAgentLink(ticket, {} as never, jest.fn())
+      await routeOpenVTIClientAgentLink(ticket, {} as never, jest.fn())
       jest.advanceTimersByTime(10)
     })
     // With the manifest the screen just read: whether the way in is private is its answer.
@@ -513,7 +513,7 @@ describe('Vetting — one filled button per step', () => {
   })
 
   // IN-264: someone part-way through named vetting on a community that now
-  // runs private vetting. Keyring does not ask the vetter (the community
+  // runs private vetting. OpenVTI Client does not ask the vetter (the community
   // would refuse the statement), and says why, as Join does.
   test('a community that runs private vetting: the vetter is not asked, and the screen says why', async () => {
     const [hiddenExample] = specExamples.filter((e) => e.title.startsWith('A criterion whose vetting parameters'))
@@ -642,7 +642,7 @@ describe('Vetting — a failure is said in words, the raw text only under Detail
  */
 describe('Vetting — the desk', () => {
   const grant: Rec = {
-    tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
+    tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
     content: {
       kind: 'vetter-grant',
       communityDid,
@@ -652,7 +652,7 @@ describe('Vetting — the desk', () => {
     },
   }
   const deskRequest = (status: string, extra: Record<string, unknown> = {}): Rec => ({
-    tags: { recordType: 'keyring/vti-vetting', kind: 'desk', key: 'r1' },
+    tags: { recordType: 'openvti-client/vti-vetting', kind: 'desk', key: 'r1' },
     content: {
       requestId: 'r1',
       applicantDid: 'did:key:z6MkApplicant',
@@ -745,7 +745,7 @@ describe('Vetting — the desk', () => {
   // 240: a vetter for two communities saw one desk's requests on the other.
   test("a desk lists its own community's requests, not another desk's", async () => {
     const elsewhere: Rec = {
-      tags: { recordType: 'keyring/vti-vetting', kind: 'desk', key: 'r2' },
+      tags: { recordType: 'openvti-client/vti-vetting', kind: 'desk', key: 'r2' },
       content: {
         requestId: 'r2',
         applicantDid: 'did:key:z6MkElsewhere',
@@ -813,7 +813,7 @@ describe('Vetting — the desk', () => {
 
   test('an open ticket from an earlier visit is not the step: the desk opens on a new ticket', async () => {
     const earlier: Rec = {
-      tags: { recordType: 'keyring/vti-vetting', kind: 'ticket', key: 'vt-earlier' },
+      tags: { recordType: 'openvti-client/vti-vetting', kind: 'ticket', key: 'vt-earlier' },
       content: {
         ticketId: 'vt-earlier',
         code: 'ABCD-EFGH',
@@ -1079,7 +1079,7 @@ describe('Vetting — a private attestation arriving moves the applicant on to A
   const SESSION = 'urn:uuid:session-zq51'
   const testVtc = readManifest(testVtcCapture.manifest03.payload as Partial<VtiManifest>, '0.3')
   const application = (): Rec => ({
-    tags: { recordType: 'keyring/vti-vetting', kind: 'application', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-vetting', kind: 'application', key: communityDid },
     content: {
       communityDid,
       joinDid: personaDid,
@@ -1218,7 +1218,7 @@ describe('Vetting — a private attestation arriving moves the applicant on to A
 describe('Vetting — row V (Alberto, 11-17): a vetting under way has a way out', () => {
   const VETTER = 'did:webvh:example:vetter'
   const applicationWith = (requests: Record<string, unknown>[], over: Record<string, unknown> = {}): Rec => ({
-    tags: { recordType: 'keyring/vti-vetting', kind: 'application', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-vetting', kind: 'application', key: communityDid },
     content: {
       communityDid,
       joinDid: personaDid,

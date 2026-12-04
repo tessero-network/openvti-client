@@ -1,5 +1,5 @@
 /**
- * The read side of keyring/chat (rich-messaging-plan.md §5, B3a): every chat event read once and kept current, one
+ * The read side of openvti-client/chat (rich-messaging-plan.md §5, B3a): every chat event read once and kept current, one
  * chat's events as timeline items, and what counts as unread. Against a fake repository and event bus, so no
  * agent runs here.
  */

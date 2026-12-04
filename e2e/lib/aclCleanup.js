@@ -171,7 +171,7 @@ export function grantEntries(entries, grant) {
  * moment: the oldest is taken (ours was made first, right after `before`) and `ambiguous` says the read is not to be
  * trusted for a pass. Pure.
  */
-export function grantAfter(before, after, did, label = "keyring-admin") {
+export function grantAfter(before, after, did, label = "openvti-client-admin") {
   const bySubject = after.find((e) => e.subject === did);
   if (bySubject) return { entry: bySubject, ambiguous: false };
   const seen = new Set(before.map((e) => e.subject));
@@ -259,7 +259,7 @@ export function heirOf({ slug, pnmHome, before, since, taken = [] }) {
  * What a runner VTA holds, read-only: its keys (ids and total) and its WebVH
  * DIDs (count). A persona mint borrows a signing and a key-agreement key, so a
  * mint that got anywhere grows the keys; used to prove a refused mint minted
- * nothing (farm-runner-nohost, keyring-bifold#79/#97).
+ * nothing (farm-runner-nohost, openvti-client-bifold#79/#97).
  */
 export function vtaInventory({ slug, pnmHome }) {
   if (REFUSED.has(slug)) throw new Error(`[acl] refusing to read "${slug}": a person's own agent, not a runner's`);

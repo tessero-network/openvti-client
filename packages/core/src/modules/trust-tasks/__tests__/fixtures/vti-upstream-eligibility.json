@@ -7,7 +7,7 @@
     "role": "vetter",
     "vetter": "did:key:z6Mko9hTggMwjSTEaJaPUfE6tqcy2xvU6BnNq3e3o8qVBiyH"
   },
-  "note": "Signed by upstream code (wallet scripts/openvtc/card-verify sign-eligibility: vta-sdk build_eligibility_vp; the grant signed eddsa-jcs-2022 for assertionMethod). Never re-sign with Keyring's code.",
+  "note": "Signed by upstream code (wallet scripts/openvtc/card-verify sign-eligibility: vta-sdk build_eligibility_vp; the grant signed eddsa-jcs-2022 for assertionMethod). Never re-sign with OpenVTI Client's code.",
   "vp": {
     "@context": [
       "https://www.w3.org/ns/credentials/v2"

@@ -11,11 +11,11 @@ import {
   redeemInvitationOffer,
   VtiInvitationOfferError,
 } from '../module/vtiInvitationOffer'
-import { invitationOfferMessage, keyringAgentLinkKind } from '../module/vtiLinks'
+import { invitationOfferMessage, openvtiClientAgentLinkKind } from '../module/vtiLinks'
 
 // A community's admin console hands out an invitation as an OID4VCI offer
 // whose issuer is the community's DID (vtc-service `invitations/deliver`, VTI
-// ed672fff): pushed to the invitee's DID, or shown as a QR. Keyring redeems it
+// ed672fff): pushed to the invitee's DID, or shown as a QR. OpenVTI Client redeems it
 // the way the community takes it (vtc-service `credentials/exchange/issue.rs`,
 // `routes/credential_exchange.rs`, `tests/invitations.rs:390-518`) and keeps
 // the InvitationCredential that comes back.
@@ -67,7 +67,7 @@ describe('recognising a community invitation offer', () => {
     const https = `openid-credential-offer://?credential_offer=${encodeURIComponent(
       JSON.stringify({ ...OFFER, credential_issuer: 'https://issuer.example' })
     )}`
-    expect(keyringAgentLinkKind(https)).toBeUndefined()
+    expect(openvtiClientAgentLinkKind(https)).toBeUndefined()
   })
 
   it('needs the pre-authorized code', () => {
@@ -79,8 +79,8 @@ describe('recognising a community invitation offer', () => {
     expect(
       parseInvitationOfferLink(`openid-credential-offer://?credential_offer=${JSON.stringify(OFFER)}`)?.communityDid
     ).toBe(COMMUNITY)
-    expect(keyringAgentLinkKind(LINK)).toBe('invitationOffer')
-    expect(keyringAgentLinkKind(`  ${LINK}\n`)).toBe('invitationOffer')
+    expect(openvtiClientAgentLinkKind(LINK)).toBe('invitationOffer')
+    expect(openvtiClientAgentLinkKind(`  ${LINK}\n`)).toBe('invitationOffer')
   })
 
   it('takes a pushed offer only from the community it names', () => {

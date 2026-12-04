@@ -1,6 +1,6 @@
 ---
 name: vti-lab-and-field
-description: How Keyring proves VTI/vetting work — the local lab we own versus the VTA Farm we don't, which claims each one can support, and how a finding earns its way into docs/VTI_UPSTREAM_FINDINGS.md. Use when running or writing VTI e2e, standing up the local stack, moving work onto the farm, or recording anything as an upstream finding.
+description: How OpenVTI Client proves VTI/vetting work — the local lab we own versus the VTA Farm we don't, which claims each one can support, and how a finding earns its way into docs/VTI_UPSTREAM_FINDINGS.md. Use when running or writing VTI e2e, standing up the local stack, moving work onto the farm, or recording anything as an upstream finding.
 ---
 
 # The lab and the field
@@ -61,7 +61,7 @@ Provisioning also needs a human at a browser once per VTA: the client generates
 a temporary admin `did:key`, and someone pastes it into the farm UI and clicks
 **Provision agent**. Our own `up.sh` labels the equivalent step *"the paste a QR
 would replace"* — the friction is the same in both places, which is worth
-saying when we ask them for a QR or an API rather than framing it as a Keyring
+saying when we ask them for a QR or an API rather than framing it as an OpenVTI Client
 problem.
 
 ## Which environment supports which claim

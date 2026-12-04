@@ -4,7 +4,7 @@
 #   check-ota-off.sh ios|android
 #
 # A phone keeps a downloaded update under a key made of the fingerprint, the version and build, and the channel
-# (KeyringOtaIsolationKey / otaIsolationKey). An OTA-off build has no fingerprint, so its key differs from the
+# (OpenVTIClientOtaIsolationKey / otaIsolationKey). An OTA-off build has no fingerprint, so its key differs from the
 # OTA-on build it replaces, and it ignores the stored update. If it carried the loader's settings (native-config.mjs
 # ran but the URL was not set), it could match that key and run an update its own testers were never meant to get.
 # So this fails when any of them is in the checkout: the URL in app/.env, or the HOT_UPDATER_* keys in Info.plist,

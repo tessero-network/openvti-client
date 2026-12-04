@@ -26,7 +26,7 @@ export function badgeCredential(
 ): Record<string, unknown> {
   const community = options.community ?? BADGE_COMMUNITY
   const badgeId = options.badgeId ?? 'b-helper'
-  const issuer = { id: community, type: ['Profile'], name: 'Keyring Test VTC' }
+  const issuer = { id: community, type: ['Profile'], name: 'OpenVTI Client Test VTC' }
   const achievementId = options.publicUrl ? `${options.publicUrl}/badges/${badgeId}` : `urn:vtc:badge:${badgeId}`
   const imageId = options.publicUrl
     ? `${options.publicUrl}/public/badges/${badgeId}/image`

@@ -91,7 +91,7 @@ describe('the monogram and pattern', () => {
   test("a name gives its first and last words' initials", () => {
     expect(monogramOf('Riverside Climbing Club', undefined)).toBe('RC')
     expect(monogramOf('  harbor   tenants union ', undefined)).toBe('HU')
-    expect(monogramOf('Keyring', undefined)).toBe('K')
+    expect(monogramOf('OpenVTI Client', undefined)).toBe('OC')
     expect(monogramOf('Ωmega Σociety', undefined)).toBe('ΩΣ')
     expect(monogramOf('— The Club —', undefined)).toBe('TC')
   })

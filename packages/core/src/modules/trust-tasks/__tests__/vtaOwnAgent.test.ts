@@ -1616,8 +1616,8 @@ describe("Settings → Notifications when an approval rule holds this phone's se
 describe('VtaClient: approval rules follow a key swap', () => {
   const OLD = 'did:key:z6MkRetiredLinkingKey'
   const CREATE = CONTEXTS_CREATE
-  const OLD_SET = `keyring-phone:${OLD}`
-  const NEW_SET = `keyring-phone:${PHONE}`
+  const OLD_SET = `openvti-client-phone:${OLD}`
+  const NEW_SET = `openvti-client-phone:${PHONE}`
   const rule = (set: string) => ({
     taskType: CREATE,
     requires: 'consent',
@@ -1688,7 +1688,7 @@ describe('VtaClient: approval rules follow a key swap', () => {
 
 describe('trusted approvers: another person approves for this agent', () => {
   const JORDAN = 'did:peer:2.jordans-phone'
-  const TRUSTED = 'keyring-trusted-approvers'
+  const TRUSTED = 'openvti-client-trusted-approvers'
   const MINT = 'https://trusttasks.org/spec/vta/webvh/dids/create/1.2'
   const PRESENT = 'https://trusttasks.org/spec/vault/credentials/present/0.1'
   const rulesHeld = () => (mockVta.policy?.ext['openvtc.approvals'] ?? []) as Array<Record<string, unknown>>
@@ -1719,11 +1719,11 @@ describe('trusted approvers: another person approves for this agent', () => {
     expect(rulesHeld().slice(0, own.length)).toEqual(own)
     await vta.setTrustedApprovers(agent, [], [])
     expect(rulesHeld()).toEqual(own)
-    expect(setsHeld()).toEqual({ [`keyring-phone:${PHONE}`]: [PHONE] })
+    expect(setsHeld()).toEqual({ [`openvti-client-phone:${PHONE}`]: [PHONE] })
   })
 
   it("an action the agent's answer names no version of is refused as notServed, and nothing is written (control: with it)", async () => {
-    // The lab run, 11-10: an answer without acl/grant/0.3 had Keyring write retired versions, and the agent refused
+    // The lab run, 11-10: an answer without acl/grant/0.3 had OpenVTI Client write retired versions, and the agent refused
     // the whole row. Now the write never goes out.
     mockVta.discovery = [PRESENT, MINT, 'https://trusttasks.org/spec/policy/upsert/0.3']
     const { vta } = await linkedPhone()
@@ -1760,7 +1760,7 @@ describe('trusted approvers: another person approves for this agent', () => {
 describe('"Ask me before…": the agent\'s approval rules', () => {
   const CREATE = CONTEXTS_CREATE
   const REVOKE_KEY = 'https://trusttasks.org/spec/keys/revoke/0.1'
-  const MINE = `keyring-phone:${PHONE}`
+  const MINE = `openvti-client-phone:${PHONE}`
   const rulesHeld = () => mockVta.policy?.ext['openvtc.approvals']
 
   it('an agent with no rules yet: nothing on, and this phone may change them', async () => {
@@ -1829,7 +1829,7 @@ describe('"Ask me before…": the agent\'s approval rules', () => {
     expect((await vta.approvalRules(agent)).canChange).toBe(false)
   })
 
-  it('a row Keyring cannot read whole is never written back', async () => {
+  it('a row OpenVTI Client cannot read whole is never written back', async () => {
     mockVta.policy = {
       version: 2,
       module: 'elsewhere',
@@ -1861,7 +1861,7 @@ describe('"Ask me before…": the agent\'s approval rules', () => {
   it('an agent that enforces nothing lets the test through; the context is deleted again', async () => {
     const { vta } = await linkedPhone()
     expect(await vta.sendTestRequest(agent)).toEqual({ kind: 'letThrough', cleanedUp: true })
-    expect(sentOf(CREATE)[0].payload).toMatchObject({ name: 'Keyring test request' })
+    expect(sentOf(CREATE)[0].payload).toMatchObject({ name: 'OpenVTI Client test request' })
     // An agent before vta-service v0.67.0 refuses 1.2 and 1.1 and is asked 1.0.
     expect(sentOf(CONTEXTS_DELETE_12)).toHaveLength(1)
     expect(sentOf(CONTEXTS_DELETE_11)).toHaveLength(1)

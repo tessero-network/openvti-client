@@ -418,7 +418,7 @@ const COMMANDS = {
   // Whether the join manifest answers a caller the community cannot identify
   // (vtc-service routes/community/join_discovery.rs). "closed" makes an
   // applicant's anonymous REST read fail, so the phone must ask over DIDComm or
-  // TSP: the path keyring-bifold #158 signs.
+  // TSP: the path openvti-client-bifold #158 signs.
   // What the community issued a member (its membership card, memberVmc, with
   // its credentialStatus), for checking the revocation bit after a removal.
   "member-credentials": { signed: true, run: ({ send }, [did]) => send(TASK.memberCredentials, { did }) },

@@ -4,7 +4,7 @@
 // as pinned: every run said "~ at X, pin is Y" and checked it out again, quietly (wallet #901, #902).
 //
 //   pinned    HEAD is the pin's commit, named as git abbreviates it or longer (a full sha can never go
-//             ambiguous; check-keyring-card.sh takes any prefix of HEAD this long the same way)
+//             ambiguous; check-openvti-client-card.sh takes any prefix of HEAD this long the same way)
 //   misnamed  HEAD is the pin's commit, named shorter than git abbreviates it: an abbreviation that has
 //             already outgrown the repo, said with what to write
 //   rewind    HEAD is past the pin: checking it out would move the clone backwards (setup run from a tree

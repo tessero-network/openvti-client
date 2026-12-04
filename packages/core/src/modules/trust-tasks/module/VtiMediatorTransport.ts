@@ -2,7 +2,7 @@
  * VtiMediatorTransport — the VTA/VTC leg: a Credo DIDComm v2 transport for an
  * Affinidi-style ("ATM") mediator, which is what every VTI agent advertises.
  *
- * Keyring's own mediator speaks Aries mediation, and `DidCommV2Carriage` rides
+ * OpenVTI Client's own mediator speaks Aries mediation, and `DidCommV2Carriage` rides
  * it. A VTA or a VTC does not: it publishes a `DIDCommMessaging` service whose
  * endpoints are an HTTPS base and a `wss://` socket, and a client reaches it by
  *
@@ -1589,7 +1589,7 @@ export class VtiMediatorSession {
    *
    * The mailbox uses it for its account at the mediator (walletMailbox.ts): `messaging/account/update` to turn on
    * its own forwarding right, `messaging/wake/set` to leave its push handle. Measured against
-   * affinidi-messaging-mediator v0.53.0 (deploy/keyring-messaging/mailbox/README.md, Evidence).
+   * affinidi-messaging-mediator v0.53.0 (deploy/openvti-client-messaging/mailbox/README.md, Evidence).
    */
   async ask(document: Record<string, unknown>, timeoutMs = ASK_TIMEOUT_MS): Promise<DidCommV2PlaintextMessage> {
     const id = uuid()
@@ -1649,7 +1649,7 @@ export class VtiMediatorSession {
    * the message under is known to the sender. The mediator ids a stored message by the sha256 of the bytes it
    * stores; a `data.base64` attachment is stored as decoded, while a `data.json` one is re-serialised by the mediator
    * first, so its id is of bytes the sender never produced (measured both ways on affinidi-messaging-mediator
-   * v0.53.0, deploy/keyring-messaging/mailbox/README.md row W4). `messaging/wake/request` names that id.
+   * v0.53.0, deploy/openvti-client-messaging/mailbox/README.md row W4). `messaging/wake/request` names that id.
    *
    * Mailbox path only: `next` is a mailbox at this very mediator, so no second hop (`forward`'s TSP-only route) is
    * read. The VTA path keeps `forward` and its `data.json` shape, since that mediator's version is not ours to assume.

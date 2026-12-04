@@ -98,8 +98,8 @@ describe('the words', () => {
   const t = i18n.t.bind(i18n)
 
   it('name the community by the name it published, never by its DID', () => {
-    communityTarget.publishedName(COMMUNITY, 'Keyring Lab Community')
-    expect(joinedWords(COMMUNITY, t)).toBe("You're now a member of Keyring Lab Community.")
+    communityTarget.publishedName(COMMUNITY, 'OpenVTI Client Lab Community')
+    expect(joinedWords(COMMUNITY, t)).toBe("You're now a member of OpenVTI Client Lab Community.")
   })
 
   it('name an unnamed community by its handle, plain, when no name is known', () => {

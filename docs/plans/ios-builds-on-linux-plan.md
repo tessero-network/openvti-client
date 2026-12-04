@@ -3,7 +3,7 @@
 > **Status: Draft.** A recommendation, not a decision. Nothing has been bought
 > or set up, and the one remaining measurement (§4 step 3) has not been run.
 
-**Scope.** How people who develop Keyring on Linux get iOS builds, iOS
+**Scope.** How people who develop OpenVTI Client on Linux get iOS builds, iOS
 simulator runs and attended iPhone runs without each needing a Mac: what runs
 on GitHub's hosted macOS runners, what needs a Mac we control, and which
 Linux-only routes do not work.
@@ -23,9 +23,9 @@ this plan proposes the machine it runs on.
 
 ---
 
-## 1. What Keyring needs from a Mac
+## 1. What OpenVTI Client needs from a Mac
 
-Keyring is React Native 0.81.5 (patched, `.yarn/patches/react-native-npm-0.81.5-*.patch`),
+OpenVTI Client is React Native 0.81.5 (patched, `.yarn/patches/react-native-npm-0.81.5-*.patch`),
 React 19.1.0 and Expo SDK 54 (`expo ~54.0.31`), built through CocoaPods into
 `app/ios/AriesBifold.xcworkspace`, scheme `AriesBifold`. `app/ios/Podfile.lock`
 lists 144 distinct pods (CocoaPods 1.15.2), 15 of them Expo's, plus
@@ -62,18 +62,18 @@ SSH with VNC for the screen.
 - **It is legal and survives the Intel cutoff**, unlike any KVM route (§3).
 
 Sharing it uses the gate's existing convention: a lane about to run a heavy
-job creates `~/.keyring-fleet/gate/hold-start`, and a gate waits for it
+job creates `~/.openvti-client-fleet/gate/hold-start`, and a gate waits for it
 (`e2e/gate/README.md`, "Sharing the Mac").
 
 ## 3. Rejected routes, as standing rationale
 
 - **xtool** (Linux Xcode replacement). It builds SwiftPM packages only, with no
-  simulator. Keyring's 144 pods, the Xcode build phases (RN codegen, Metro
+  simulator. OpenVTI Client's 144 pods, the Xcode build phases (RN codegen, Metro
   bundling, Expo autolinking, `react-native-config`'s generated header), and
   `actool`/`ibtool` for `Media.xcassets`, the launch storyboard and the privacy
   manifest have no SwiftPM equivalent. Every RN or Expo upgrade would break a
   hand port again.
-- **macOS-Simple-KVM.** It stops at Catalina; Keyring's Xcode 26 needs a far
+- **macOS-Simple-KVM.** It stops at Catalina; OpenVTI Client's Xcode 26 needs a far
   newer macOS.
 - **OSX-KVM as the main route.** It emulates an Intel Mac. The 2026-10-05
   research records Apple's statement that macOS 26 Tahoe is the last release

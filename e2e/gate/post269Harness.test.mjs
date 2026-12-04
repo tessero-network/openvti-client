@@ -17,7 +17,7 @@ test('join.openCommunity ends on #473\'s refused screen, but not on its spinner'
 });
 
 test('the installed-APK pull makes the artifacts folder first (a fresh checkout has none)', () => {
-  const fn = src('lib/keyringRoles.js').match(/export function installedHash[\s\S]*?\n}\n/)[0];
+  const fn = src('lib/openvtiClientRoles.js').match(/export function installedHash[\s\S]*?\n}\n/)[0];
   const mk = fn.indexOf('mkdirSync(ARTIFACTS, { recursive: true })');
   assert.ok(mk > 0 && mk < fn.indexOf('"pull"'), 'mkdir before adb pull');
 });
@@ -35,7 +35,7 @@ test('a Release build\'s invitation is read from the share sheet, through the dr
 
 test('run-vti-vetting reads the lab\'s stack.env only for what kk does not name', () => {
   const fn = src('run-vti-vetting.js').match(/function admin\(\.\.\.args\) \{[\s\S]*?\n}\n/)[0];
-  const named = fn.indexOf('const named = process.env.KEYRING_COMMUNITY_REST && process.env.KEYRING_COMMUNITY_DID;');
+  const named = fn.indexOf('const named = process.env.OPENVTI_CLIENT_COMMUNITY_REST && process.env.OPENVTI_CLIENT_COMMUNITY_DID;');
   assert.ok(named > 0 && named < fn.indexOf('readFileSync(STACK_ENV'), 'decided before any read');
   assert.match(fn, /const env = named\s*\? \{\}/);
 });

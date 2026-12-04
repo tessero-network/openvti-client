@@ -1,7 +1,7 @@
 /**
  * A room's records as a conversation (rooms member sprint): each record is a post, newest first. A post's words
- * are the record's body as it was written, which is how Keyring writes them from 277.8 and how every other client
- * writes a record; a post written before carries a keyring.chat/1 message, whose words are read out of it (the same
+ * are the record's body as it was written, which is how OpenVTI Client writes them from 277.8 and how every other client
+ * writes a record; a post written before carries a openvti-client.chat/1 message, whose words are read out of it (the same
  * parser one-to-one chat uses). Either way they are inert text: shown, never followed. Nothing here throws on what
  * a room holds.
  *
@@ -29,7 +29,7 @@ export interface RoomPost {
   title?: InertText
   /** What the post says: a chat message's text, or the record's body. Empty for a retracted record. */
   text: InertText
-  /** The body is a keyring.chat/1 message. False: shown as the record's text, as written. */
+  /** The body is a openvti-client.chat/1 message. False: shown as the record's text, as written. */
   isChatMessage: boolean
   retracted: boolean
   /** Pinned by a curator: listed first among the room's notes. */
@@ -80,7 +80,7 @@ const dateOf = (iso?: string): Date | undefined => {
  * envelope and by nothing wider on purpose: a person may well type `{}` or `{"a":1}` as a message, and words taken for
  * a record would be dropped from the copy each time it is read, and missing from the room when the phone is offline.
  *
- * IN-725: a note written in a community's web room with a title and no text reached Keyring as a signed
+ * IN-725: a note written in a community's web room with a title and no text reached OpenVTI Client as a signed
  * `SealedRecordBody` with no `body` member, which that schema allows, and the whole of it was drawn as a chat bubble.
  */
 export function isRecordJson(text: string): boolean {
@@ -112,7 +112,7 @@ export function isRecordJson(text: string): boolean {
 export const isCutRecordJson = (text: string): boolean =>
   text.trimStart().startsWith('{') && /"proof"\s*:\s*\{/.test(text)
 
-/** A chat message's text, if `body` is a keyring.chat/1 message event; otherwise undefined. */
+/** A chat message's text, if `body` is a openvti-client.chat/1 message event; otherwise undefined. */
 export function chatMessageText(body: string, now: number = Date.now()): string | undefined {
   let parsed: unknown
   try {
@@ -125,7 +125,7 @@ export function chatMessageText(body: string, now: number = Date.now()): string 
   return result.event.content?.text
 }
 
-/** A post's body as Keyring wrote it before 277.8: a keyring.chat/1 message, which `chatMessageText` reads back. */
+/** A post's body as OpenVTI Client wrote it before 277.8: a openvti-client.chat/1 message, which `chatMessageText` reads back. */
 export function chatMessageBody(text: string, eventId: string, at: Date): string {
   const event: ChatMessageEvent = {
     profile: CHAT_PROFILE,
@@ -183,7 +183,7 @@ export const isWithdrawn = (post: Placed): boolean =>
  * doesn't know reads as a note, and is never refused.
  *
  * - No `kind`: a title makes it a note, as a chat message never has one (data rooms mock). With no title it is a chat
- *   message, as the draft allows and every post Keyring has written relies on.
+ *   message, as the draft allows and every post OpenVTI Client has written relies on.
  * - Retracted: the marker stays among the notes, so the history stays honest.
  * - `message`: the chat, but a titled one goes to Notes for now. An open room's listing shows a title and not a kind, so
  *   `useRoomPosts` doesn't read a titled record for the chat, and the chat would never have it.

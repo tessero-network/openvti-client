@@ -166,7 +166,7 @@ test('review cases that need a store build (codegen specs, fonts, CMake, app-roo
   for (const f of [
     'packages/react-native-attestation/src/NativeAttestation.ts',
     'packages/react-native-locality-peripheral/src/NativeLocalityPeripheral.ts',
-    'app/src/assets/fonts/Keyring.ttf',
+    'app/src/assets/fonts/OpenVTIClient.ttf',
     'packages/core/src/assets/fonts/MaterialIcons.ttf',
     'packages/react-native-attestation/android/CMakeLists.txt',
     'app/android/app/src/main/assets/licenses.txt',
@@ -404,7 +404,7 @@ test('flags: an unknown or misspelt policy throws, never a plain ota', () => {
 
 test("flags read only what the app ships: the update server's own store.remove holds nothing (OTA dry run, 10-19)", () => {
   // The line that raised "deletes stored records" in the dry run, in the update server, which the app never bundles.
-  const server = 'deploy/keyring-ota/src/server.mjs';
+  const server = 'deploy/openvti-client-ota/src/server.mjs';
   const added = { [server]: ['    await store.remove(storageUri)'] };
   assert.equal(classify([server]).tier, 'none');
   assert.deepEqual(flagsOf([server], added), []);

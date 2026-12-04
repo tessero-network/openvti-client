@@ -25,9 +25,9 @@
 // The receiving side needs a classifier that knows both prefixes.
 // `vti-didcomm-js` 0.7.0's session routes only "-E" to its TSP callback (fixed
 // upstream in 0.10.0, `src/tsp-frame.js`), so this rung adds the "--" case in
-// front of it — the same two prefixes Keyring's own `VtiMediatorSession`
+// front of it — the same two prefixes OpenVTI Client's own `VtiMediatorSession`
 // accepts. The rung is about the mediator; the client classifier is unit-tested
-// in Keyring.
+// in OpenVTI Client.
 //
 // NETWORK: talks to the lab mediator (MEDIATOR_DID from ~/vti-stack/stack.env,
 // or the environment). Payloads are end-to-end encrypted.

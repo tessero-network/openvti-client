@@ -147,7 +147,7 @@ describe('someone to talk to', () => {
 
   test('never the mediator, a witness service, one not yet completed, or one hidden by name', () => {
     expect(isConversationPartner(build({ connectionTypes: [DidCommConnectionType.Mediator] }))).toBe(false)
-    const witness = build({ theirLabel: 'keyring-witness' })
+    const witness = build({ theirLabel: 'openvti-client-witness' })
     witness.metadata.set('witnessConnection', { witnessDid: 'did:example:w' })
     expect(isConversationPartner(witness)).toBe(false)
     expect(isConversationPartner(build({ state: DidCommDidExchangeState.RequestSent }))).toBe(false)

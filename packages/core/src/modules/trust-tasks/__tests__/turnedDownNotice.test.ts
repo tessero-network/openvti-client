@@ -139,11 +139,13 @@ describe('the words', () => {
   const t = i18n.t.bind(i18n)
 
   it('name the community by the name it published, with its reason when it gave one', () => {
-    communityTarget.publishedName(COMMUNITY, 'Keyring Lab Community')
+    communityTarget.publishedName(COMMUNITY, 'OpenVTI Client Lab Community')
     expect(turnedDownWords(COMMUNITY, 'Not this season', t)).toBe(
-      'Your request was turned down by Keyring Lab Community. The reason given: Not this season'
+      'Your request was turned down by OpenVTI Client Lab Community. The reason given: Not this season'
     )
-    expect(turnedDownWords(COMMUNITY, undefined, t)).toBe('Your request was turned down by Keyring Lab Community.')
+    expect(turnedDownWords(COMMUNITY, undefined, t)).toBe(
+      'Your request was turned down by OpenVTI Client Lab Community.'
+    )
   })
 
   it('never by its DID or host when no name is known', () => {

@@ -62,7 +62,7 @@ const sampleParams = {
   serviceUuid: '4b524c31-0000-1000-8000-000000000000',
   characteristicUuid: '4b524c32-0000-1000-8000-2a2b3c4d5e6f',
   signatureCharacteristicUuid: '4b524c33-0000-1000-8000-2a2b3c4d5e6f',
-  contextString: 'keyring-locality-v1',
+  contextString: 'openvti-client-locality-v1',
   method: 'ble-challenge-response/0.1' as const,
   taskDigestMultibase: 'sha256:deadbeef',
   challenge: 'a-challenge',

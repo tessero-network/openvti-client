@@ -150,7 +150,7 @@ async function phone(options: { uses?: number } = {}) {
   }
   vetter.records.push({
     id: 'persona',
-    tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: community.did },
+    tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: community.did },
     content: persona,
   })
   const store = new GenericRecordsVettingStore(vetter.agent as never)

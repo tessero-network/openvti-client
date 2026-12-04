@@ -52,7 +52,7 @@ VTA_URL=http://host:8100 npm start
 ## Notes on the recipe
 
 `vta-setup.toml` chooses: **plaintext** seed backend (dev only — containers
-have no OS keyring; the documented sealed/CI alternative is `config_seed`),
+have no OS openvti-client; the documented sealed/CI alternative is `config_seed`),
 serverless `create_webvh` on `localhost:8100`, `messaging = skip` (no mediator
 at boot), and `data_dir_exists = "delete"` + `overwrite_config` so it re-runs
 cleanly. The container entrypoint uses `"reuse"` instead, so a mounted volume

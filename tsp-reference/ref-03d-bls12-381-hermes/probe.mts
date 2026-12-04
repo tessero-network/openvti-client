@@ -36,7 +36,7 @@ const time = (label: string, n: number, f: () => void) => {
 // --- fixed material -------------------------------------------------------
 const sk = new Uint8Array(32).fill(1) // 0x0101…01 < Fr order (leading byte 0x01 < 0x73)
 const sk2 = new Uint8Array(32).fill(2)
-const msg = utf8ToBytes('keyring ref-03d: does bls12-381 run here?')
+const msg = utf8ToBytes('openvti-client ref-03d: does bls12-381 run here?')
 const DST = 'BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_NUL_'
 
 // --- short-signature scheme: pk in G2, sig in G1 (the BBS-relevant shape) --

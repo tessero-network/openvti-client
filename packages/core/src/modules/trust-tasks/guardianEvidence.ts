@@ -85,14 +85,14 @@ import type { TrustTasksService } from './services/TrustTasksService'
 const LOG_PREFIX = '[TrustTasks:GuardianEvidence]'
 
 /** genericRecords recordType of the Guardian card this phone holds to send (one record, changed in place). */
-export const GUARDIAN_EVIDENCE_HELD = 'keyring.sedi-guardian-evidence-held'
+export const GUARDIAN_EVIDENCE_HELD = 'openvti-client.sedi-guardian-evidence-held'
 /** genericRecords recordType of this phone's ward for Guardian checks (one record, changed in place). */
-export const STATE_WARD = 'keyring.sedi-state-ward'
+export const STATE_WARD = 'openvti-client.sedi-state-ward'
 /**
  * genericRecords recordType of this phone's answer to "Also send your Guardian card to <name>?": one record per
  * connection, changed in place, never deleted.
  */
-export const GUARDIAN_CARD_CONSENT = 'keyring.sedi-guardian-card-consent'
+export const GUARDIAN_CARD_CONSENT = 'openvti-client.sedi-guardian-card-consent'
 
 /** The card itself: the Guardian credential, the holder it names, and the chain to its root. */
 export type GuardianEvidence = Pick<GuardianEvidencePayload, 'guardianSaid' | 'holder' | 'kels' | 'tels' | 'creds'>

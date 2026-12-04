@@ -96,7 +96,7 @@ function verifyDocProof(doc, keyLookup) {
 
 // The device transcript binding — identical to ref-06p §5.3/act 2.
 function bindingFor({ taskDigestMultibase, challenge, sensorNonce, sensorDid }) {
-  return jcs({ context: "keyring-locality-v1", taskDigestMultibase, challenge, sensorNonce, sensorDid });
+  return jcs({ context: "openvti-client-locality-v1", taskDigestMultibase, challenge, sensorNonce, sensorDid });
 }
 function makeTranscript(hwKey, { taskDigestMultibase, challenge, sensorNonce, sensorDid }, hardwareAttestation = "verified") {
   return {
@@ -108,7 +108,7 @@ function makeTranscript(hwKey, { taskDigestMultibase, challenge, sensorNonce, se
   };
 }
 
-const NS = "edu.harvard.seas.atl.keyring";
+const NS = "network.tessero.openvti";
 
 // ------------------------------------------------------- the §7.3 algorithm
 // Eight steps as the plan orders them. 1–7 are mechanical (pass or fail);
@@ -404,7 +404,7 @@ function buildNotOfferedBundle() {
     type: ["VerifiableCredential", "DTGCredential", "WitnessCredential"],
     issuer: DID.wendy, taskContext: sessionDoc.id, taskDigestMultibase: digestA,
     credentialSubject: { id: DID.alice },
-    witnessContext: { event: "keyring-vrc-exchange", sessionId: sessionDoc.id }, // cred-spec's base fields only
+    witnessContext: { event: "openvti-client-vrc-exchange", sessionId: sessionDoc.id }, // cred-spec's base fields only
   };
   const vwc = signedDoc(wendyKey, WENDY_VM, vwcUnsigned, NOW);
   const submitResponseUnsigned = {

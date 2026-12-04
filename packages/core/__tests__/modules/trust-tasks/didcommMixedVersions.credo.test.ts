@@ -233,7 +233,7 @@ describe('mixed DIDComm versions between real agents', () => {
     await expect(askPeerReadsTsp(reader, readerToOlder.id)).resolves.toBe(false)
 
     const recorded = await older.modules.didcomm.connections.getById(olderToReader.id)
-    expect(recorded.metadata.get('keyring:tspCarriage')).toEqual(expect.objectContaining({ reads: true }))
+    expect(recorded.metadata.get('openvti-client:tspCarriage')).toEqual(expect.objectContaining({ reads: true }))
   }, 60000)
 
   test('4. the reason: an agent that never registered the envelope has no handler for it', async () => {
