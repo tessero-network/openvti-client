@@ -468,6 +468,11 @@ Apache 2.0. See [LICENSE](LICENSE).
 
 OpenVTI Client builds on open-source work from others:
 
+- [**Applied Social Media Lab**](https://asml.cyber.harvard.edu/), at Harvard's
+  Berkman Klein Center, where this project began, and its original repository,
+  [**Keyring**](https://github.com/berkmancenter/keyring-wallet)
+  (`keyring-wallet`): the app OpenVTI Client was forked from. We are grateful
+  for that work.
 - [**Bifold Wallet**](https://github.com/openwallet-foundation/bifold-wallet), from
   the [OpenWallet Foundation](https://openwallet.foundation/): the wallet
   framework OpenVTI Client forks.
