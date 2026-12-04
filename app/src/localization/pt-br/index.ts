@@ -40,7 +40,6 @@ const translation = {
     "HideDetails": "Ocultar detalhes",
   },
   "CameraDisclosure": {
-    "CameraDisclosure": "A câmera é usada para escanear QR Codes para processamento imediato no dispositivo. Nenhuma informação sobre as imagens é armazenada, usada para análise, ou compartilhada.",
     "ToContinueUsing": "Para continuar usando o recurso de digitalização do OpenVTI Client, permita as permissões da câmera.",
     "Allow": "Permitir",
   },
@@ -80,7 +79,6 @@ const translation = {
     "DigitalCredentialsHeading": "Digital credentials (PT-BR)",
     "DigitalCredentialsParagraph": "Digital credentials are the electronic equivalent of physical credentials such as certifications and permits offered by participating services.\n\nServices are simplified and expedited as organisations and individuals can confirm who you are with trusted information from digital credentials. (PT-BR)",
     "PrivateConfidentialHeading": "Private and confidential (PT-BR)",
-    "PrivateConfidentialParagraph": "Your privacy is important.\n\nThe Applied Social Media Lab doesn't know when you use digital credentials, unless you're interacting with them. No analytics are recorded.\n\nYou approve every use of your digital credentials, and only provide the information that's needed. (PT-BR)",
   },
   "Preface": {
     "Paragraph1": "A maioria das pessoas não terá necessidade do OpenVTI Client porque muito poucas credenciais digitais estão atualmente disponíveis.",
@@ -90,7 +88,6 @@ const translation = {
   },
   "Screens": {
     "Onboarding": "OpenVTI Client",
-    "Terms": "Termos de uso",
     "Settings": "Menu",
     "Preface": "OpenVTI Client",
     "VerificationSteps": "Setup steps (PT-BR)",
@@ -155,8 +152,6 @@ const translation = {
     "HelpUsingOpenVTIClient": "Ajuda para usar o OpenVTI Client",
     "GiveFeedback": "Enviar comentários",
     "ReportAProblem": "Relatar um problema",
-    "TermsOfUse": "Terms of use (PT-BR)",
-    "PrivacyStatement": "Privacy statement (PT-BR)",
     "VulnerabilityDisclosurePolicy": "Vulnerability disclosure policy (PT-BR)",
     "Accessibility": "Accessibility (PT-BR)",
     "IntroductionToTheApp": "Introdução ao app",

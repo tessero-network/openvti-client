@@ -37,13 +37,16 @@ const SettingStack: React.FC = () => {
   const theme = useTheme()
   const { t } = useTranslation()
   const fadeAnim = useRef(new Animated.Value(0)).current
-  const [pages, { screen: terms }, ToggleBiometry, developer, ScreenOptionsDictionary] = useServices([
-    TOKENS.SCREEN_ONBOARDING_PAGES,
-    TOKENS.SCREEN_TERMS,
-    TOKENS.SCREEN_TOGGLE_BIOMETRY,
-    TOKENS.SCREEN_DEVELOPER,
-    TOKENS.OBJECT_SCREEN_CONFIG,
-  ])
+  const [pages, { screen: terms }, ToggleBiometry, developer, TermsOfUse, PrivacyNotice, ScreenOptionsDictionary] =
+    useServices([
+      TOKENS.SCREEN_ONBOARDING_PAGES,
+      TOKENS.SCREEN_TERMS,
+      TOKENS.SCREEN_TOGGLE_BIOMETRY,
+      TOKENS.SCREEN_DEVELOPER,
+      TOKENS.SCREEN_TERMS_OF_USE,
+      TOKENS.SCREEN_PRIVACY_NOTICE,
+      TOKENS.OBJECT_SCREEN_CONFIG,
+    ])
   const defaultStackOptions = useDefaultStackOptions(theme)
   const OnboardingTheme = theme.OnboardingTheme
   const carousel = createCarouselStyle(OnboardingTheme)
@@ -200,6 +203,24 @@ const SettingStack: React.FC = () => {
             title: t('Screens.Terms'),
             headerBackTestID: testIdWithKey('Back'),
             ...ScreenOptionsDictionary[Screens.Terms],
+          }}
+        />
+        <Stack.Screen
+          name={Screens.TermsOfUse}
+          component={TermsOfUse}
+          options={{
+            title: t('Screens.TermsOfUse'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.TermsOfUse],
+          }}
+        />
+        <Stack.Screen
+          name={Screens.PrivacyNotice}
+          component={PrivacyNotice}
+          options={{
+            title: t('Screens.PrivacyNotice'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.PrivacyNotice],
           }}
         />
         <Stack.Screen

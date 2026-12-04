@@ -1,7 +1,8 @@
-import { useTheme, testIdWithKey, CheckBoxRow, Button, ButtonType, Link, FauxHeader } from '@bifold/core'
+import { useTheme, testIdWithKey, Screens, CheckBoxRow, Button, ButtonType, Link, FauxHeader } from '@bifold/core'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import ErrorTextBox from '@components/ErrorTextBox'
@@ -20,9 +21,10 @@ const RemoteLogWarning: React.FC<RemoteLogWarningProps> = ({ onBackPressed, onEn
     onEnablePressed()
   }
 
+  const navigation = useNavigation<any>()
+
   const onPressPrivacyPolicyLink = () => {
-    // TODO: Replace with OpenVTIClient privacy policy URL
-    Linking.openURL('https://openvti.tessero.network/privacy')
+    navigation.navigate(Screens.PrivacyNotice)
   }
 
   const style = StyleSheet.create({

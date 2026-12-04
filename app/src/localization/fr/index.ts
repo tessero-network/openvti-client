@@ -41,7 +41,6 @@ const translation = {
   },
   "CameraDisclosure": {
     "AllowCameraUse": "Autoriser l'utilisation de la caméra",
-    "CameraDisclosure": "La caméra est utilisée pour scanner les codes QR pour un traitement immédiat sur l'appareil. Aucune information sur les images n'est conservé, utilisée à des fins d'analyse ou partagée.",
     "ToContinueUsing": "Pour continuer à utiliser la fonction de scan de OpenVTI Client, veuillez activer les autorisations de la caméra.",
     "Allow": "Autoriser",
     "OpenSettings": "Ouvrir les paramètres",
@@ -85,7 +84,6 @@ const translation = {
     "DigitalCredentialsHeading": "Identifiants",
     "DigitalCredentialsParagraph": "Les titres numériques sont l'équivalent électronique des titres physiques tels que les certifications et les permis proposés par les services participants.\n\nLes services sont simplifiés et accélérés car les organisations et les individus peuvent confirmer leur identité à l'aide d'informations fiables provenant de titres numériques.",
     "PrivateConfidentialHeading": "Privé et confidentiel",
-    "PrivateConfidentialParagraph": "Votre vie privée est importante.\n\nOpenVTIClient ne sait pas quand vous utilisez des identifiants numériques, à moins que vous n'interagissiez avec eux. Aucune analyse n'est enregistrée.\n\nVous approuvez chaque utilisation de vos identifiants numériques et ne fournissez que les informations nécessaires.",
   },
   "Preface": {
     "Paragraph1": "La plupart des gens n'auront pas besoin de OpenVTI Client car très peu de titres numériques sont actuellement disponibles.",
@@ -95,7 +93,6 @@ const translation = {
   },
   "Screens": {
     "Onboarding": "OpenVTI Client",
-    "Terms": "Conditions générales d'utilisation",
     "Settings": "Menu",
     "Preface": "OpenVTI Client",
     "VerificationSteps": "Setup steps (FR)",

@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from './legal/constants'
 import { generateOnboardingWorkflowSteps } from './onboarding'
 import { initialState } from './store'
 import { Screens } from '@bifold/core'
@@ -67,5 +68,33 @@ describe('generateOnboardingWorkflowSteps: the notifications task', () => {
 
   test('is done once answered, whether the person allowed notifications or not', () => {
     expect(pushTask(pushConfig, true)?.completed).toBe(true)
+  })
+})
+
+describe('generateOnboardingWorkflowSteps: the first-run notice and Terms task', () => {
+  const termsTask = (didAgreeToTerms: boolean | string) =>
+    generateOnboardingWorkflowSteps(
+      { ...initialState, onboarding: { ...initialState.onboarding, didAgreeToTerms } },
+      config,
+      0,
+      null
+    ).find((t) => t.name === Screens.Terms)
+
+  test('blocks onboarding until the notice is acknowledged', () => {
+    expect(termsTask(false)?.completed).toBe(false)
+  })
+
+  test('passes once the CURRENT terms version is acknowledged', () => {
+    expect(termsTask(TERMS_VERSION)?.completed).toBe(true)
+  })
+
+  test('asks again when the stored version is not the current one (a version bump, or an older build)', () => {
+    expect(termsTask(String(Number(TERMS_VERSION) - 1))?.completed).toBe(false)
+    expect(termsTask(true)?.completed).toBe(false)
+  })
+
+  test('is a step before the PIN, so nothing is created before the acknowledgement', () => {
+    const names = generateOnboardingWorkflowSteps(initialState, config, 0, null).map((t) => t.name)
+    expect(names.indexOf(Screens.Terms)).toBeLessThan(names.indexOf(Screens.CreatePIN))
   })
 })

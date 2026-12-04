@@ -6,6 +6,8 @@ export interface Onboarding {
   didSeePreface: boolean
   didCompleteTutorial: boolean
   didAgreeToTerms: boolean | string
+  /** ISO time of the tap that acknowledged `didAgreeToTerms` (its version). */
+  didAgreeToTermsAt?: string
   didCreatePIN: boolean
   didConsiderBiometry: boolean
   didConsiderPushNotifications: boolean

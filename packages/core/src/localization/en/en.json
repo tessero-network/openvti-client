@@ -1191,7 +1191,15 @@
     "InvalidDate": "Invalid Date: ",
     "Zoom": "Zoom"
   },
+  "About": {
+    "DemoHeading": "Demo",
+    "DemoBody": "OpenVTI Client is a demonstration app. Use it for testing only.",
+    "TermsOfUseLink": "Terms of Use",
+    "PrivacyNoticeLink": "Privacy Notice"
+  },
   "Screens": {
+    "TermsOfUse": "Terms of Use",
+    "PrivacyNotice": "Privacy Notice",
     "CommunityMemberCard": "Member card",
     "CommunityMembers": "Members",
     "CommunityCard": "Your card",

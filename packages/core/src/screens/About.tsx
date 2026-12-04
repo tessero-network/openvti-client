@@ -1,11 +1,17 @@
+import { useNavigation } from '@react-navigation/native'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useTheme } from '../contexts/theme'
+import { Screens } from '../types/navigators'
+import { testIdWithKey } from '../utils/testable'
 
 const About: React.FC = () => {
   const { ColorPalette, TextTheme } = useTheme()
+  const { t } = useTranslation()
+  const navigation = useNavigation<any>()
 
   const styles = StyleSheet.create({
     safeArea: {
@@ -48,6 +54,31 @@ const About: React.FC = () => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View testID={testIdWithKey('AboutDemo')} accessible accessibilityLabel={t('About.DemoBody')}>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t('About.DemoHeading')}
+          </Text>
+          <Text style={styles.body}>{t('About.DemoBody')}</Text>
+        </View>
+        <Text
+          style={[styles.body, styles.link]}
+          accessibilityRole="link"
+          accessibilityLabel={t('About.TermsOfUseLink')}
+          testID={testIdWithKey('AboutTermsOfUse')}
+          onPress={() => navigation.navigate(Screens.TermsOfUse)}
+        >
+          {t('About.TermsOfUseLink')}
+        </Text>
+        <Text
+          style={[styles.body, styles.link]}
+          accessibilityRole="link"
+          accessibilityLabel={t('About.PrivacyNoticeLink')}
+          testID={testIdWithKey('AboutPrivacyNotice')}
+          onPress={() => navigation.navigate(Screens.PrivacyNotice)}
+        >
+          {t('About.PrivacyNoticeLink')}
+        </Text>
+
         <Text style={styles.body}>
           <Text style={styles.bold}>OpenVTI Client</Text> is an open-source digital wallet that gives you full control
           over your digital identity.
@@ -85,8 +116,8 @@ const About: React.FC = () => {
 
         <Text style={styles.bullet}>
           {'\u2022 '}
-          <Text style={styles.bold}>Privacy by design</Text> — Share only what you choose; your data stays on your
-          device
+          <Text style={styles.bold}>Privacy by design</Text> — Share only what you choose; your credentials and chats
+          are stored on your device
         </Text>
 
         <Text style={styles.body}>
