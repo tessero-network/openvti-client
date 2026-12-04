@@ -4,7 +4,7 @@
 //
 // Rev 3 gates application messages on a relationship (§7.2.2): a peer that
 // enforces it drops traffic from anyone who has not introduced themselves, and
-// drops it silently. Keyring sends the introduction (`XRFI`) on every session
+// drops it silently. OpenVTI Client sends the introduction (`XRFI`) on every session
 // and the two-device ceremony proves the VTA and the VTC accept it. What the
 // ceremony cannot show is the rest of the cycle, because no service in the
 // ecosystem legs ever invites us and nothing in the app ends a relationship
@@ -15,7 +15,7 @@
 //   • a cancel (`XRFD`) naming that relationship is taken by the VTA's state
 //     machine — read from the VTA's own log, since a cancel answers nothing.
 //
-// The frames are `vti-tsp-js` 0.3.0's; Keyring's `packInviteRev3`,
+// The frames are `vti-tsp-js` 0.3.0's; OpenVTI Client's `packInviteRev3`,
 // `packAcceptRev3` and `packCancelRev3` are byte-identical to them (asserted
 // in bifold `packages/trust-tasks`), so what upstream accepts here it accepts
 // from the phone.

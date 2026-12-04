@@ -6,7 +6,7 @@
 # Never start it as an agent tool's background job: one of those was stopped by its 2-hour limit mid-gate (236).
 set -u
 PR=${1:?usage: watch.sh <pin-pr-number> | watch.sh --main}
-GATE_HOME=${GATE_HOME:-$HOME/.keyring-fleet/gate}; mkdir -p "$GATE_HOME"
+GATE_HOME=${GATE_HOME:-$HOME/.openvti-client-fleet/gate}; mkdir -p "$GATE_HOME"
 if [ "$PR" = --main ]; then
   LOG=$GATE_HOME/watch-main.log
   echo "watch main started $(date -u +%T)Z (pid $$)" >> "$LOG"

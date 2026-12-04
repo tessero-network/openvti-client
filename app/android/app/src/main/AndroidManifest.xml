@@ -52,24 +52,24 @@
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
         <data android:scheme="didcomm" />
-        <data android:scheme="keyring" />
+        <data android:scheme="openvti" />
         <!-- A bare DID (did:webvh:…) from the phone's own camera: an agent's or
              a community's code, routed like a scan from the QR tab. -->
         <data android:scheme="did" />
-        <!-- A vetter's ticket (vetting-ticket:?v=1&…), as openvtc and Keyring
+        <!-- A vetter's ticket (vetting-ticket:?v=1&…), as openvtc and OpenVTI Client
              vetters share it: tapped in a message, it opens Get vetted with
              the ticket filled in, as a scan of its QR does. -->
         <data android:scheme="vetting-ticket" />
         <!-- A credential offer (openid-credential-offer://?credential_offer=…)
              from the phone's own camera. A community admin console's
              invitation QR is one, with the community's DID as issuer, and
-             Keyring redeems it as an invitation; any other goes to the OpenID
+             OpenVTI Client redeems it as an invitation; any other goes to the OpenID
              flow. Another wallet on the phone may claim this scheme too, and
              the system then asks, or chooses, which app opens it. -->
         <data android:scheme="openid-credential-offer" />
         <!-- An interaction link (web+interaction:https://…?iuv=1…, W3C VCALM):
              what a community's page offers as "open in a wallet", so the
-             phone can hand it to Keyring. Keyring acts on one that is a
+             phone can hand it to OpenVTI Client. OpenVTI Client acts on one that is a
              community's join code and opens Join; any other is answered in
              words. Another wallet may claim this scheme too, and the system
              then asks, or chooses, which app opens it. -->
@@ -80,16 +80,16 @@
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="https" android:host="wallet.asml.berkmancenter.org" android:pathPrefix="/invite" />
+        <data android:scheme="https" android:host="invite.openvti.tessero.network" android:pathPrefix="/invite" />
         <!-- The short invitation link, /i/<id>, when the links service makes one (bifold #466). -->
-        <data android:scheme="https" android:host="wallet.asml.berkmancenter.org" android:pathPrefix="/i/" />
+        <data android:scheme="https" android:host="invite.openvti.tessero.network" android:pathPrefix="/i/" />
       </intent-filter>
 
       <intent-filter android:autoVerify="true">
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="https" android:host="witness.asml.berkmancenter.org" android:pathPrefix="/connect" />
+        <data android:scheme="https" android:host="witness.openvti.tessero.network" android:pathPrefix="/connect" />
       </intent-filter>
     </activity>
   </application>

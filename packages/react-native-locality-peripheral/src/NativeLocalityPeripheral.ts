@@ -41,7 +41,7 @@ export type NativeRespondToSensorParams = {
   characteristicUuid: string;
   /** `LOCALITY_SIGNATURE_CHARACTERISTIC_UUID` — read-only, carries just `devicePublicKey`/`signature` (see `characteristicUuid`'s comment for why these are split out). */
   signatureCharacteristicUuid: string;
-  /** `'keyring-locality-v1'` today; versioned per plan §5.4, passed rather than hardcoded natively. */
+  /** `'openvti-client-locality-v1'` today; versioned per plan §5.4, passed rather than hardcoded natively. */
   contextString: string;
   /**
    * Needed only so native can assemble the FULL `LocalityTranscript` JSON

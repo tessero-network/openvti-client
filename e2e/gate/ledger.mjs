@@ -3,7 +3,7 @@
 // harness, start) and its legs' ROW lines (leg.log). A row that both passed and failed on the same pin AND the same
 // harness is flaky there: neither the app nor the test changed, so the difference was the run. (A rerun with a fixed
 // harness on the same pin is not a flake: 1014-1857 → 2239, link-again-rescan.) SKIP rows are not counted. Read-only.
-//   node e2e/gate/ledger.mjs [--days 14] [--home ~/.keyring-fleet/gate] [--json]
+//   node e2e/gate/ledger.mjs [--days 14] [--home ~/.openvti-client-fleet/gate] [--json]
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -85,7 +85,7 @@ export function ledger(runs) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-  const home = arg('--home', process.env.GATE_HOME || path.join(os.homedir(), '.keyring-fleet', 'gate'));
+  const home = arg('--home', process.env.GATE_HOME || path.join(os.homedir(), '.openvti-client-fleet', 'gate'));
   const days = Number(arg('--days', 14));
   if (!(days > 0)) { console.error('usage: ledger.mjs [--days N (a positive number)] [--home dir] [--json]'); process.exit(2); }
   const runs = readRuns(home, { days });

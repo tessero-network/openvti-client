@@ -626,7 +626,7 @@ describe("on the person's phone, the host is read from 0.2 only", () => {
     } as never
     await p.genericRecords.save({
       content: { state: 'accepted', connectionId: conn, agentDid: 'did:webvh:a.example', acceptedAs: 'did:peer:2.b' },
-      tags: { recordType: 'keyring.approver-role-offer-ask', connectionId: conn },
+      tags: { recordType: 'openvti-client.approver-role-offer-ask', connectionId: conn },
     })
     const consume = jest.fn(async () => ({ kind: 'handled' as const }))
     const document = {
@@ -649,7 +649,7 @@ describe("on the person's phone, the host is read from 0.2 only", () => {
       recipientDid: 'did:peer:me',
       senderDid: 'did:peer:them',
     } as never)
-    const ask = p.genericRecords.records.find((r) => r.tags.recordType === 'keyring.approver-role-offer-ask')
+    const ask = p.genericRecords.records.find((r) => r.tags.recordType === 'openvti-client.approver-role-offer-ask')
     return { consume, guardian: (ask?.content as { guardian?: { stateHost?: string } }).guardian }
   }
 
@@ -683,9 +683,9 @@ describe("the sender's line after a K1 (0.2) send", () => {
     expect((await cardToShare(p.agent))?.k1).toBeUndefined()
   })
 
-  it('N02: the line never claims receipt, in any language: it says it was sent, and what an older Keyring does', () => {
+  it('N02: the line never claims receipt, in any language: it says it was sent, and what an older OpenVTI Client does', () => {
     expect(line('en/en').CardSentToK1).toBe(
-      "Sent to {{asker}}. If their Keyring is older than this one, it won't show the card."
+      "Sent to {{asker}}. If their OpenVTI Client is older than this one, it won't show the card."
     )
     const claims: Record<(typeof LANGS)[number], RegExp> = {
       'en/en': /receiv|deliver|arriv|got it|has it|reached/i,

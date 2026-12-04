@@ -8,7 +8,7 @@
 import "./lib/cli-guard.js";
 import { execFileSync } from "node:child_process";
 import { ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestId } from "./lib/driver.js";
-import { makeDriver, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { printFailure, printSuccess } from "./lib/banner.js";
 
 const UDID = process.env.UDID;

@@ -38,7 +38,7 @@ function toHex(bytes: Uint8Array): string {
     .join('')
 }
 
-export const LOCALITY_EXT_NAMESPACE = 'edu.harvard.seas.atl.keyring'
+export const LOCALITY_EXT_NAMESPACE = 'network.tessero.openvti'
 
 // -------------------------------------------------------------- the EID (§5.3)
 // Byte-for-byte mirror of witness-server's trustTasks/locality.ts — the two
@@ -47,7 +47,7 @@ export const LOCALITY_EXT_NAMESPACE = 'edu.harvard.seas.atl.keyring'
 // checked against that module's real output in
 // __tests__/unit/deviceLocality.test.ts, not just eyeballed for agreement.
 
-const EID_SALT = 'keyring-locality-eid-v1'
+const EID_SALT = 'openvti-client-locality-eid-v1'
 const EID_BYTES = 12
 /** "KRL1" — the fixed prefix that survives 128-bit-service-UUID formatting on iOS. */
 export const EID_UUID_PREFIX = '4b524c31'
@@ -79,7 +79,7 @@ export const LOCALITY_CHARACTERISTIC_UUID = '4b524c32-0000-1000-8000-2a2b3c4d5e6
  */
 export const LOCALITY_SIGNATURE_CHARACTERISTIC_UUID = '4b524c33-0000-1000-8000-2a2b3c4d5e6f'
 /** Versioned per plan §5.4 — bump this, not the shape, if the binding ever needs to change. */
-export const LOCALITY_BINDING_CONTEXT = 'keyring-locality-v1'
+export const LOCALITY_BINDING_CONTEXT = 'openvti-client-locality-v1'
 
 /**
  * The rendezvous EID: HKDF-SHA256(ikm = challenge, salt = EID_SALT,

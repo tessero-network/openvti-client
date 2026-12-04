@@ -93,7 +93,7 @@ describe('identities kept by community alone, from before', () => {
     records.push({
       id: `old-${p.did}`,
       content: { ...p },
-      tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: p.communityDid },
+      tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: p.communityDid },
       createdAt: new Date(0),
     })
 
@@ -135,7 +135,9 @@ describe("the agent's own DID, as an identity", () => {
   it('a record an earlier build kept reads as none, for its community and in the list', async () => {
     const { agent } = fakeAgent()
     const store = new GenericRecordsIdentityStore(agent as never)
-    await putKeyed(agent as never, 'keyring/vti-identity', 'persona', agentScoped(WORK, COMMUNITY), { ...agentItself })
+    await putKeyed(agent as never, 'openvti-client/vti-identity', 'persona', agentScoped(WORK, COMMUNITY), {
+      ...agentItself,
+    })
     await store.setPersona(persona(HOME, 'home-one'))
     expect(await store.getPersona(COMMUNITY, WORK)).toBeUndefined()
     expect((await store.listPersonas()).map((p) => p.did)).toEqual(['did:webvh:home-one'])
@@ -147,8 +149,10 @@ describe("the agent's own DID, as an identity", () => {
     const { agent } = fakeAgent()
     const store = new GenericRecordsIdentityStore(agent as never)
     const older = persona(WORK, 'older-one')
-    await putKeyed(agent as never, 'keyring/vti-identity', 'persona', COMMUNITY, { ...older })
-    await putKeyed(agent as never, 'keyring/vti-identity', 'persona', agentScoped(WORK, COMMUNITY), { ...agentItself })
+    await putKeyed(agent as never, 'openvti-client/vti-identity', 'persona', COMMUNITY, { ...older })
+    await putKeyed(agent as never, 'openvti-client/vti-identity', 'persona', agentScoped(WORK, COMMUNITY), {
+      ...agentItself,
+    })
     expect((await store.getPersona(COMMUNITY, WORK))?.did).toBe(older.did)
   })
 
@@ -167,7 +171,7 @@ describe('the mint key', () => {
     records.push({
       id: 'old-mint',
       content: { key: 'k-old' },
-      tags: { recordType: 'keyring/vti-identity', kind: 'mint-key', key: COMMUNITY },
+      tags: { recordType: 'openvti-client/vti-identity', kind: 'mint-key', key: COMMUNITY },
       createdAt: new Date(0),
     })
     setCurrentAgentDid(WORK)

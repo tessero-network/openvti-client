@@ -90,23 +90,23 @@ mkdir -p "$OUT/repack/assets" && cp "$OUT/android/index.android.bundle" "$OUT/re
 "$BT/zipalign" -f -P 16 4 "$OUT/repack/in.apk" "$OUT/repack/aligned.apk"
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android \
   --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false \
-  --out "$OUT/keyring-swapped.apk" "$OUT/repack/aligned.apk"
-"$BT/apksigner" verify "$OUT/keyring-swapped.apk"
-"$BT/zipalign" -c -P 16 4 "$OUT/keyring-swapped.apk" > /dev/null
-unzip -p "$OUT/keyring-swapped.apk" assets/index.android.bundle | cmp -s - "$OUT/android/index.android.bundle" || { echo "FAILED: the APK does not carry the new bundle"; exit 4; }
+  --out "$OUT/openvti-client-swapped.apk" "$OUT/repack/aligned.apk"
+"$BT/apksigner" verify "$OUT/openvti-client-swapped.apk"
+"$BT/zipalign" -c -P 16 4 "$OUT/openvti-client-swapped.apk" > /dev/null
+unzip -p "$OUT/openvti-client-swapped.apk" assets/index.android.bundle | cmp -s - "$OUT/android/index.android.bundle" || { echo "FAILED: the APK does not carry the new bundle"; exit 4; }
 crc() { unzip -v "$1" | awk 'NR>3 && NF>=8 {print $7, $8}' | grep -v -E ' (META-INF/[^ ]+\.(SF|RSA|EC|DSA)|META-INF/MANIFEST\.MF|assets/index\.android\.bundle)$' | sort; }
-diff <(crc "$BASE_APK") <(crc "$OUT/keyring-swapped.apk") > /dev/null || { echo "FAILED: entries besides the bundle changed"; exit 4; }
+diff <(crc "$BASE_APK") <(crc "$OUT/openvti-client-swapped.apk") > /dev/null || { echo "FAILED: entries besides the bundle changed"; exit 4; }
 lap "apk"
 
 # Simulator .app: replace the bundle, re-sign ad hoc (what Xcode does for the simulator).
-rm -rf "$OUT/KeyRing-swapped.app" && cp -R "$BASE_APP" "$OUT/KeyRing-swapped.app"
-cp "$OUT/ios/main.jsbundle" "$OUT/KeyRing-swapped.app/main.jsbundle"
-codesign --force --sign - --preserve-metadata=identifier,entitlements "$OUT/KeyRing-swapped.app" > /dev/null 2>&1
-codesign --verify --deep --strict "$OUT/KeyRing-swapped.app"
-changed=$(diff -rq "$BASE_APP" "$OUT/KeyRing-swapped.app" | grep -v -e '/main.jsbundle ' -e '/_CodeSignature/' -e "/KeyRing and " || true)
+rm -rf "$OUT/OpenVTIClient-swapped.app" && cp -R "$BASE_APP" "$OUT/OpenVTIClient-swapped.app"
+cp "$OUT/ios/main.jsbundle" "$OUT/OpenVTIClient-swapped.app/main.jsbundle"
+codesign --force --sign - --preserve-metadata=identifier,entitlements "$OUT/OpenVTIClient-swapped.app" > /dev/null 2>&1
+codesign --verify --deep --strict "$OUT/OpenVTIClient-swapped.app"
+changed=$(diff -rq "$BASE_APP" "$OUT/OpenVTIClient-swapped.app" | grep -v -e '/main.jsbundle ' -e '/_CodeSignature/' -e "/OpenVTIClient and " || true)
 [ -z "$changed" ] || { echo "FAILED: files besides the bundle changed:"; echo "$changed"; exit 4; }
 lap "app"
 
-echo "android $(sha "$OUT/android/index.android.bundle")  apk $(sha "$OUT/keyring-swapped.apk")"
+echo "android $(sha "$OUT/android/index.android.bundle")  apk $(sha "$OUT/openvti-client-swapped.apk")"
 echo "ios     $(sha "$OUT/ios/main.jsbundle")"
 echo OK

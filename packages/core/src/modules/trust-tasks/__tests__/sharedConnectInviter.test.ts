@@ -5,7 +5,7 @@ import { sha256 } from '@noble/hashes/sha2.js'
 
 import { chooseInviterService, resolveInviter } from '../module/sharedConnectInviter'
 
-import { KEYRING_STYLE_DID, MEDIATOR_DID } from './fixtures/sharedConnectFixtures'
+import { OPENVTI_CLIENT_STYLE_DID, MEDIATOR_DID } from './fixtures/sharedConnectFixtures'
 import { base58, multikey, unbase58 } from './fixtures/shared-connect/inviter'
 
 const logger = { debug: jest.fn() }
@@ -15,13 +15,13 @@ const agentResolving = (resolve: jest.Mock) =>
 describe('chooseInviterService', () => {
   it('chooses TSP and no relay host for a mediator named by DID', () => {
     expect(
-      chooseInviterService(KEYRING_STYLE_DID, {
+      chooseInviterService(OPENVTI_CLIENT_STYLE_DID, {
         service: [
           { id: '#didcomm', type: 'DIDCommMessaging', serviceEndpoint: { uri: MEDIATOR_DID } },
           { id: '#tsp', type: 'TSPTransport', serviceEndpoint: MEDIATOR_DID },
         ],
       })
-    ).toEqual({ outcome: 'select', did: KEYRING_STYLE_DID, carriage: 'tsp', endpoint: MEDIATOR_DID })
+    ).toEqual({ outcome: 'select', did: OPENVTI_CLIENT_STYLE_DID, carriage: 'tsp', endpoint: MEDIATOR_DID })
   })
 
   it('chooses TSP with a relay host for the reference spelling', () => {
@@ -61,11 +61,11 @@ describe('resolveInviter', () => {
     const resolve = jest.fn(async () => ({
       service: [{ id: '#tsp', type: 'TSPTransport', serviceEndpoint: MEDIATOR_DID }],
     }))
-    await expect(resolveInviter(agentResolving(resolve), KEYRING_STYLE_DID)).resolves.toMatchObject({
+    await expect(resolveInviter(agentResolving(resolve), OPENVTI_CLIENT_STYLE_DID)).resolves.toMatchObject({
       outcome: 'select',
       carriage: 'tsp',
     })
-    expect(resolve).toHaveBeenCalledWith(KEYRING_STYLE_DID)
+    expect(resolve).toHaveBeenCalledWith(OPENVTI_CLIENT_STYLE_DID)
   })
 
   it('does not resolve a DID that is not a peer DID', async () => {
@@ -79,15 +79,15 @@ describe('resolveInviter', () => {
 
   it('is unresolved when the agent cannot expand the DID, and logs only a prefix and an error name', async () => {
     const resolve = jest.fn(async () => {
-      throw new TypeError(`secret-endpoint-sentinel ${KEYRING_STYLE_DID}`)
+      throw new TypeError(`secret-endpoint-sentinel ${OPENVTI_CLIENT_STYLE_DID}`)
     })
-    await expect(resolveInviter(agentResolving(resolve), KEYRING_STYLE_DID)).resolves.toEqual({
+    await expect(resolveInviter(agentResolving(resolve), OPENVTI_CLIENT_STYLE_DID)).resolves.toEqual({
       outcome: 'unresolved',
-      did: KEYRING_STYLE_DID,
+      did: OPENVTI_CLIENT_STYLE_DID,
     })
     const logged = JSON.stringify(logger.debug.mock.calls)
     expect(logged).not.toContain('secret-endpoint-sentinel')
-    expect(logged).not.toContain(KEYRING_STYLE_DID)
+    expect(logged).not.toContain(OPENVTI_CLIENT_STYLE_DID)
   })
 })
 

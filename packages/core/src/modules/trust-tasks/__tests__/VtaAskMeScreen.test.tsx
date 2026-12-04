@@ -115,7 +115,7 @@ describe('Ask me before…', () => {
     expect(tree.queryByTestId(id('AskMeTurnOnAgain_contextsDelete'))).toBeNull()
   })
 
-  // IN-309: the test request is made while Keyring is open, so its
+  // IN-309: the test request is made while OpenVTI Client is open, so its
   // notification arrives then. iOS shows it as a banner now; Android does not
   // yet show a notification while the app is open, so it is not promised there.
   describe('what the test request says about notifications', () => {
@@ -129,7 +129,7 @@ describe('Ask me before…', () => {
       return show()
     }
 
-    test('on iOS: a notification even with Keyring open, and real requests when it is closed', async () => {
+    test('on iOS: a notification even with OpenVTI Client open, and real requests when it is closed', async () => {
       Platform.OS = 'ios'
       const tree = await withTest()
       expect(tree.getByTestId(id('AskMeTestHintOpen'))).toHaveTextContent('AskMe.TestHintOpen')
@@ -169,7 +169,7 @@ describe('Ask me before…', () => {
   })
 
   test("trusted approvers' rules are their own group in action words, never raw or flagged; still listed when switched off (control: a pnm rule above)", async () => {
-    const TRUSTED = 'keyring-trusted-approvers'
+    const TRUSTED = 'openvti-client-trusted-approvers'
     const rule = (taskType: string) => ({
       taskType,
       requires: 'consent' as const,
@@ -304,7 +304,7 @@ describe('a test request the agent let through', () => {
   test('a kept outcome that never said whether the context was deleted claims neither', async () => {
     await agent.genericRecords.save({
       content: { vtaDid: AGENT, kind: 'letThrough', at: '2026-10-20T00:00:00Z' },
-      tags: { recordType: 'keyring.vta-test-request', vtaDid: AGENT },
+      tags: { recordType: 'openvti-client.vta-test-request', vtaDid: AGENT },
     } as never)
     const tree = await show()
     const card = tree.getByTestId(id('AskMeLetThroughCard'))

@@ -61,7 +61,7 @@ key that signs the credential.
   *submitted* transcript against what its own sensor recorded, so a session
   cannot claim an observation it did not earn (`sensorNonceMismatch`).
 - **`ext` is the whole wire story.** All four documents carry locality in
-  `ext` under `edu.harvard.seas.atl.keyring`, through the published
+  `ext` under `network.tessero.openvti`, through the published
   `@openvtc/trust-tasks` 0.9.0 §7.2 pipeline, byte-identically. **No upstream
   spec change is needed**, and a locality-blind peer accepts the same documents
   and ignores the namespace, as SPEC.md §7.2 requires.

@@ -17,7 +17,7 @@ const offer: EnrolmentOffer = {
   v: 1,
   t: 'vta-enrol',
   vta: 'did:webvh:QmExample:keyring-vti-alice.ngrok.app',
-  label: 'Keyring lab agent (alice)',
+  label: 'OpenVTI Client lab agent (alice)',
   url: 'http://localhost:8190/api/offers/AAAAAAAAAAAAAAAAAAAAAA',
   n: 'AAAAAAAAAAAAAAAAAAAAAA',
   exp: 2_000_000_000,
@@ -26,7 +26,7 @@ const offer: EnrolmentOffer = {
 describe('enrolment offer', () => {
   it('round-trips through its link', () => {
     const link = encodeEnrolmentLink(offer)
-    expect(link.startsWith('keyring://vta/enrol?o=')).toBe(true)
+    expect(link.startsWith('openvti://vta/enrol?o=')).toBe(true)
     expect(isEnrolmentLink(link)).toBe(true)
     expect(parseEnrolmentLink(link, 1_900_000_000)).toEqual(offer)
   })
@@ -49,14 +49,14 @@ describe('enrolment offer', () => {
 
   it('refuses a link that is not an offer, or is missing a field', () => {
     expect(() => parseEnrolmentLink('https://example.com')).toThrow(EnrolmentOfferError)
-    const missing = 'keyring://vta/enrol?o=' + base64UrlEncode(new TextEncoder().encode(JSON.stringify({ v: 1 })))
+    const missing = 'openvti://vta/enrol?o=' + base64UrlEncode(new TextEncoder().encode(JSON.stringify({ v: 1 })))
     expect(() => parseEnrolmentLink(missing)).toThrow(/missing a field/)
-    expect(() => parseEnrolmentLink('keyring://vta/enrol?o=%%%')).toThrow(/could not be read/)
+    expect(() => parseEnrolmentLink('openvti://vta/enrol?o=%%%')).toThrow(/could not be read/)
   })
 
   it('derives the same code as the lab enrolment page', () => {
     // Vector from scripts/openvtc/local-vti-stack/enrol-page/test/code.test.mjs.
-    expect(enrolmentCode('AAAAAAAAAAAAAAAAAAAAAA', 'did:peer:2.Vz6MkTEST')).toBe('N4SP-X7H6')
+    expect(enrolmentCode('AAAAAAAAAAAAAAAAAAAAAA', 'did:peer:2.Vz6MkTEST')).toBe('7D28-JTAT')
   })
 
   it('base64url round-trips every remainder length', () => {

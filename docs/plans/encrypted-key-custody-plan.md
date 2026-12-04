@@ -1,7 +1,7 @@
 # Encrypted key custody — a cloud signer no single administrator can use
 
 > **Status: Draft.** Exploratory. Nothing is built or scheduled, and no
-> decision has been asked of anyone. Filed in Keyring so it is reviewed with
+> decision has been asked of anyone. Filed in OpenVTI Client so it is reviewed with
 > the custody positions it touches; it is not yet a commitment.
 
 **Scope.** A small cloud service that holds and uses signing keys for
@@ -15,7 +15,7 @@ paying to run every signer inside a TEE.
 | Document | Author | What it holds |
 |---|---|---|
 | [`2026-10-06-bam.md`](./encrypted-key-custody-plan/2026-10-06-bam.md) | BAM | The original research: the encrypted-search survey (SSE, structured encryption, ORAM, PIR, TEEs) and why a small exact-lookup store needs none of it, the threshold-signing argument, the confidential-VM and commodity-VM price survey **as of 2026-10-06**, what a confidential VM does and does not add, and hardened Kubernetes |
-| [`2026-10-13-bam.md`](./encrypted-key-custody-plan/2026-10-13-bam.md) | BAM | Filing into Keyring: which of the note's eight open questions the repository now answers, the evidence for each, and the positions it supersedes |
+| [`2026-10-13-bam.md`](./encrypted-key-custody-plan/2026-10-13-bam.md) | BAM | Filing into OpenVTI Client: which of the note's eight open questions the repository now answers, the evidence for each, and the positions it supersedes |
 
 **Related plans.** This plan does not change any of them; it is read against
 them.
@@ -26,23 +26,23 @@ them.
   §9 Q2 — Secure-Enclave-generated key versus a VTA-minted one.
 - [`openvtc-integration-plan/vta-carriage_subtask.md`](./openvtc-integration-plan/vta-carriage_subtask.md)
   §3 (the custody axis) and open question 7 (an autonomous tier).
-- [`keyring-on-the-vta-farm.md`](./keyring-on-the-vta-farm.md) §3.2, and
-  [`keyring-on-the-vta-farm/own_agent_subtask.md`](./keyring-on-the-vta-farm/own_agent_subtask.md)
+- [`openvti-client-on-the-vta-farm.md`](./openvti-client-on-the-vta-farm.md) §3.2, and
+  [`openvti-client-on-the-vta-farm/own_agent_subtask.md`](./openvti-client-on-the-vta-farm/own_agent_subtask.md)
   decisions D1/D2 (the owner key).
 - [`../../tsp-reference/`](../../tsp-reference/) `ref-09`…`ref-12` — the
   `SigningKey` / `KeyAgreement` / `VidResolver` ports and their custody boundary.
 
 ---
 
-## 1. Where this sits in Keyring's custody model
+## 1. Where this sits in OpenVTI Client's custody model
 
-Keyring already has four kinds of key custody. This service would be a fifth,
+OpenVTI Client already has four kinds of key custody. This service would be a fifth,
 and the first one designed so that no single operator can sign.
 
 | Key | Custody today | Source |
 |---|---|---|
-| The credential-bearing Relationship DID's key, and the hardware attestation behind a VRC | On the phone. Attestation is P-256 in the Secure Enclave / StrongBox; it is evidence, and Keyring's differentiator | `vta-carriage_subtask.md` §3; `keyring-on-the-vta-farm.md` §3.2 |
-| The agent (manager) key | Software Ed25519 in Askar on the phone, wrapped as `did:peer:2` | `keyring-on-the-vta-farm/2026-09-25-cd.md` (citing `core/src/utils/agent.ts:82-87`) |
+| The credential-bearing Relationship DID's key, and the hardware attestation behind a VRC | On the phone. Attestation is P-256 in the Secure Enclave / StrongBox; it is evidence, and OpenVTI Client's differentiator | `vta-carriage_subtask.md` §3; `openvti-client-on-the-vta-farm.md` §3.2 |
+| The agent (manager) key | Software Ed25519 in Askar on the phone, wrapped as `did:peer:2` | `openvti-client-on-the-vta-farm/2026-09-25-cd.md` (citing `core/src/utils/agent.ts:82-87`) |
 | The owner key for an agent the person owns | Software Ed25519 in the encrypted wallet, with a fresh biometric or passcode confirmation per owner act; a hardware owner is held for Phase 3 | `own_agent_subtask.md` D1, D2 |
 | VTA-held keys (personas, the VTA's own keys) | On the VTA: a *"signing oracle with policy — clients send unsigned payloads, the VTA derives the relevant key, signs in memory, and returns the signature"* ([[VTA-OVERVIEW]], quoted in `vta-carriage_subtask.md` §1). One operator, one administrative domain | `vta-carriage_subtask.md` §1; `editable-multi-profile-plan.md` (`did:webvh` personas a member's VTA mints and holds) |
 | The witness-server's VWC issuer key | An Ed25519 seed or key file on the one host that runs the witness (`WITNESS_ISSUER_SEED`, `WITNESS_ISSUER_KEY_FILE`) | `bifold/packages/witness-server/README.md` (at the pinned bifold `d86785b4`) |
@@ -50,14 +50,14 @@ and the first one designed so that no single operator can sign.
 **What this service is not for.** It is not a home for the Relationship DID's
 key or the attestation key. Moving either to a cloud signer forfeits hardware
 attestation, which [`pnm_cnm_subtask.md`](./openvtc-integration-plan/pnm_cnm_subtask.md)
-§9 Q2 and [`keyring-on-the-vta-farm.md`](./keyring-on-the-vta-farm.md) §3.2
+§9 Q2 and [`openvti-client-on-the-vta-farm.md`](./openvti-client-on-the-vta-farm.md) §3.2
 settle in favour of keeping on the device. The attestation key could not move
 anyway: on iOS it is an App Attest key whose assertion signs authenticator
 data, not the message (`2026-09-25-cd.md`, citing `ios/Attestation.mm`).
 
 **What it is for — candidates, in order of fit.**
 
-1. **Issuer keys Keyring operates.** The witness-server's VWC issuer key is the
+1. **Issuer keys OpenVTI Client operates.** The witness-server's VWC issuer key is the
    design's "issuer key" case exactly: it signs for everyone it witnesses, it
    must sign with no owner online, and today one host administrator holds it
    whole. This is the first candidate.
@@ -69,8 +69,8 @@ data, not the message (`2026-09-25-cd.md`, citing `ios/Attestation.mm`).
    while the phone is asleep — the case this design answers. **Conditional on
    open question 7 being answered yes.**
 3. **A threshold alternative to single-operator VTA custody** — an upstream
-   contribution, not Keyring's to build. Named so it is not re-proposed as
-   Keyring work.
+   contribution, not OpenVTI Client's to build. Named so it is not re-proposed as
+   OpenVTI Client work.
 
 ## 2. Design
 
@@ -88,7 +88,7 @@ encrypted-search survey and why SSE, ORAM and PIR are not the tools here — is 
 
 - The key is generated by DKG, or split once on a trusted device, and is never
   whole on one machine afterwards. A and B sign together without the owner.
-- **The scheme is FROST(Ed25519, SHA-512) (RFC 9591).** Keyring's signatures
+- **The scheme is FROST(Ed25519, SHA-512) (RFC 9591).** OpenVTI Client's signatures
   are Ed25519 only — Trust Task proofs and JWS are `eddsa-jcs-2022` / `EdDSA`,
   and its verifier rejects other suites (`2026-09-25-cd.md`, citing
   `packages/trust-tasks/src/documentProof.ts`); the witness issuer key is
@@ -133,7 +133,7 @@ and only the first rotates. Per-purpose keys keep one compromise from spreading.
 ### 2.5 Holder keys, if candidate 2 is built
 
 Pre-approved counterparties are signed autonomously; a new one needs a one-tap
-approval from the phone. Keyring already has this approval loop: the phone as
+approval from the phone. OpenVTI Client already has this approval loop: the phone as
 approver is `pnm_cnm_subtask.md` P1, and [[DTTE]]'s gated task parks for up to
 15 minutes waiting on a device's decision (`vta-carriage_subtask.md` §1).
 Per-relationship keys keep counterparties from correlating activity; the
@@ -211,12 +211,12 @@ marked. The evidence is in [`2026-10-13-bam.md`](./encrypted-key-custody-plan/20
 
 | # | Question | Standing |
 |---|---|---|
-| 1 | Holder keys, issuer keys, or both? | **Answered for Keyring:** issuer keys Keyring operates (the witness first). Holder keys stay on the phone, except a future autonomous-tier key (§1 candidate 2) |
+| 1 | Holder keys, issuer keys, or both? | **Answered for OpenVTI Client:** issuer keys OpenVTI Client operates (the witness first). Holder keys stay on the phone, except a future autonomous-tier key (§1 candidate 2) |
 | 2 | Formats and algorithms; ES256 or EdDSA? | **Answered:** Ed25519 / `eddsa-jcs-2022`, so FROST(Ed25519). Reopens only if a P-256 consumer is added |
-| 3 | Do target ecosystems require hardware-bound holder keys? | **Answered for Keyring's own credentials:** Keyring requires them itself — hardware attestation is the differentiator — so holder keys are out of scope. Open for third-party ecosystems (EU wallets, mdoc), which are not in scope |
+| 3 | Do target ecosystems require hardware-bound holder keys? | **Answered for OpenVTI Client's own credentials:** OpenVTI Client requires them itself — hardware attestation is the differentiator — so holder keys are out of scope. Open for third-party ecosystems (EU wallets, mdoc), which are not in scope |
 | 4 | Is the owner present at presentation time; can new verifiers be approved from a phone? | **Answered:** yes — the phone-as-approver loop exists (`pnm_cnm_subtask.md` P1; DTTE approvals) |
 | 5 | Identifier method, and how easily keys rotate | **Partly answered:** the witness accepts `did:web`, which rotates; `did:key` does not. Which DID a quorum-held witness uses is **open, ours** |
 | 6 | Which two providers, and where share C lives | **Open, ours.** Not decided; the security case depends on it |
-| 7 | Does this build on keyring-wallet? | **Answered:** yes — filed here as a draft by decision of the plan's owner (2026-10-13) |
+| 7 | Does this build on openvti-client-wallet? | **Answered:** yes — filed here as a draft by decision of the plan's owner (2026-10-13) |
 | 7a | Should the autonomous tier exist at all? | **Open, ours** — this is `vta-carriage_subtask.md` open question 7; candidate 2 depends on it |
 | 8 | What did the colleague mean by "hardened Kubernetes"? | **Open; waiting on the colleague.** §2.10 records why it is not the baseline under either reading |

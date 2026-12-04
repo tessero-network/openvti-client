@@ -1,5 +1,5 @@
 /**
- * The page-object step, the model of lib/keyringRoles.js for any page: one
+ * The page-object step, the model of lib/openvtiClientRoles.js for any page: one
  * function per step, which asserts the screen it ends on, returns a record,
  * fails by name with a screenshot and the page source, and never waits
  * without a deadline. A page object (agents.js, join.js) is a set of these
@@ -20,7 +20,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { deviceTag, dumpSource, existsTestId, screenshot, sleep } from "../driver.js";
-import { StepError, textOf } from "../keyringRoles.js";
+import { StepError, textOf } from "../openvtiClientRoles.js";
 import { TEST_ID_PREFIX } from "../config.js";
 
 export { StepError, textOf };

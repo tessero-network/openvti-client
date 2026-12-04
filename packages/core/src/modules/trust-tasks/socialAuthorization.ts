@@ -42,7 +42,7 @@ const td = new TextDecoder()
 const isOn = () => isTrustedApproversEnabled() && isStateVerifiedApproversEnabled()
 
 /** genericRecords recordType of the authorization this phone issued (one record, overwritten, never deleted). */
-export const SOCIAL_AUTHORIZATION = 'keyring.sedi-social-authorization'
+export const SOCIAL_AUTHORIZATION = 'openvti-client.sedi-social-authorization'
 
 /** How long an authorization runs, at most: the Guardian card's own expiry cuts it shorter. */
 export const SOCIAL_AUTHORIZATION_DAYS = 30

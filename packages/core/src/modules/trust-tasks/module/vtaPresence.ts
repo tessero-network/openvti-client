@@ -52,7 +52,7 @@ export function linkSummary(link: VtaLinkState | undefined): string {
 }
 
 /** Emitted with the {@link AgentDevice} when another device starts acting as this agent. */
-export const SIBLING_SEEN_EVENT = 'keyring/agent-sibling-seen'
+export const SIBLING_SEEN_EVENT = 'openvti-client/agent-sibling-seen'
 
 export interface AgentPresenceDeps {
   /** A signed-in client while the phone is linked; undefined otherwise. */

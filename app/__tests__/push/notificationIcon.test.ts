@@ -1,7 +1,7 @@
 /**
  * The small icon and accent colour Android shows on a notification. They were
  * the upstream wallet's (a wallet glyph, its blue) until a notification was
- * first shown on a real phone. The icon is Keyring's mark, white on
+ * first shown on a real phone. The icon is OpenVTI Client's mark, white on
  * transparent as Android requires, at the five densities; the colour is the
  * brand colour from the theme.
  */
@@ -31,7 +31,7 @@ describe('the Android notification icon', () => {
   })
 
   it('is tinted with the brand colour from the theme', () => {
-    const theme = fs.readFileSync(path.join(APP, 'src', 'keyring-theme', 'theme.ts'), 'utf8')
+    const theme = fs.readFileSync(path.join(APP, 'src', 'openvti-client-theme', 'theme.ts'), 'utf8')
     const brand = theme.match(/const BRAND_PURPLE = '(#[0-9A-Fa-f]{6})'/)?.[1]
     expect(brand).toBeDefined()
     const colors = fs.readFileSync(path.join(RES, 'values', 'colors.xml'), 'utf8')

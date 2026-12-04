@@ -125,9 +125,9 @@ describe('the community screen', () => {
   beforeEach(() => communityTarget.clear())
 
   it('leads with the name, not the DID, and keeps the DID under Details', () => {
-    communityTarget.publishedName(communityDid, 'Keyring Lab Community')
+    communityTarget.publishedName(communityDid, 'OpenVTI Client Lab Community')
     const tree = show()
-    expect(tree.getByTestId(testIdWithKey('CommunityName'))).toHaveTextContent('Keyring Lab Community')
+    expect(tree.getByTestId(testIdWithKey('CommunityName'))).toHaveTextContent('OpenVTI Client Lab Community')
     // Closed by default — and reachable, in the same place as every other detail.
     expect(tree.queryByTestId(testIdWithKey('CommunityDid'))).toBeNull()
     expect(tree.getByTestId(testIdWithKey('CommunityDetailsToggle'))).toBeTruthy()
@@ -149,9 +149,9 @@ describe('the community screen', () => {
   })
 
   it('a published name has no pill (control)', () => {
-    communityTarget.set({ communityDid, name: 'Keyring Lab', published: true })
+    communityTarget.set({ communityDid, name: 'OpenVTI Client Lab', published: true })
     const tree = show()
-    expect(tree.getByTestId(testIdWithKey('CommunityName'))).toHaveTextContent('Keyring Lab')
+    expect(tree.getByTestId(testIdWithKey('CommunityName'))).toHaveTextContent('OpenVTI Client Lab')
     expect(tree.queryByText('Community.PassNoName')).toBeNull()
   })
 
@@ -172,9 +172,9 @@ describe('the community screen, when its identity cannot sign in because of its 
 
   it('says so first, by what the agent did, with the way to My Agent', () => {
     mockAgentState = { kind: 'refused' }
-    communityTarget.publishedName(communityDid, 'Keyring Lab Community')
+    communityTarget.publishedName(communityDid, 'OpenVTI Client Lab Community')
     const tree = show()
-    expect(tree.getByTestId(testIdWithKey('CommunityName'))).toHaveTextContent('Keyring Lab Community')
+    expect(tree.getByTestId(testIdWithKey('CommunityName'))).toHaveTextContent('OpenVTI Client Lab Community')
     expect(tree.getByTestId(testIdWithKey('PersonaAgentNotice'))).toHaveTextContent(/VtaLink\.PersonaAgentRefusedBody/)
     const navigation = useNavigation() as unknown as { navigate: jest.Mock }
     navigation.navigate.mockClear()
@@ -184,7 +184,7 @@ describe('the community screen, when its identity cannot sign in because of its 
   })
 
   it('says nothing while it signs in', () => {
-    communityTarget.publishedName(communityDid, 'Keyring Lab Community')
+    communityTarget.publishedName(communityDid, 'OpenVTI Client Lab Community')
     const tree = show()
     expect(tree.getByTestId(testIdWithKey('CommunityName'))).toBeTruthy()
     expect(tree.queryByTestId(testIdWithKey('PersonaAgentNotice'))).toBeNull()

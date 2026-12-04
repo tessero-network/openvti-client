@@ -5,7 +5,7 @@
  * "added" card's Keep (238) and the chips' Add — one function per step, for
  * run-vta-link.js and the legs that link a phone before their own rows.
  *
- * The model is lib/keyringRoles.js (KEYRING_ROLES.md): each step does ONE
+ * The model is lib/openvtiClientRoles.js (OPENVTI_CLIENT_ROLES.md): each step does ONE
  * thing on the phone it is given, asserts the screen it ends on by the id that
  * screen carries (VtaLinkIds and its neighbours in bifold's manifest,
  * lib/testids.json), and returns a record. A step that fails throws a
@@ -30,7 +30,7 @@
  *
  * Every driver call goes through `io`, so a unit test hands in a fake
  * (link.test.mjs); `opts.log` (or E2E_STEP_LOG) appends each record as one
- * JSON line, as keyringRoles does.
+ * JSON line, as openvtiClientRoles does.
  */
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
@@ -485,7 +485,7 @@ export function createLinkPage(d, { io = defaultIo, log } = {}) {
      * `retryNoAnswer`: the second tap a person makes after "didn't answer"
      * (VtaLinkNoAnswer) — on a slow link the agent's answer can land after the
      * phone gave up, and the next "I've been added" settles on it rather than
-     * start over (keyring-bifold#113). Once.
+     * start over (openvti-client-bifold#113). Once.
      */
     awaitNotYet: ({ timeoutMs = 60000, retryNoAnswer = false } = {}) =>
       step("awaitNotYet", async () => {
@@ -784,7 +784,7 @@ export function createLinkPage(d, { io = defaultIo, log } = {}) {
      * (React Native clips off-screen views: a Pixel 6 profile, RC gate
      * 2026-09-25), so with neither toggle in the tree the content is swiped up
      * mid-screen before the next look. Where the admin adds the code must be in
-     * view before the code is asked for (keyring-bifold#107: VtaLinkGiveKeyHow).
+     * view before the code is asked for (openvti-client-bifold#107: VtaLinkGiveKeyHow).
      */
     showTheCode: () =>
       step("showTheCode", async () => {
@@ -806,7 +806,7 @@ export function createLinkPage(d, { io = defaultIo, log } = {}) {
               }
               io.log("[e2e] give-key: how the admin adds it is in view before the code");
             }
-            // Below the fold since the admin's steps are shown (keyring-bifold#107): a tap on an off-screen toggle
+            // Below the fold since the admin's steps are shown (openvti-client-bifold#107): a tap on an off-screen toggle
             // does nothing, and a sliver of it counts as "displayed" on Android (7 px at the scroll view's edge,
             // 220 gate), so first scroll the content to its end with one short swipe mid-screen, then find it.
             await swipeUpMidScreen();

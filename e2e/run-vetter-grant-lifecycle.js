@@ -41,7 +41,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createSession, ensureAppium, screenshot, dumpSource, sleep, waitForTestId, byTestId, scrollToTestId, deviceTag } from "./lib/driver.js";
-import { tapCardVettingDoor } from "./lib/keyringRoles.js";
+import { tapCardVettingDoor } from "./lib/openvtiClientRoles.js";
 import { androidCaps, iosCaps } from "./lib/config.js";
 import { unlockIfLocked, dismissTourIfPresent } from "./lib/flows.js";
 import { printSuccess, printFailure } from "./lib/banner.js";
@@ -94,7 +94,7 @@ const textOf = async (d, key) => (await byTestId(d, key).getAttribute(PLATFORM =
 // lapsed. A phone whose build names its agent (a debug build with
 // VTI_VTA_DID) lands on My Agent's panel, whose vetting card's badge reads
 // "You are the vetter" or "You are being vetted" and refreshes by itself.
-// (Until keyring-bifold's one-agent-screen change this read `AgentGetVetted`,
+// (Until openvti-client-bifold's one-agent-screen change this read `AgentGetVetted`,
 // an id that never existed, so the agent-home branch never ran.)
 async function toAgentHome(d) {
   await dismissTourIfPresent(d).catch(() => undefined);
@@ -178,7 +178,7 @@ async function expectSeat(d, step, want, { waitMs = 90000 } = {}) {
   if (!want(live) && process.env.STRICT_ARRIVAL === "1") throw new Error(`${step}: the seat did not move on the open screen: ${JSON.stringify(live)}`);
   // The way into Vetting on either surface: the panel's vetting card, the
   // agent home's "Continue your vetting" (an applicant) or its desk (a vetter;
-  // since keyring-bifold#162 on the community card, found by what it says).
+  // since openvti-client-bifold#162 on the community card, found by what it says).
   const intoVetting =
     (await byTestId(d, "MyAgentVettingRow").isExisting().catch(() => false)) ? "MyAgentVettingRow"
     : (await byTestId(d, "AgentContinueVetting").isExisting().catch(() => false)) ? "AgentContinueVetting"

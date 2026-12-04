@@ -10,7 +10,7 @@
  *
  * The probe's rule names this phone's own approver set (approvalRules.ts phoneSetName, withPhoneRule), and it is
  * offered only while no other rule names that task (ApprovalsView.canTest), so the request reaches this phone alone,
- * never a trusted approver: keyring-trusted-approvers rules never cover contexts/create (trustedApprovers.ts).
+ * never a trusted approver: openvti-client-trusted-approvers rules never cover contexts/create (trustedApprovers.ts).
  *
  * @module trust-tasks/screens/approverEnforcementCheck
  */
@@ -45,11 +45,11 @@ export const forgetEnforcementChecks = () => lastByAgent.clear()
 
 /**
  * The test rule's set holds this phone alone: exactly one member, and that member is this phone's manager DID. The
- * rule is found by its set's name (approvalRules.ts phoneSetName, `keyring-phone:<managerDid>`), but the name is not
+ * rule is found by its set's name (approvalRules.ts phoneSetName, `openvti-client-phone:<managerDid>`), but the name is not
  * taken as the identity: a set edited elsewhere could hold others, whom the test request would then ask too, and the
  * check must hold on its own, not only because canTest ran first. No managerDid known: false.
  */
-const PHONE_SET = 'keyring-phone:'
+const PHONE_SET = 'openvti-client-phone:'
 export function onlyThisPhone(
   model: { rules: { taskType: string; approverSet?: string }[]; sets: Record<string, string[]> },
   managerDid: string | undefined

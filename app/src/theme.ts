@@ -1,4 +1,4 @@
-import { KeyRingTheme } from '@keyring-theme/theme'
+import { OpenVTIClientTheme } from '@openvti-client-theme/theme'
 import { ITheme } from '@bifold/core'
 
-export const themes: ITheme[] = [KeyRingTheme]
+export const themes: ITheme[] = [OpenVTIClientTheme]

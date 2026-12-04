@@ -34,7 +34,7 @@ import {
 import { phoneCodesOn } from '../identity/phoneCodesOn'
 
 /** genericRecords recordType of this phone's holder identity (one record, made once, extended, never deleted). */
-export const HOLDER_IDENTITY = 'keyring.sedi-holder-identity'
+export const HOLDER_IDENTITY = 'openvti-client.sedi-holder-identity'
 
 /** The parts of the agent the controller uses: its records and its key store. */
 export type ControllerAgent = Pick<Agent, 'genericRecords' | 'kms'>

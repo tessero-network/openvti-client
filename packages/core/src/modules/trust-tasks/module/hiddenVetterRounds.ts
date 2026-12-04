@@ -41,7 +41,7 @@ import { VtiRefusal, vtiAgent } from './vtiAgent'
 export const nowMs = () => Date.now()
 export const nowIso = () => new Date(nowMs()).toISOString()
 
-const RECORD_TYPE = 'keyring/hidden-vetter'
+const RECORD_TYPE = 'openvti-client/hidden-vetter'
 const KIND = 'standing'
 
 /**
@@ -80,7 +80,7 @@ export function publishedOf(criterion: VtiCriterion): PublishedConfig | undefine
 /** A connected client for this phone's own agent, or a coded refusal. */
 export async function connectedVetterClient(agent: Agent): Promise<VtaClient> {
   const vtaDid = vtaAgent.agentAddress()
-  if (!vtaDid) throw Object.assign(new Error('no agent linked'), { code: 'keyring/hidden-vetter:noAgent' })
+  if (!vtaDid) throw Object.assign(new Error('no agent linked'), { code: 'openvti-client/hidden-vetter:noAgent' })
   const client = vtaAgent.client(agent, vtaDid)
   await client.connect()
   return client
@@ -119,7 +119,8 @@ const TASK_ERROR = 'https://trusttasks.org/spec/trust-task-error/'
  */
 async function askCommunity<T>(communityDid: string, type: string, payload: Record<string, unknown>): Promise<T> {
   const answer = await vtiAgent.ask(communityDid, type, payload)
-  if (!answer) throw Object.assign(new Error(`${type} went unanswered`), { code: 'keyring/hidden-vetter:noAnswer' })
+  if (!answer)
+    throw Object.assign(new Error(`${type} went unanswered`), { code: 'openvti-client/hidden-vetter:noAnswer' })
   const body = answer?.body as { type?: unknown; payload?: unknown } | undefined
   const answered = String(body?.type ?? answer?.type ?? '')
   if (answered.startsWith(TASK_ERROR) || answered.includes('trust-task-error')) {
@@ -211,7 +212,9 @@ export function nextTickOpensAt(parameters: PublishedConfig, now: number): strin
 function signerDid(persona: Pick<VtiPersona, 'did'>): string {
   const did = vtiAgent.did
   if (!did || did !== persona.did)
-    throw Object.assign(new Error('not signed in to the community'), { code: 'keyring/hidden-vetter:noIdentity' })
+    throw Object.assign(new Error('not signed in to the community'), {
+      code: 'openvti-client/hidden-vetter:noIdentity',
+    })
   return did
 }
 
@@ -222,7 +225,8 @@ async function vetterPersona(agent: Agent, communityDid: string): Promise<VtiPer
   return persona
 }
 
-const noPersona = (message: string) => Object.assign(new Error(message), { code: 'keyring/hidden-vetter:noPersona' })
+const noPersona = (message: string) =>
+  Object.assign(new Error(message), { code: 'openvti-client/hidden-vetter:noPersona' })
 
 /** The persona each community's rounds are held as now, and how many holds share it. */
 const heldVetters = new Map<string, { persona: VtiPersona; holds: number }>()
@@ -289,7 +293,7 @@ const memberMismatch = (bound: string) =>
     new Error(
       'this agent was enrolled for private vetting in this community under another identity, which cannot be changed'
     ),
-    { code: 'keyring/hidden-vetter:memberMismatch', bound }
+    { code: 'openvti-client/hidden-vetter:memberMismatch', bound }
   )
 
 /**
@@ -357,7 +361,7 @@ export async function isEnrolled(agent: Agent, communityDid: string, criterion: 
 export async function enrolVetter(agent: Agent, communityDid: string, criterion: VtiCriterion): Promise<void> {
   const parameters = publishedOf(criterion)
   if (!parameters)
-    throw Object.assign(new Error('not a hidden criterion'), { code: 'keyring/hidden-vetter:noParameters' })
+    throw Object.assign(new Error('not a hidden criterion'), { code: 'openvti-client/hidden-vetter:noParameters' })
   const label = parameters.vetterLabels[0]
   if (!label) throw Object.assign(new Error('no vetter label published'), { code: PCS_VETTER_ERROR.rootLabelNotLive })
 
@@ -415,7 +419,7 @@ export async function drawVetterTokens(
 ): Promise<{ drawn: number }> {
   const parameters = publishedOf(criterion)
   if (!parameters)
-    throw Object.assign(new Error('not a hidden criterion'), { code: 'keyring/hidden-vetter:noParameters' })
+    throw Object.assign(new Error('not a hidden criterion'), { code: 'openvti-client/hidden-vetter:noParameters' })
   const now = nowMs()
   const month = monthLabelAt(parameters.tokenLabels ?? [], now)
   if (!month || month.stale) {

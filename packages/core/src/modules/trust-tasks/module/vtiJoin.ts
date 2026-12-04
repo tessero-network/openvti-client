@@ -260,7 +260,7 @@ export function membershipFromVerdict(
  * - `pending` (the community owes the decision), `deferred` (it waits on the
  *   applicant, and says for what), `rejected` (with its code and words),
  *   `withdrawn`.
- * - `left`: the member left the community on this phone (keyring-bifold, Leave).
+ * - `left`: the member left the community on this phone (openvti-client-bifold, Leave).
  * - `none`: nothing sent, nothing held.
  *
  * While a request is open it is polled with the community's status task —

@@ -33,7 +33,7 @@ const communityDid = 'did:webvh:QmCommunity:vtc.example.org'
 const personaDid = 'did:webvh:QmPersona:vta.example.org:p'
 const records: Rec[] = [
   {
-    tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
     content: {
       communityDid,
       vtaDid: 'did:webvh:example:vta',
@@ -45,7 +45,7 @@ const records: Rec[] = [
     },
   },
   {
-    tags: { recordType: 'keyring/vti-community', kind: 'membership', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: communityDid },
     content: { communityDid, personaDid, role: 'member', vmc: {}, grantedAt: '2026-09-22T00:00:00Z', via: 'vetting' },
   },
 ]

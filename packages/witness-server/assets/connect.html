@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Keyring – Connect to Witness</title>
+  <title>OpenVTI Client – Connect to Witness</title>
   <meta property="og:title" content="Connect to Witness" />
-  <meta property="og:description" content="Tap to connect to a witness server with the Keyring app." />
+  <meta property="og:description" content="Tap to connect to a witness server with the OpenVTI Client app." />
   <meta property="og:image" content="/logo.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Connect to Witness" />
-  <meta name="twitter:description" content="Tap to connect to a witness server with the Keyring app." />
+  <meta name="twitter:description" content="Tap to connect to a witness server with the OpenVTI Client app." />
   <meta name="twitter:image" content="/logo.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -61,7 +61,7 @@
     <h1>Connect to Witness</h1>
     <p>
       This link connects you to a witness server for verified credential exchanges.
-      Install the Keyring app to proceed.
+      Install the OpenVTI Client app to proceed.
     </p>
     <div class="store-links">
       <a href="https://testflight.apple.com/join/UumVZn6g">
@@ -81,7 +81,7 @@
       var fallback = document.getElementById('fallback');
       var link = document.getElementById('open-link');
       fallback.style.display = '';
-      link.href = 'keyring://connect' + params;
+      link.href = 'openvti://connect' + params;
     }
   </script>
 </body>

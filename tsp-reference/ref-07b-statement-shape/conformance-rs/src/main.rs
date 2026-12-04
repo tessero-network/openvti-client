@@ -1,7 +1,7 @@
-//! Feed Keyring's real VWC artifacts to the DTG reference implementation
+//! Feed OpenVTI Client's real VWC artifacts to the DTG reference implementation
 //! (`dtg-credentials`, Glenn Gore / OpenVTC) and report what it makes of them.
 //!
-//! Cross-implementation conformance: Keyring hand-rolls its DTG credential
+//! Cross-implementation conformance: OpenVTI Client hand-rolls its DTG credential
 //! shapes on top of credo-ts; the Rust crate is the catalogue the VTC mints
 //! from. If the two disagree about a wire shape, one of them is wrong, and it
 //! is worth knowing which before arguing about a new credential type.

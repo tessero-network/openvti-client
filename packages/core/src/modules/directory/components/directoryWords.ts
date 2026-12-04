@@ -27,7 +27,7 @@ export function directoryStatusText(t: TFunction, status: OperationStatus, commu
 export const directoryRetryable = (status: OperationStatus): boolean =>
   status.reason === 'communityUnreachable' || status.reason === 'keysNotHeld'
 
-/** Who sees a value, in the existing disclosure words ("all members of Keyring Lab"). */
+/** Who sees a value, in the existing disclosure words ("all members of OpenVTI Client Lab"). */
 export function audienceText(t: TFunction, audience: DirectoryAudience, community: string): string {
   return t(`Directory.Audience.${audience}`, { community, interpolation: { escapeValue: false } }) as string
 }
@@ -64,7 +64,7 @@ const ROLE_KEY: Record<string, string> = {
   vetter: 'Community.RoleVetter',
 }
 
-/** A member's role: Keyring's word for the roles it knows, else the community's own word. */
+/** A member's role: OpenVTI Client's word for the roles it knows, else the community's own word. */
 export function memberRoleText(t: TFunction, role: string | undefined): string | undefined {
   if (!role) return undefined
   const key = ROLE_KEY[role.toLowerCase()]

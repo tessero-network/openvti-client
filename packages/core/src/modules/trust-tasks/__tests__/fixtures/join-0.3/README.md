@@ -1,6 +1,6 @@
 # Join 0.3 fixtures
 
-Not written by Keyring, so the tests do not agree with themselves:
+Not written by OpenVTI Client, so the tests do not agree with themselves:
 
 - `manifest-response-examples.json` — the response examples of
   `specs/vtc/join-requests/manifest/0.3/spec.md`, each with its section title.

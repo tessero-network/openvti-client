@@ -2,11 +2,11 @@
 import { Screens } from '../../../types/navigators'
 import { setSharedConnectEnabled } from '../module/sharedConnectFlag'
 import {
-  keyringAgentLinkKind,
+  openvtiClientAgentLinkKind,
   linkForLog,
   MY_AGENT_SCREEN,
   myAgentLinkParams,
-  routeKeyringAgentLink,
+  routeOpenVTIClientAgentLink,
 } from '../module/vtiLinks'
 
 import { sharedConnectLink } from './fixtures/sharedConnectFixtures'
@@ -19,13 +19,13 @@ afterEach(() => setSharedConnectEnabled(false))
 
 describe('a shared-connect link', () => {
   it('is a trigger link either way', () => {
-    expect(keyringAgentLinkKind(live())).toBe('triggerLink')
+    expect(openvtiClientAgentLinkKind(live())).toBe('triggerLink')
   })
 
   it('is answered "needs a newer version" with the flag off, and nothing is navigated or resolved', async () => {
     const navigate = jest.fn()
     const resolve = jest.fn()
-    await expect(routeKeyringAgentLink(live(), { dids: { resolve } } as never, navigate)).rejects.toMatchObject({
+    await expect(routeOpenVTIClientAgentLink(live(), { dids: { resolve } } as never, navigate)).rejects.toMatchObject({
       messageKey: 'Scan.TriggerLinkUpdate',
     })
     expect(navigate).not.toHaveBeenCalled()
@@ -39,7 +39,7 @@ describe('a shared-connect link', () => {
       const link = live()
       const navigate = jest.fn()
       const resolve = jest.fn()
-      await routeKeyringAgentLink(`  ${link}\n`, { dids: { resolve } } as never, navigate)
+      await routeOpenVTIClientAgentLink(`  ${link}\n`, { dids: { resolve } } as never, navigate)
       expect(navigate).toHaveBeenCalledWith({ screen: 'SharedConnect', link, scanId: expect.any(String) })
       const [destination] = navigate.mock.calls[0]
       expect(MY_AGENT_SCREEN.SharedConnect).toBe(Screens.SharedConnect)
@@ -68,7 +68,7 @@ describe('a shared-connect link', () => {
       ],
     ])('says why for %s, and navigates nowhere', async (_, link, messageKey) => {
       const navigate = jest.fn()
-      await expect(routeKeyringAgentLink(link, {} as never, navigate)).rejects.toMatchObject({ messageKey })
+      await expect(routeOpenVTIClientAgentLink(link, {} as never, navigate)).rejects.toMatchObject({ messageKey })
       expect(navigate).not.toHaveBeenCalled()
     })
   })
@@ -89,6 +89,6 @@ describe('the deep-link log line (WP12)', () => {
 
   it('leaves any other link as it was', () => {
     expect(linkForLog('https://example.org/oob?c_i=abc')).toBe('https://example.org/oob?c_i=abc')
-    expect(linkForLog('keyring://messages')).toBe('keyring://messages')
+    expect(linkForLog('openvti://messages')).toBe('openvti://messages')
   })
 })

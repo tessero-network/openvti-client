@@ -66,7 +66,7 @@ export const MOCKUPS: Mockup[] = [
       s.secondaryButton('Cancel', b + 12)
       s.tabBar('myAgent')
     },
-    notes: ['The number field, empty. Keyring never shows the number: only the terminal does, so there is nothing to compare.', 'Four digit cells, numeric keypad, labelled "Number from your terminal"; each digit is announced as it is typed.', 'One attempt per pairing. 120 seconds from the scan to the approval (§3.2).'],
+    notes: ['The number field, empty. OpenVTI Client never shows the number: only the terminal does, so there is nothing to compare.', 'Four digit cells, numeric keypad, labelled "Number from your terminal"; each digit is announced as it is typed.', 'One attempt per pairing. 120 seconds from the scan to the approval (§3.2).'],
   },
   {
     file: '04-connect-wrong-number.svg',
@@ -165,7 +165,7 @@ export const MOCKUPS: Mockup[] = [
       s.tabBar('contacts')
     },
     omits: { primary: 'the Contacts list has no main action; tapping a row opens the contact’s details, for an agent its details screen (11).' },
-    notes: ['The agent row comes from Keyring’s own agent records, sorted among the people. Its own card: the mark "AI agent", "Your AI agent" in place of badges, no photo, a dashed edge (drawn solid here) (§3.14).', 'Sample names; "AI" marks the card.'],
+    notes: ['The agent row comes from OpenVTI Client’s own agent records, sorted among the people. Its own card: the mark "AI agent", "Your AI agent" in place of badges, no photo, a dashed edge (drawn solid here) (§3.14).', 'Sample names; "AI" marks the card.'],
   },
   {
     file: '10-messages-agent-row.svg',
@@ -276,11 +276,11 @@ export const MOCKUPS: Mockup[] = [
       s.tabBar('messages')
       let y = s.heading('Agents', TOP)
       y = s.layerRow('Notes helper', y + 4, { muted: 'AI agent. Belongs to Ada. @notes-helper-7f3k' })
-      y = s.label("Agents Keyring connected for you. Other people's agents are not listed here.", y + 4) + 20
+      y = s.label("Agents OpenVTI Client connected for you. Other people's agents are not listed here.", y + 4) + 20
       s.placeholder(y, [CONTENT_W * 0.5, CONTENT_W * 0.7, CONTENT_W * 0.6])
     },
     omits: { primary: 'the member list has no main action; tapping a row opens the agent sheet.' },
-    notes: ['The Members tab with a new section above the community’s list (the grey bars, or its "unavailable" notice); the section shows either way, from Keyring’s own records.', 'Tapping the row opens the agent sheet (07). Sample names.', ROOMS_FROM_MESSAGES],
+    notes: ['The Members tab with a new section above the community’s list (the grey bars, or its "unavailable" notice); the section shows either way, from OpenVTI Client’s own records.', 'Tapping the row opens the agent sheet (07). Sample names.', ROOMS_FROM_MESSAGES],
   },
   {
     file: '17-revoke.svg',
@@ -296,7 +296,7 @@ export const MOCKUPS: Mockup[] = [
         return sheet.secondaryButton('Keep', yy)
       })
     },
-    notes: ['From the details (11). Never says "instant". If the VTA cannot be reached the agent stays connected and Keyring says so.', '"Also delete what it remembered" is the P2 row (7.18); never "no trace". P0 has no rooms: the body reads "It loses access to your memory. Past messages stay."'],
+    notes: ['From the details (11). Never says "instant". If the VTA cannot be reached the agent stays connected and OpenVTI Client says so.', '"Also delete what it remembered" is the P2 row (7.18); never "no trace". P0 has no rooms: the body reads "It loses access to your memory. Past messages stay."'],
   },
   {
     file: '18-pairing-expired.svg',
@@ -350,7 +350,7 @@ export const MOCKUPS: Mockup[] = [
         return sheet.secondaryButton('Keep', yy)
       })
     },
-    notes: ['P1, with the memory-management screen. The count (214 is a sample) is Keyring’s own: the VTA’s delete warning does not count memory items, so a memory holding only items would delete without asking (§3.15).', 'The agents bound to it are named. Keyring sends the delete with `force` only after this sheet. The copy says "destroys", never "no trace".'],
+    notes: ['P1, with the memory-management screen. The count (214 is a sample) is OpenVTI Client’s own: the VTA’s delete warning does not count memory items, so a memory holding only items would delete without asking (§3.15).', 'The agents bound to it are named. OpenVTI Client sends the delete with `force` only after this sheet. The copy says "destroys", never "no trace".'],
   },
   {
     file: '22-memory-drift.svg',
@@ -376,7 +376,7 @@ export const MOCKUPS: Mockup[] = [
       s.primaryButton('Close', BOTTOM)
       s.tabBar('myAgent')
     },
-    notes: ['Shown when `auth/whoami` at connect time says the session is not an unrestricted administrator. Keyring assumes it always is (§1.5); this is that assumption being enforced, not a degraded mode: nothing is created and no other role is tried.', 'Step 0.1(p) confirms the assumption live; a scoped phone reopens D32.'],
+    notes: ['Shown when `auth/whoami` at connect time says the session is not an unrestricted administrator. OpenVTI Client assumes it always is (§1.5); this is that assumption being enforced, not a degraded mode: nothing is created and no other role is tried.', 'Step 0.1(p) confirms the assumption live; a scoped phone reopens D32.'],
   },
   {
     file: '24-give-credential.svg',
@@ -421,7 +421,7 @@ export const MOCKUPS: Mockup[] = [
       s.tabBar('myAgent')
     },
     omits: { primary: 'the list has no main action; a row opens the credential’s details.' },
-    notes: ['P1. Keyring reconciles at app start and when the details open: a revoked or expired credential’s item is deleted or marked and the agent is told in chat. Not atomic.', 'Samples. Listed by name, never by the memory’s id.'],
+    notes: ['P1. OpenVTI Client reconciles at app start and when the details open: a revoked or expired credential’s item is deleted or marked and the agent is told in chat. Not atomic.', 'Samples. Listed by name, never by the memory’s id.'],
   },
   {
     file: '27-room-join-code.svg',
@@ -429,7 +429,7 @@ export const MOCKUPS: Mockup[] = [
     draw: (s) => {
       s.header(undefined, { placeholder: ROOM_TITLE, assumed: NO_ROOM_TITLE })
       let y = s.heading('Invite to "Campus notes"', TOP)
-      y = s.body('Ask them to scan this code in Keyring. It works once, for 5 minutes.', y + 4) + 10
+      y = s.body('Ask them to scan this code in OpenVTI Client. It works once, for 5 minutes.', y + 4) + 10
       s.placeholder(y, [CONTENT_W * 0.8, CONTENT_W * 0.8, CONTENT_W * 0.8, CONTENT_W * 0.8])
       s.primaryButton('Cancel', BOTTOM)
       s.tabBar('messages')

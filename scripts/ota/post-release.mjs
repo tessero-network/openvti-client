@@ -378,7 +378,7 @@ export async function postRelease({ publishRun, repo, gh = realGh, isAncestor = 
   // the widen instead of an hour; build afresh only when there's no such run.
   const reusableBuilds = () => {
     const sha8 = run.head_sha.slice(0, 8)
-    const wanted = [new RegExp(`^keyring-ios-sim-${sha8}-bf[0-9a-f]+$`), new RegExp(`^keyring-android-${sha8}-bf[0-9a-f]+$`)]
+    const wanted = [new RegExp(`^openvti-client-ios-sim-${sha8}-bf[0-9a-f]+$`), new RegExp(`^openvti-client-android-${sha8}-bf[0-9a-f]+$`)]
     try {
       const runs = api(`repos/${repo}/actions/workflows/test-builds.yml/runs?head_sha=${run.head_sha}&status=success&per_page=20`)
         .workflow_runs.filter((r) => r.head_sha === run.head_sha && r.conclusion === 'success')

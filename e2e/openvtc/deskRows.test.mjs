@@ -57,7 +57,7 @@ test('a short desk with the row on screen needs no key', async () => {
 /** The desk's three views on ←/→, either wrapping round or stopping at the ends, starting on `start`. */
 function fakeViews(start, { wraps }) {
   const views = ['Requests', 'Tickets', 'Issued'];
-  const body = { Requests: '  did:webvh:Qm1:dids.ic3.dev:old-1  statement signed', Tickets: '▸ 3CXB-P14R  Keyring Lab Community  1 left, until 2026-10-17', Issued: '  did:webvh:Qm1  signed 2026-10-14' };
+  const body = { Requests: '  did:webvh:Qm1:dids.ic3.dev:old-1  statement signed', Tickets: '▸ 3CXB-P14R  OpenVTI Client Lab Community  1 left, until 2026-10-17', Issued: '  did:webvh:Qm1  signed 2026-10-14' };
   return {
     at: views.indexOf(start), presses: [],
     screen() { return `│║   Requests (30)  Tickets (4)  Issued (27)    ←/→\n│║${body[views[this.at]]}`; },

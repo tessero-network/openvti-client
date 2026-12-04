@@ -80,12 +80,12 @@
     ]
   },
   {
-    "name": "what Keyring's screen writes: this phone approves creating a context",
+    "name": "what OpenVTI Client's screen writes: this phone approves creating a context",
     "rules": [
       {
         "taskType": "https://trusttasks.org/spec/vta/contexts/create/1.0",
         "requires": "consent",
-        "approverSet": "keyring-this-phone",
+        "approverSet": "openvti-client-this-phone",
         "minApprovals": 1,
         "excludeRequester": false
       }

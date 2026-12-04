@@ -1,6 +1,6 @@
 /**
  * A post that cannot go however often it is sent again: refused on this phone for a reason that will not pass (no
- * right to write, a kind of room Keyring does not write to yet), or refused by the agent or the room's host as not
+ * right to write, a kind of room OpenVTI Client does not write to yet), or refused by the agent or the room's host as not
  * worth retrying. Its bubble and notice say why, and offer no "Tap to try again": a tester tapped one for an hour on
  * 277.8, each tap refused the same way (11-03).
  *

@@ -1,9 +1,9 @@
 /**
  * The app's testID handles for a device row and a community card, computed
- * here as the app computes them (keyring-bifold screens/testIdKey.ts), and
+ * here as the app computes them (openvti-client-bifold screens/testIdKey.ts), and
  * which of a card's buttons leads into Vetting.
  *
- * Since keyring-bifold#160 a handle is a hash of the whole DID: the last 8
+ * Since openvti-client-bifold#160 a handle is a hash of the whole DID: the last 8
  * characters it used before are the same for two did:peer:2 keys on one
  * mediator. A runner may meet either build, so it looks for both handles
  * (`deviceKeys`, `communityCardKeys`), the current one first.
@@ -44,7 +44,7 @@ export const communityCardKeys = (did) => [communityCardKey(did), did.slice(-8)]
 /**
  * What a community card's one button says when it leads into Vetting: "Open
  * the vetting desk" for a vetter (the vetter card's own "Vet others" is gone
- * since keyring-bifold#162) or "Continue your vetting" for an applicant. An
+ * since openvti-client-bifold#162) or "Continue your vetting" for an applicant. An
  * invitation's "Accept" leads elsewhere.
  */
 export const VETTING_DOOR_WORDS = /vetting desk|continue your vetting/i;

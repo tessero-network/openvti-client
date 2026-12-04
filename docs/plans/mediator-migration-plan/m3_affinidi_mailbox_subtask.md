@@ -1,4 +1,4 @@
-# M3: Keyring's own Affinidi mediator as the phones' wallet mailbox — subtask plan
+# M3: OpenVTI Client's own Affinidi mediator as the phones' wallet mailbox — subtask plan
 
 *Parent: the mediator migration plan, `docs/plans/mediator-migration-plan.md` on branch
 `docs/mediator-migration-plan` at `8a75531b` (not yet on `main`); this document owns its M3 row and the M3a/M3b
@@ -11,7 +11,7 @@ wallet mailbox design this hosts).*
 
 **Evidence labels:** **READ** = seen in source at the stated commit; **MEASURED** = run in the local lab;
 **INFERRED** = reasoning. Infra read at `keyring-push-gateway-infra` `1da3f82ed5f7`; the mediator's deploy files
-(Dockerfile, `mediator.toml`, compose, Caddyfile) at the wallet repo's `deploy/keyring-messaging/` as pinned by the
+(Dockerfile, `mediator.toml`, compose, Caddyfile) at the wallet repo's `deploy/openvti-client-messaging/` as pinned by the
 infra's `package_ref` `064c7b95` (identical to wallet `main` there); the mediator at `affinidi-tdk-rs` `55580615`
 (deployed, v0.33.1) and `c0a69f1e` (2026-10-03, the last commit before the mediator moved to its own repository).
 
@@ -19,7 +19,7 @@ infra's `package_ref` `064c7b95` (identical to wallet `main` there); the mediato
 
 A phone opens one wallet mailbox (bifold `walletMailbox.ts`): a `did:peer:2` that signs in at an Affinidi mediator
 over ATM, holds one Pickup 3.0 live socket, and receives every v2 contact's mail through it. M3 is that mediator,
-run by Keyring on its managed infrastructure, open to phones, with a wake path, monitoring and backups. The app side
+run by OpenVTI Client on its managed infrastructure, open to phones, with a wake path, monitoring and backups. The app side
 already exists and is off: it opens the mailbox only with the Developer "DIDComm v2 mailbox" switch on and
 `MAILBOX_MEDIATOR_DID` set, and that value is blank in every build (wallet #955). M3 ends when testers can turn the
 switch on against it (S7). M3d (transport order and large frames) is S8 here and gates M4, not S7.
@@ -32,7 +32,7 @@ acceptance check) stays with the parent plan's M3c row; this document does not p
 
 - **One Affinidi mediator, the push gateway's.** VM `kpush-gateway` (e2-small, 2 GB) runs the gateway, the mediator,
   Redis and Caddy together (`infra/environments/prod/compute.tf:161-245`). Image built in CI from `affinidi-tdk-rs`
-  at `55580615` with `--features tsp,secrets-aws` on top of the defaults (`deploy/keyring-messaging/mediator/Dockerfile:28-49`),
+  at `55580615` with `--features tsp,secrets-aws` on top of the defaults (`deploy/openvti-client-messaging/mediator/Dockerfile:28-49`),
   pushed by an operator, pulled by commit tag.
 - **Closed to phones by design.** `mediator_acl_mode = "explicit_allow"`: only DIDs with an account may sign in, and
   only the admin creates accounts; the gateway's is the only one (`mediator/mediator.toml:22-25,91-92`). Caddy answers
@@ -63,7 +63,7 @@ choice, from the servers already in use; the mediator's identity follows from it
 ### 3.2 The image
 
 Built the way the gateway's is (an image pushed by an operator, pulled by commit tag), from the wallet repository's
-`deploy/keyring-messaging/mailbox/Dockerfile`:
+`deploy/openvti-client-messaging/mailbox/Dockerfile`:
 
 - **`affinidi/affinidi-messaging-mediator` v0.53.0** (`f6ed8159`), the mediator's own repository since it left
   `affinidi-tdk-rs` (its #949, 2026-10-14; the `affinidi-tdk-rs` pin no longer holds the mediator). It carries the

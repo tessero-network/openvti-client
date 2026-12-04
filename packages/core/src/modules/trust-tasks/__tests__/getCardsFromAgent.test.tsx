@@ -482,9 +482,11 @@ describe('the Manage row', () => {
     })
 
     it('the same, under a grant limited to some contexts: it names them, a nested one as it is', async () => {
-      const tree = await tapWith(found([], { otherIdentities: 0, visibleContexts: ['keyring', 'openvtc-alice/alice'] }))
+      const tree = await tapWith(
+        found([], { otherIdentities: 0, visibleContexts: ['openvti-client', 'openvtc-alice/alice'] })
+      )
       expect(why(tree)).toHaveTextContent(
-        /^VtaLink\.CommunitiesNoneSeenScoped\(contexts=keyring, openvtc-alice\/alice,/
+        /^VtaLink\.CommunitiesNoneSeenScoped\(contexts=openvti-client, openvtc-alice\/alice,/
       )
     })
 

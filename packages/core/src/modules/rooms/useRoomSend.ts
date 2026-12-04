@@ -1,6 +1,6 @@
 /**
  * Posting to a room (rooms member sprint, S4): what the composer sends, and the posts still on their way. A post is
- * a keyring.chat/1 message, written through the member's agent in the service's two steps: `prepareWrite` names
+ * a openvti-client.chat/1 message, written through the member's agent in the service's two steps: `prepareWrite` names
  * exactly what will be written, `confirmWrite` writes it. The room's header has already named who the member posts
  * as, so a post goes out on Send, with no sheet in between.
  *
@@ -33,7 +33,7 @@ import { permanentRefusal, type PostRefusal } from './postRefusal'
 import { holdRoomFileTransfer, removeRoomFileCopy } from './real/files/tempCopies'
 import type { RoomsAttachment, RoomsService, RoomsTransferProgress } from './types'
 
-/** The longest post, in characters: the chat's own limit (keyring.chat/1), within the sprint's 16 KiB cap. */
+/** The longest post, in characters: the chat's own limit (openvti-client.chat/1), within the sprint's 16 KiB cap. */
 export const MAX_POST_LENGTH = MAX_TEXT_LENGTH
 
 /** A post failed while its room was not on screen: the notice says so, and can send it again. */
@@ -293,7 +293,7 @@ export function useRoomSend(
         localId,
         text: trimmed,
         // The words are the record's body as they were typed: the room schema's text, which every member's client
-        // shows (the community's web page, the browser wallet, pnm). Posts were a keyring.chat/1 message, which those
+        // shows (the community's web page, the browser wallet, pnm). Posts were a openvti-client.chat/1 message, which those
         // showed as raw JSON (277.7, IN-447); they still read here (`chatMessageText`). A file with no words is a
         // record with an empty body, and the record's own file details are what the room shows.
         body: trimmed,

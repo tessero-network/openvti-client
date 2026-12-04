@@ -1,8 +1,8 @@
-# ref-03c — the noble HPKE backend inside the real Keyring app
+# ref-03c — the noble HPKE backend inside the real OpenVTI Client app
 
 **Question this rung answers:** ref-03b proved byte-identity on the Hermes VM
 binary with the RN Babel transform applied by hand — but does the noble HPKE
-backend produce the same bytes inside the **actual Keyring app**, built by
+backend produce the same bytes inside the **actual OpenVTI Client app**, built by
 Xcode, bundled by Metro, launched on an iOS simulator, with all of the app's
 own polyfills loaded?
 
@@ -13,13 +13,13 @@ ref-03b's Node and bare-Hermes runs exactly:
 # transcript-sha256: c73ea5add50b0fc4d922e12db0de20021616e020b4f32761f66b1b598eec11e8
 ```
 
-Four runtimes, one hash: Node 20, bare Hermes VM (ref-03b), the Keyring app on
+Four runtimes, one hash: Node 20, bare Hermes VM (ref-03b), the OpenVTI Client app on
 the iOS simulator (this rung) — all matching the official CFRG RFC 9180 vector,
 which the WebCrypto path and Rust `affinidi-tsp` also match (ref-03).
 
 ## The bonus finding: our own app is the partial-subtle case
 
-The probe reports the runtime's WebCrypto surface. Inside Keyring:
+The probe reports the runtime's WebCrypto surface. Inside OpenVTI Client:
 
 ```
 # webcrypto surface: subtle=object digest=function importKey=undefined deriveBits=undefined
@@ -68,7 +68,7 @@ cd ../../app && yarn ios
 
 - Simulator, not a physical device — but engine identity is a JS-engine
   property, and the simulator runs the same Hermes build Metro targets on
-  device. (Hardware attestation is the only Keyring feature that genuinely
+  device. (Hardware attestation is the only OpenVTI Client feature that genuinely
   needs physical devices; HPKE math is not device-dependent.)
 - Deterministic keys only (see ref-03b): production randomness comes from
   `react-native-get-random-values`, which the app installs first thing.

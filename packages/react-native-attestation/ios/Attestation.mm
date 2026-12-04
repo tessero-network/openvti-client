@@ -14,7 +14,7 @@
 // Deliberate duplicate of the constant in LocalityPeripheral.swift (and of
 // AttestationModule.kt's, where it is the key's real auth window).
 static const NSTimeInterval kUserAuthReuseWindowSeconds = 300;
-static NSString *const kUserAuthDefaultsKey = @"org.keyring.userAuth.last";
+static NSString *const kUserAuthDefaultsKey = @"network.tessero.openvti.userAuth.last";
 
 static void recordUserAuth(NSString *authMode, NSString *authMethod) {
     NSDictionary *record = @{

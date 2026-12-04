@@ -182,7 +182,7 @@ describe('with sending off, the room is as before', () => {
     expect(s.sendRecord).not.toHaveBeenCalled()
   })
 
-  test('on, but a room Keyring does not write these to: Copy only, and no profile read', async () => {
+  test('on, but a room OpenVTI Client does not write these to: Copy only, and no profile read', async () => {
     const s = service([post('m1', 'Hi all')], { tier: 'private' })
     const tree = open(s)
     await longPress(tree, 'm1')

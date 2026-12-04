@@ -81,7 +81,7 @@ export const ROOMS_TASK = {
   keysSeal03: `${SPEC}rooms/keys/seal/0.3`,
   keysProfileRead: `${SPEC}rooms/keys/profile/read/0.1`,
   recordsPut: `${SPEC}rooms/records/put/0.1`,
-  // 0.1 with optional members: `blobs`, on a file's record, and an open room's provenance, which Keyring does not send. Completed only by
+  // 0.1 with optional members: `blobs`, on a file's record, and an open room's provenance, which OpenVTI Client does not send. Completed only by
   // `rooms/keys/act` from 0.8 (0.7's table added it); hosts from VTA 0.68 serve only 0.3, the lab's pin 0.1 and 0.3.
   recordsPut03: `${SPEC}rooms/records/put/0.3`,
   recordsCurate: `${SPEC}rooms/records/curate/0.1`,
@@ -420,7 +420,7 @@ export function refusalCode(error: unknown): string | undefined {
 }
 
 /**
- * The reason an agent gives for a record it could not open, when it is one Keyring knows.
+ * The reason an agent gives for a record it could not open, when it is one OpenVTI Client knows.
  *
  * A record read (`rooms/keys/read` 0.1 and 0.2, and each key of a batch) refuses one with `cannotOpen` and the reason
  * in `details.reason` (vta-service `room_read.rs`, since VTI #2231). `unknownEpoch` is `rooms/keys/open`'s and
@@ -816,7 +816,7 @@ function parseRecord(
   const cleartext = obj(p.cleartext)
   const raw =
     status === 'retracted' ? '' : plaintext ? decodeBase64Url(plaintext) : cleartext ? JSON.stringify(cleartext) : ''
-  // A record body is application-defined. Keyring's notes are `{ title, body }` JSON, and a sealed room's body is a
+  // A record body is application-defined. OpenVTI Client's notes are `{ title, body }` JSON, and a sealed room's body is a
   // signed SealedRecordBody with the same members. A file record has no `body`: its words are none, and its file is
   // the body's `file`, never the JSON shown as text (the 276 display bug).
   //

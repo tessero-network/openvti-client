@@ -264,7 +264,7 @@ describe('leaving the ballot', () => {
   })
 
   test('a refusal before anything is stored keeps the member on the ballot, said there (control)', async () => {
-    w.state.voteRefusal = 'keyring/agent:unreachable'
+    w.state.voteRefusal = 'openvti-client/agent:unreachable'
     const tree = await castOnBallot()
     await waitFor(() => expect(tree.getByTestId(id(PollsIds.castFailed))).toBeTruthy())
     expect(goBack()).not.toHaveBeenCalled()

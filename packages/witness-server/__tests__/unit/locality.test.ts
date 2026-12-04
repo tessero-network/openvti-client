@@ -297,7 +297,7 @@ describe('verifyTranscript — iOS App Attest transcripts', () => {
       ...overrides,
     }
     const authenticatorData = Buffer.alloc(37)
-    createHash('sha256').update('ABCDE12345.org.keyring.wallet', 'utf8').digest().copy(authenticatorData, 0)
+    createHash('sha256').update('ABCDE12345.network.tessero.openvti.wallet', 'utf8').digest().copy(authenticatorData, 0)
     authenticatorData.writeUInt32BE(3, 33)
     const clientDataHash = createHash('sha256').update(Buffer.from(bindingFor(base))).digest()
     const nonce = createHash('sha256').update(authenticatorData).update(clientDataHash).digest()

@@ -111,7 +111,7 @@ export const PINRules: PINValidationRules = {
   unacceptable_pin_list: ['123456', '111111', '000000', '123123'],
 }
 
-export const domain = 'https://wallet.asml.berkmancenter.org/invite'
+export const domain = 'https://invite.openvti.tessero.network/invite'
 
 export const tourMargin = 25
 

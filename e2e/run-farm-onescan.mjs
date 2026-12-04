@@ -17,7 +17,7 @@
  */
 import "./lib/cli-guard.js";
 import { ensureAppium, existsTestId, screenshot, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
-import { makeDriver, textOf } from "./lib/keyringRoles.js";
+import { makeDriver, textOf } from "./lib/openvtiClientRoles.js";
 import { completeOnboarding, pasteLinkFromHome } from "./lib/flows.js";
 import { answerOwnerCheck, readHomeName } from "./lib/pages/agents.js";
 import { createRows } from "./lib/rows.js";

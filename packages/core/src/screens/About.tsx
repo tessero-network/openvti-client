@@ -49,7 +49,7 @@ const About: React.FC = () => {
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.body}>
-          <Text style={styles.bold}>Keyring</Text> is an open-source digital wallet that gives you full control over
+          <Text style={styles.bold}>OpenVTI Client</Text> is an open-source digital wallet that gives you full control over
           your digital identity.
         </Text>
 
@@ -90,7 +90,7 @@ const About: React.FC = () => {
         </Text>
 
         <Text style={styles.body}>
-          Built with React Native for iOS and Android, Keyring is Apache 2.0 licensed open source software developed at
+          Built with React Native for iOS and Android, OpenVTI Client is Apache 2.0 licensed open source software developed at
           the{' '}
           <Text style={styles.link} onPress={() => openLink('https://asml.cyber.harvard.edu/')}>
             Applied Social Media Lab
@@ -119,9 +119,9 @@ const About: React.FC = () => {
           {'\u2022 '}
           <Text
             style={styles.link}
-            onPress={() => openLink('https://github.com/berkmancenter/keyring-wallet')}
+            onPress={() => openLink('https://github.com/tessero-network/openvti-client')}
           >
-            Keyring Wallet
+            OpenVTI Client Wallet
           </Text>
         </Text>
 
@@ -129,9 +129,9 @@ const About: React.FC = () => {
           {'\u2022 '}
           <Text
             style={styles.link}
-            onPress={() => openLink('https://github.com/berkmancenter/keyring-bifold')}
+            onPress={() => openLink('https://github.com/tessero-network/openvti-client')}
           >
-            Keyring Bifold
+            OpenVTI Client Bifold
           </Text>
         </Text>
 

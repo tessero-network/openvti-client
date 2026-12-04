@@ -129,15 +129,15 @@ describe('which links may carry a join code', () => {
       inline({ '@type': 'https://didcomm.org/out-of-band/1.1/invitation', goal_code: JOIN }),
       'didcomm://invite?_oob=eyJ0',
       'didcomm://invite?oob=eyJ0',
-      'https://wallet.asml.berkmancenter.org/invite?oob=eyJ0',
-      'https://wallet.asml.berkmancenter.org/i/abc123',
+      'https://invite.openvti.tessero.network/invite?oob=eyJ0',
+      'https://invite.openvti.tessero.network/i/abc123',
       'https://vtc.example.org/',
       'https://vtc.example.org/?iuv=2',
       'https://vtc.example.org/?x=_oobid',
       // Not https: a link asked in the clear is not asked.
       'http://vtc.example.org/?iuv=1&_oobid=abc',
       community,
-      'keyring://vti/community?d=did%3Awebvh%3AQmCommunity%3Avtc.example.org',
+      'openvti://vti/community?d=did%3Awebvh%3AQmCommunity%3Avtc.example.org',
     ]) {
       expect(joinLinkShape(link)).toBeUndefined()
     }
@@ -187,7 +187,7 @@ describe('reading an invitation as a join code', () => {
     expect(readJoinInvitation(invitation({ expires_time: 'tomorrow' }), NOW)).toMatchObject({ kind: 'join' })
   })
 
-  it('a join code from anything but a did:webvh or did:webs is a join code Keyring cannot use, never a contact', () => {
+  it('a join code from anything but a did:webvh or did:webs is a join code OpenVTI Client cannot use, never a contact', () => {
     for (const from of [
       'did:peer:2.Ez6LSabc',
       'did:key:z6MkswwZ',

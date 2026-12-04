@@ -59,7 +59,7 @@ function identities() {
 type Identities = ReturnType<typeof identities>
 
 const minted = (did: string) =>
-  ({ did, contextId: 'keyring', scid: 'Qm', serverId: 'serverless' }) as unknown as VtaMintedDid
+  ({ did, contextId: 'openvti-client', scid: 'Qm', serverId: 'serverless' }) as unknown as VtaMintedDid
 /** The community's membership card, issued to the agent's own DID. */
 const agentsCard = {
   ...membershipCard,
@@ -85,7 +85,7 @@ const agentAsPersona: VtiPersona = {
   communityDid: COMMUNITY,
   vtaDid: VTA,
   did: VTA,
-  contextId: 'keyring',
+  contextId: 'openvti-client',
   vtaKeyIds: { signing: `${VTA}#key-0`, keyAgreement: `${VTA}#key-1` },
   kmsKeyIds: { signing: 'kms-sig', keyAgreement: 'kms-ka' },
   createdAt: '2026-10-31T00:52:25Z',

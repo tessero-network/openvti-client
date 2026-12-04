@@ -223,10 +223,10 @@ describe('the words a removed person reads', () => {
   const t = i18n.t.bind(i18n)
 
   it('names the community and gives its reason, never a DID', () => {
-    communityTarget.publishedName(COMMUNITY, 'Keyring Test Community')
+    communityTarget.publishedName(COMMUNITY, 'OpenVTI Client Test Community')
     const words = removedWords(COMMUNITY, 'Repeated code-of-conduct breach.', t)
     expect(words).toBe(
-      'You were removed by Keyring Test Community. You can ask to join again. The reason given: Repeated code-of-conduct breach.'
+      'You were removed by OpenVTI Client Test Community. You can ask to join again. The reason given: Repeated code-of-conduct breach.'
     )
     expect(words).not.toMatch(/did:/)
   })

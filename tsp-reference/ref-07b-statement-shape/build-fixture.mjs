@@ -24,7 +24,7 @@ const presentation = { verifiableCredential: [observedVrc] }
 const SESSION_ID = 'urn:uuid:5e5510f0-0000-4000-8000-000000000001'
 const vwc = buildWitnessCredentialJson(presentation, {
   issuerDid: 'did:peer:0z6Mkn1HiMU6BqSPJSR9ydCmDUuNc68foyR7A7V4RugmGy27K',
-  witnessName: 'Keyring Witness',
+  witnessName: 'OpenVTI Client Witness',
   sessionId: SESSION_ID,
   verificationMethod: 'did:peer:0z6Mkn1HiMU6BqSPJSR9ydCmDUuNc68foyR7A7V4RugmGy27K#key-1',
   eventName: 'ref-07b fixture',

@@ -14,7 +14,7 @@
 import "./lib/cli-guard.js";
 import { execFileSync } from "node:child_process";
 import { dumpSource, ensureAppium, existsTestId, screenshot as rawScreenshot, scrollToTestId, sleep, stopAppium, tapTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { handleBiometricConfirmIfPresent, unlockIfLocked } from "./lib/flows.js";
 import { APP_ID } from "./lib/config.js";
 import { createRows } from "./lib/rows.js";
@@ -176,10 +176,10 @@ try {
   // 4 — a notification and a card in Requests.
   let posted = false;
   for (let i = 0; i < 30 && !posted; i++) {
-    posted = /keyring-wake/.test(adb("shell", "dumpsys", "notification", "--noredact")) && adb("shell", "dumpsys", "notification", "--noredact").includes(APP_ID);
+    posted = /openvti-client-wake/.test(adb("shell", "dumpsys", "notification", "--noredact")) && adb("shell", "dumpsys", "notification", "--noredact").includes(APP_ID);
     if (!posted) await sleep(2000);
   }
-  log(`4: keyring-wake notification ${posted ? "posted" : "NOT posted in 60 s"} (the app is in the foreground)`);
+  log(`4: openvti-client-wake notification ${posted ? "posted" : "NOT posted in 60 s"} (the app is in the foreground)`);
   await d.back().catch(() => undefined);
   await sleep(1500);
   await tapTestId(d, "MyAgent", 10000).catch(() => undefined);

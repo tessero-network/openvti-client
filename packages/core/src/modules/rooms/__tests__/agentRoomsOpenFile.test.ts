@@ -165,7 +165,7 @@ describe('opening a room file', () => {
     expect(RNFS.unlink).not.toHaveBeenCalled()
     backend({ sealed: seal(plaintextOf(5)) })
     expect(RNFS.unlink).toHaveBeenCalledTimes(1)
-    expect(RNFS.unlink).toHaveBeenCalledWith('/caches/keyring-room-files')
+    expect(RNFS.unlink).toHaveBeenCalledWith('/caches/openvti-client-room-files')
     backend({ sealed: seal(plaintextOf(5)) })
     expect(RNFS.unlink).toHaveBeenCalledTimes(1)
   })
@@ -365,7 +365,7 @@ describe('opening a room file', () => {
     })
     await expect(open(service)).rejects.toMatchObject({ name: 'AbortError' })
     expect(made[0].state).toBe('discarded')
-    expect(RNFS.unlink).toHaveBeenCalledWith('/caches/keyring-room-files')
+    expect(RNFS.unlink).toHaveBeenCalledWith('/caches/openvti-client-room-files')
   })
 
   it('a lock at the very last moment still keeps nothing', async () => {

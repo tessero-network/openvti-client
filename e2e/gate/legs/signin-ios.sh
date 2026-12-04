@@ -5,7 +5,7 @@
 # Signin_API_33, runs 1019-1416 and 1019-1514), while the iOS simulator's Face ID satisfies the keychain.
 # The simulator is its own (SIGNIN_SIM_UDID, "iPhone 17 Signin": Face ID enrolled with simctl notifyutil); Face ID is
 # answered by posting a match for the whole leg (biometric.log), and the proof of a biometric approval is the portal's
-# redeem ("uv" in amr). The community defaults to keyring-hv-lab1 (HV_C_*), as in `signin`.
+# redeem ("uv" in amr). The community defaults to openvti-client-hv-lab1 (HV_C_*), as in `signin`.
 . "$(dirname "$0")/../lib.sh"; gate_env
 SIGNIN_ROWS="signin-member-joined signin-idle signin-claimed signin-version-seen signin-scope-above-approve signin-scope-words signin-approved signin-phone-done"
 leg_begin signin-ios "$(shasum -a 256 "$CAND_APP/main.jsbundle" | cut -c1-12)" "$CAND_APP"

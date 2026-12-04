@@ -42,10 +42,10 @@ test('the rows say what they do not prove, and the wake is judged by the screen'
 test('the wake rows are NOT RUN on a build that names no push gateway, and run on one that does', () => {
   const check = leg.match(/^PAIR_WAKE=on$[\s\S]*?PAIR_WAKE=off; fi$/m)[0];
   const run = (keys) => {
-    const dir = path.join(mkdtempSync(path.join(tmpdir(), 'pair-')), 'KeyRing.app');
+    const dir = path.join(mkdtempSync(path.join(tmpdir(), 'pair-')), 'OpenVTIClient.app');
     mkdirSync(dir);
-    writeFileSync(path.join(dir, 'Info.plist'), '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>KeyRing</string></dict></plist>');
-    writeFileSync(path.join(dir, 'KeyRing'), keys.map((k) => `\0${k}\0`).join('padding'));
+    writeFileSync(path.join(dir, 'Info.plist'), '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>OpenVTIClient</string></dict></plist>');
+    writeFileSync(path.join(dir, 'OpenVTIClient'), keys.map((k) => `\0${k}\0`).join('padding'));
     return execFileSync('bash', ['-c', `set -u; CAND_APP=${dir}; ${check}; echo $PAIR_WAKE`], { encoding: 'utf8' }).trim();
   };
   assert.equal(run(['MEDIATOR_URL']), 'off', 'the push-off build: the testers\' configuration');

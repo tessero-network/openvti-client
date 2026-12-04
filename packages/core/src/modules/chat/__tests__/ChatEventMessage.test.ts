@@ -51,7 +51,7 @@ describe('ChatEventMessage', () => {
 
 describe('ChatEventMessage @id', () => {
   it('is the event id, so a problem report threaded to it finds the stored event', () => {
-    const event = { profile: 'keyring.chat/1', type: 'message', eventId: '01JB3XKX6F8Q2W4E5R6T7Y8Z9V' } as never
+    const event = { profile: 'openvti-client.chat/1', type: 'message', eventId: '01JB3XKX6F8Q2W4E5R6T7Y8Z9V' } as never
     expect(new ChatEventMessage({ event }).id).toBe('01JB3XKX6F8Q2W4E5R6T7Y8Z9V')
   })
 

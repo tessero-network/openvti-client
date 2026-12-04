@@ -29,7 +29,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { deleteAcl, linkedPhoneEntries, listAcl } from "./lib/aclCleanup.js";
 import { ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { restartApp } from "./lib/flows.js";
 import { join } from "./lib/pages/join.js";
 import { createRows } from "./lib/rows.js";

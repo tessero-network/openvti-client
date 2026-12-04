@@ -12,34 +12,34 @@
 #import "Orientation.h"
 
 // The app's own link to the waiting approvals (bifold's APPROVALS_LINK).
-static NSString *const KeyringApprovalsLink = @"keyring://vta/approvals";
+static NSString *const OpenVTIClientApprovalsLink = @"openvti://vta/approvals";
 // The app's own link to the Messages tab (bifold's MESSAGES_LINK).
-static NSString *const KeyringMessagesLink = @"keyring://messages";
+static NSString *const OpenVTIClientMessagesLink = @"openvti://messages";
 
 // Whether a notification is the push gateway's wake: an alert whose text is the
-// app's own KEYRING_WAKE string (Localizable.strings). It carries no content.
-static BOOL KeyringIsWakeNotification(NSDictionary *userInfo)
+// app's own OPENVTI_CLIENT_WAKE string (Localizable.strings). It carries no content.
+static BOOL OpenVTIClientIsWakeNotification(NSDictionary *userInfo)
 {
   id aps = userInfo[@"aps"];
   id alert = [aps isKindOfClass:[NSDictionary class]] ? aps[@"alert"] : nil;
-  return [alert isKindOfClass:[NSDictionary class]] && [alert[@"loc-key"] isEqual:@"KEYRING_WAKE"];
+  return [alert isKindOfClass:[NSDictionary class]] && [alert[@"loc-key"] isEqual:@"OPENVTI_CLIENT_WAKE"];
 }
 
 // Whether a wake is for a message: its thread id is its own collapse id,
-// starting keyring-msg- (gateway patch 0003). pushHandlers.ts tapKind reads
+// starting openvti-client-msg- (gateway patch 0003). pushHandlers.ts tapKind reads
 // the same on Android.
-static BOOL KeyringIsMessageWake(NSDictionary *userInfo)
+static BOOL OpenVTIClientIsMessageWake(NSDictionary *userInfo)
 {
   id aps = userInfo[@"aps"];
   id thread = [aps isKindOfClass:[NSDictionary class]] ? aps[@"thread-id"] : nil;
-  return [thread isKindOfClass:[NSString class]] && [thread hasPrefix:@"keyring-msg-"];
+  return [thread isKindOfClass:[NSString class]] && [thread hasPrefix:@"openvti-client-msg-"];
 }
 
 // Where a tapped wake leads: the Messages tab for a message wake, the
 // approvals for every other wake.
-static NSString *KeyringWakeLink(NSDictionary *userInfo)
+static NSString *OpenVTIClientWakeLink(NSDictionary *userInfo)
 {
-  return KeyringIsMessageWake(userInfo) ? KeyringMessagesLink : KeyringApprovalsLink;
+  return OpenVTIClientIsMessageWake(userInfo) ? OpenVTIClientMessagesLink : OpenVTIClientApprovalsLink;
 }
 
 // --- Over-the-air update watchdog ------------------------------------------
@@ -51,7 +51,7 @@ static NSString *KeyringWakeLink(NSDictionary *userInfo)
 // person force-quits it (docs/plans/release-cadence-and-testing-strategy/
 // 2026-10-21-al.md). The next launch is fine: the bad bundle is rolled back and
 // blocked. So when the first launch of a downloaded update shows nothing for
-// KeyringOtaWatchdogSeconds, this closes the app (abort), and the person's next
+// OpenVTIClientOtaWatchdogSeconds, this closes the app (abort), and the person's next
 // tap opens the previous bundle.
 //
 // It arms only for that trial launch (hot-updater's metadata says the staged
@@ -66,7 +66,7 @@ static NSString *KeyringWakeLink(NSDictionary *userInfo)
 // rare. Firing early closes a healthy launch on a slow phone or a cold cache, on
 // every such launch. A successful first launch of an update took about 2 s on an
 // iPhone 16 (10-21); 20 s leaves room for older phones until one is measured.
-static const NSTimeInterval KeyringOtaWatchdogSeconds = 20;
+static const NSTimeInterval OpenVTIClientOtaWatchdogSeconds = 20;
 
 // The key hot-updater files this phone's downloaded update under. Its default,
 // hotupdater_{fingerprint}_{appVersion}_{channel}_, has no build number, and
@@ -78,7 +78,7 @@ static const NSTimeInterval KeyringOtaWatchdogSeconds = 20;
 // composition with the version read as {version}+{build}; keep it in step with
 // MainApplication.kt and app/src/ota/stagedUpdate.ts (isolationKeyFor), which
 // rebuilds it to read the staged update for apply-on-return.
-static NSString *KeyringOtaIsolationKey(void)
+static NSString *OpenVTIClientOtaIsolationKey(void)
 {
   NSDictionary *info = [NSBundle mainBundle].infoDictionary;
   NSString *fingerprint = info[@"HOT_UPDATER_FINGERPRINT_HASH"];
@@ -92,8 +92,8 @@ static NSString *KeyringOtaIsolationKey(void)
 // The staged bundle id when this launch is hot-updater's trial of it, else nil.
 // Reads hot-updater's own bundle-store/metadata.json (verification_pending,
 // staging_bundle_id): there is no public API for it in 0.36.18. A hot-updater
-// bump re-checks this (deploy/keyring-ota/README.md, "Upgrading hot-updater").
-static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
+// bump re-checks this (deploy/openvti-client-ota/README.md, "Upgrading hot-updater").
+static NSString *OpenVTIClientOtaTrialBundleId(NSURL *bundleURL)
 {
   NSURL *documents = [[[NSFileManager defaultManager] URLsForDirectory:NSDocumentDirectory
                                                              inDomains:NSUserDomainMask] firstObject];
@@ -102,7 +102,7 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
   id metadata = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
   if (![metadata isKindOfClass:[NSDictionary class]]) return nil;
   // Metadata a previous build wrote under another key, which hot-updater ignores too.
-  if (![metadata[@"isolation_key"] isEqual:KeyringOtaIsolationKey()]) return nil;
+  if (![metadata[@"isolation_key"] isEqual:OpenVTIClientOtaIsolationKey()]) return nil;
   id pending = metadata[@"verification_pending"];
   id staging = metadata[@"staging_bundle_id"];
   if (![pending respondsToSelector:@selector(boolValue)] || ![pending boolValue]) return nil;
@@ -129,9 +129,9 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
   [WebRTCModuleOptions sharedInstance].enableMultitaskingCameraAccess = YES;
 
   [FIRApp configure];
-  // Before React Native asks for the bundle URL (see KeyringOtaIsolationKey).
-  [HotUpdater configureWithFingerprintHash:nil publicKey:nil channel:nil isolationKey:KeyringOtaIsolationKey()];
-  self.moduleName = @"KeyRing";
+  // Before React Native asks for the bundle URL (see OpenVTIClientOtaIsolationKey).
+  [HotUpdater configureWithFingerprintHash:nil publicKey:nil channel:nil isolationKey:OpenVTIClientOtaIsolationKey()];
+  self.moduleName = @"OpenVTIClient";
   // RN 0.77+: third-party Fabric components/modules are resolved through this provider
   self.dependencyProvider = [RCTAppDependencyProvider new];
   // You can add your custom initial props in the dictionary below.
@@ -143,7 +143,7 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
   [self excludeDotAFJFolderFromBackup];
 
   // A tapped wake opens the waiting approvals, or the Messages tab for a
-  // message wake (KeyringWakeLink). The gateway sends the wake
+  // message wake (OpenVTIClientWakeLink). The gateway sends the wake
   // straight to APNs, not through Firebase, so Firebase messaging's tap
   // callbacks never fire for it (it only reports notifications that carry its
   // own message id). Set before Firebase messaging takes the delegate over at
@@ -154,10 +154,10 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
   // launch URL, which the app's deep-link handling keeps until the wallet is
   // unlocked.
   NSDictionary *launchNotification = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey];
-  if ([launchNotification isKindOfClass:[NSDictionary class]] && KeyringIsWakeNotification(launchNotification) &&
+  if ([launchNotification isKindOfClass:[NSDictionary class]] && OpenVTIClientIsWakeNotification(launchNotification) &&
       launchOptions[UIApplicationLaunchOptionsURLKey] == nil) {
     NSMutableDictionary *options = [launchOptions mutableCopy];
-    options[UIApplicationLaunchOptionsURLKey] = [NSURL URLWithString:KeyringWakeLink(launchNotification)];
+    options[UIApplicationLaunchOptionsURLKey] = [NSURL URLWithString:OpenVTIClientWakeLink(launchNotification)];
     launchOptions = options;
     _launchedFromWakeTap = YES;
   }
@@ -165,7 +165,7 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }
 
-// A wake that arrives while Keyring is open. Without this, iOS shows nothing
+// A wake that arrives while OpenVTI Client is open. Without this, iOS shows nothing
 // for a notification whose app is in the foreground, so an approval request
 // made from the phone itself (My Agent > "Send me a test request") rang the
 // gateway and APNs delivered it, and the person saw no banner (IN-309, 264).
@@ -184,7 +184,7 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
          withCompletionHandler:(void (^)(UNNotificationPresentationOptions options))completionHandler
 {
   NSDictionary *userInfo = notification.request.content.userInfo;
-  if (KeyringIsWakeNotification(userInfo) && !KeyringIsMessageWake(userInfo)) {
+  if (OpenVTIClientIsWakeNotification(userInfo) && !OpenVTIClientIsMessageWake(userInfo)) {
     completionHandler(UNNotificationPresentationOptionBanner | UNNotificationPresentationOptionList |
                       UNNotificationPresentationOptionSound);
     return;
@@ -199,12 +199,12 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
 {
   NSDictionary *userInfo = response.notification.request.content.userInfo;
   if ([response.actionIdentifier isEqualToString:UNNotificationDefaultActionIdentifier] &&
-      KeyringIsWakeNotification(userInfo)) {
+      OpenVTIClientIsWakeNotification(userInfo)) {
     if (_launchedFromWakeTap) {
       _launchedFromWakeTap = NO;
     } else {
       [RCTLinkingManager application:[UIApplication sharedApplication]
-                             openURL:[NSURL URLWithString:KeyringWakeLink(userInfo)]
+                             openURL:[NSURL URLWithString:OpenVTIClientWakeLink(userInfo)]
                              options:@{}];
     }
   }
@@ -233,7 +233,7 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
 - (void)armOtaWatchdogForBundleURL:(NSURL *)bundleURL
 {
   if (_otaWatchdog) return;
-  NSString *bundleId = KeyringOtaTrialBundleId(bundleURL);
+  NSString *bundleId = OpenVTIClientOtaTrialBundleId(bundleURL);
   if (!bundleId) return;
   if ([UIApplication sharedApplication].applicationState == UIApplicationStateBackground) return;
 
@@ -241,7 +241,7 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
   _otaWatchdog = dispatch_block_create((dispatch_block_flags_t)0, ^{
     NSLog(@"[OtaWatchdog] no first screen %.0f s after launching update %@; closing so the next launch "
            "opens the previous bundle",
-          KeyringOtaWatchdogSeconds, bundleId);
+          OpenVTIClientOtaWatchdogSeconds, bundleId);
     abort();
   });
   NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
@@ -251,7 +251,7 @@ static NSString *KeyringOtaTrialBundleId(NSURL *bundleURL)
                  name:UIApplicationDidEnterBackgroundNotification
                object:nil];
   dispatch_block_t watchdog = _otaWatchdog;
-  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(KeyringOtaWatchdogSeconds * NSEC_PER_SEC)),
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(OpenVTIClientOtaWatchdogSeconds * NSEC_PER_SEC)),
                  dispatch_get_main_queue(), ^{
                    AppDelegate *strongSelf = weakSelf;
                    if (strongSelf && strongSelf->_otaWatchdog == watchdog) watchdog();

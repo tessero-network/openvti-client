@@ -1,11 +1,11 @@
 # Message protection — the client half of the Life of a Message
 
-**Roadmap epic:** [keyring-wallet#695](https://github.com/berkmancenter/keyring-wallet/issues/695)
+**Roadmap epic:** [openvti-client-wallet#695](https://github.com/berkmancenter/keyring-wallet/issues/695)
 
 **Parent and siblings.** This plan is independent of, but sequenced against,
-[`keyring-on-the-vta-farm.md`](./keyring-on-the-vta-farm.md) (its F0 pin advance
+[`openvti-client-on-the-vta-farm.md`](./openvti-client-on-the-vta-farm.md) (its F0 pin advance
 puts us on the mediator this contract describes) and that plan's
-[`tsp_rev3_subtask.md`](./keyring-on-the-vta-farm/tsp_rev3_subtask.md) (the TSP
+[`tsp_rev3_subtask.md`](./openvti-client-on-the-vta-farm/tsp_rev3_subtask.md) (the TSP
 bridge is one of the three transport paths the gates now run on). Findings raised
 against upstream live in [`../VTI_UPSTREAM_FINDINGS.md`](../VTI_UPSTREAM_FINDINGS.md).
 
@@ -21,7 +21,7 @@ this plan states only the current position:
 Upstream has spent a release series turning message delivery from a best-effort
 queue into a stated contract with seven stages, published as *The Life of a
 Message* (`docs.fpp.storm.ws/message-protection.html`). Fourteen merged PRs
-implement it — `affinidi-tdk-rs` #828–#842 — and six of them cite Keyring
+implement it — `affinidi-tdk-rs` #828–#842 — and six of them cite OpenVTI Client
 findings by number.
 
 The contract is mostly server-side, and that is the trap. **A mediator that
@@ -31,7 +31,7 @@ to "a sender is silently refused everything". Two of our own findings are
 exactly that shape: VTI-29 (a sender blocked by recipients who never collect)
 and VTI-31 (a queue that never drains because acks were discarded).
 
-So this plan covers what Keyring must do to be a well-behaved participant in
+So this plan covers what OpenVTI Client must do to be a well-behaved participant in
 that contract, on both sides — as a recipient collecting and releasing
 messages, and as a sender that can be refused.
 
@@ -72,7 +72,7 @@ acknowledged stays queued against its *sender* and counts toward that sender's
 limits. This is the mechanism behind VTI-29 and VTI-31, and it means a
 recipient's sloppiness is paid for by somebody else.
 
-## 3. Where Keyring stands, measured
+## 3. Where OpenVTI Client stands, measured
 
 Measured on `feat/prague-farm-membership` at `858c2fe`, 2026-09-20.
 

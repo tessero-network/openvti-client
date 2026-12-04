@@ -203,7 +203,7 @@ export interface VtiHeldCredential {
   receivedAt: string
 }
 
-const RECORD_TYPE = 'keyring/vti-community'
+const RECORD_TYPE = 'openvti-client/vti-community'
 
 /**
  * What names a held credential. Its own `id` when it has one; otherwise its

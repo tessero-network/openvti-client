@@ -48,20 +48,29 @@ describe('one entry per day', () => {
   })
 
   test("a witness on the same day joins that day's entry; one who confirmed you were near makes it in person", () => {
-    const days = relationshipDays([card(at(10, 15, 9)), witnessed(at(10, 15, 10), 'keyring-witness', true)], {
+    const days = relationshipDays([card(at(10, 15, 9)), witnessed(at(10, 15, 10), 'openvti-client-witness', true)], {
       0: true,
     })
     expect(days).toHaveLength(1)
-    expect(days[0]).toMatchObject({ cards: 1, witnesses: ['keyring-witness'], unnamedWitness: false, inPerson: true })
+    expect(days[0]).toMatchObject({
+      cards: 1,
+      witnesses: ['openvti-client-witness'],
+      unnamedWitness: false,
+      inPerson: true,
+    })
     expect(days[0].layers).toHaveLength(2)
   })
 
   test('the same witness twice in a day is named once; one with no name is said as unnamed', () => {
     const days = relationshipDays(
-      [witnessed(at(10, 15), 'keyring-witness'), witnessed(at(10, 15), 'keyring-witness'), witnessed(at(10, 15))],
+      [
+        witnessed(at(10, 15), 'openvti-client-witness'),
+        witnessed(at(10, 15), 'openvti-client-witness'),
+        witnessed(at(10, 15)),
+      ],
       {}
     )
-    expect(days[0]).toMatchObject({ witnesses: ['keyring-witness'], unnamedWitness: true, inPerson: false })
+    expect(days[0]).toMatchObject({ witnesses: ['openvti-client-witness'], unnamedWitness: true, inPerson: false })
   })
 })
 

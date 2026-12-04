@@ -61,9 +61,9 @@ const refusedAs = (kind: string) => `it did not pass its check (${kind})`
  * genericRecords recordType of the offer this phone sent to a contact: one per connection, its state changed in place
  * (open, accepted, closed) rather than deleted, so this feature never deletes stored records and goes out over the air.
  */
-export const ROLE_OFFER_ASK = 'keyring.approver-role-offer-ask'
+export const ROLE_OFFER_ASK = 'openvti-client.approver-role-offer-ask'
 /** genericRecords recordType of an offer from a contact to this phone's person: one per connection, as above. */
-export const ROLE_OFFER_PROMPT = 'keyring.approver-role-offer-prompt'
+export const ROLE_OFFER_PROMPT = 'openvti-client.approver-role-offer-prompt'
 
 const DAY = 24 * 60 * 60 * 1000
 /** How long an offer can be answered. After that the asking phone forgets it, and the asked phone stops showing it. */

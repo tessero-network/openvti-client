@@ -28,7 +28,9 @@ describe('minting a persona', () => {
   it("asks 1.2 first, in a payload 1.2's and 1.1's own schemas accept, and logs the version", async () => {
     const vta = client()
     const task = jest.spyOn(vta, 'task').mockResolvedValueOnce(MINTED)
-    await expect(vta.mintPersona({ contextId: 'vta', serverId: 'control', label: 'keyring-x' })).resolves.toBe(MINTED)
+    await expect(vta.mintPersona({ contextId: 'vta', serverId: 'control', label: 'openvti-client-x' })).resolves.toBe(
+      MINTED
+    )
     const [type, payload, timeout] = task.mock.calls[0]
     expect(type).toBe(VTA_TASK.didsCreate12)
     expect(timeout).toBe(MINT_TIMEOUT_MS)

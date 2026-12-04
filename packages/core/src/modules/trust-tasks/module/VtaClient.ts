@@ -1,8 +1,8 @@
 /**
  * VtaClient — the phone as the manager of a personal VTA.
  *
- * Under §2.4 B of `community_vetting_subtask.md` every Keyring user has a VTA
- * of their own, and Keyring is its manager the way upstream's terminal client
+ * Under §2.4 B of `community_vetting_subtask.md` every OpenVTI Client user has a VTA
+ * of their own, and OpenVTI Client is its manager the way upstream's terminal client
  * and browser plugin are: it enrols once, then asks the agent to mint personas,
  * releases their keys for the moments the phone must act as one, and answers
  * the agent's questions. This is that surface, over the same DIDComm v2
@@ -314,7 +314,7 @@ export interface VtaVaultEntry {
 }
 
 /**
- * `vault/_shared` SealedEnvelope, the one variant Keyring makes (vta-service trust_tasks/vault.rs:168-188):
+ * `vault/_shared` SealedEnvelope, the one variant OpenVTI Client makes (vta-service trust_tasks/vault.rs:168-188):
  * `didcomm-authcrypt` at 0.1, `didcommAuthcrypt` from 0.2 (vaultPayloadFor spells it for the version sent).
  */
 export type VtaSealedSecret = { envelope: 'didcomm-authcrypt' | 'didcommAuthcrypt'; jwe: string }
@@ -413,8 +413,8 @@ export interface VtaWhoAmI {
   [key: string]: unknown
 }
 
-/** An agent context for Keyring's personas, used when the agent has one (IN-259). */
-export const PERSONA_CONTEXT_ID = 'keyring'
+/** An agent context for OpenVTI Client's personas, used when the agent has one (IN-259). */
+export const PERSONA_CONTEXT_ID = 'openvti-client'
 /** The context every agent starts with. */
 const DEFAULT_CONTEXT_ID = 'vta'
 
@@ -473,7 +473,7 @@ export interface VtaMintedDid {
 /**
  * One row of a VTA's access list, as the canonical `AclEntry` spells it
  * (vta-sdk protocols/acl_management/entry.rs:174-233; the published schema is
- * `acl/_shared/0.1/acl-entry`). Only what Keyring reads is typed; the rest of a
+ * `acl/_shared/0.1/acl-entry`). Only what OpenVTI Client reads is typed; the rest of a
  * row is ignored. `scopes` absent or empty on an admin row means unrestricted:
  * the agent's full administrator (vti-common acl/mod.rs:868-870).
  */
@@ -606,7 +606,7 @@ function capabilityScopeFrom(raw: Record<string, unknown>): {
   return fromExt ? { capabilityScope: { stated: 'listed', capabilities: fromExt } } : {}
 }
 
-/** Read an `AclEntry` off the wire, keeping only the members Keyring uses; undefined if it is not one. */
+/** Read an `AclEntry` off the wire, keeping only the members OpenVTI Client uses; undefined if it is not one. */
 function aclEntryFrom(value: unknown): VtaAclEntry | undefined {
   if (!value || typeof value !== 'object') return undefined
   const raw = value as Record<string, unknown>
@@ -2129,7 +2129,7 @@ export class VtaClient {
         throw new VtiRefusal(p?.code ?? 'problem-report', p?.comment ?? `the VTA refused ${type}`)
       }
       // vta-sdk's client refuses a reply that is unsigned, does not verify, or
-      // was signed by a key other than this VTA's (verify_reply). Keyring logs
+      // was signed by a key other than this VTA's (verify_reply). OpenVTI Client logs
       // the verdict first, off the answer's path, and refuses nothing yet.
       void checkVtaReply(this.agent, (answer.body ?? {}) as Record<string, unknown>, this.vtaDid).then((verdict) => {
         const logger = this.agent.config?.logger
@@ -2318,7 +2318,7 @@ export class VtaClient {
    * in memory until the swap answers (`vta-sdk` `session.rs`
    * `rotate_key_over_client`).
    */
-  async rotateManagerKey(reason = 'keyring: rotate the linking key onto a long-lived one'): Promise<string> {
+  async rotateManagerKey(reason = 'openvti-client: rotate the linking key onto a long-lived one'): Promise<string> {
     const current = this.identity?.did
     if (!this.session?.isOpen || !current) throw new Error(`${LOG_PREFIX} rotate needs an open session`)
     this.mediator ??= await resolveVtaMediator(this.agent, this.vtaDid)
@@ -2687,9 +2687,9 @@ export class VtaClient {
    * the context it promised not to.
    */
   async sendTestRequest(): Promise<{ kind: 'held' } | { kind: 'letThrough'; cleanedUp: boolean }> {
-    const id = `keyring-test-request-${Date.now()}`
+    const id = `openvti-client-test-request-${Date.now()}`
     try {
-      await this.enqueue(VTA_TASK.contextsCreate, { id, name: 'Keyring test request' }, 30000, {})
+      await this.enqueue(VTA_TASK.contextsCreate, { id, name: 'OpenVTI Client test request' }, 30000, {})
     } catch (error) {
       const pending = consentPendingOf(error)
       if (!pending) throw error
@@ -2859,7 +2859,7 @@ export class VtaClient {
 
   /**
    * The agent context new personas are minted in (IN-259): one named for
-   * Keyring if the agent has it, else the agent's default context ("vta"),
+   * OpenVTI Client if the agent has it, else the agent's default context ("vta"),
    * and only then the first it lists. The first was used before, which put a
    * persona beside whatever came first — a tester's was "did-git-sign". The
    * phone does not make a context itself: `vta/contexts/create` is a task the
@@ -2909,7 +2909,7 @@ export class VtaClient {
     // Only a new persona needs a context: one already recorded stays where it is.
     const contextId = existing ? existing.contextId : this.personaContextId(await this.listContexts())
     const servers = await this.listServers()
-    const label = options.label ?? `keyring-${Date.now().toString(36)}`
+    const label = options.label ?? `openvti-client-${Date.now().toString(36)}`
     // A persona is a did:webvh, and one has to be served from somewhere: a
     // DID-hosting server the VTA is registered with, or — serverlessly — a base
     // URL the VTA itself serves. With neither, the serverless branch below

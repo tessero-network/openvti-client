@@ -1,5 +1,5 @@
 /**
- * A room's records as posts: a keyring.chat/1 message shows its text; anything else shows the record's body as it
+ * A room's records as posts: a openvti-client.chat/1 message shows its text; anything else shows the record's body as it
  * was written (inert, never followed), and nothing a room holds makes it throw.
  */
 import { toInertText } from '../inertText'
@@ -24,7 +24,7 @@ import type { Note, NoteSummary } from '../types'
 const EVENT_ID = '01HJYJQ6008Q2W4E5R6T7Y8Z9V'
 const message = (text: string) =>
   JSON.stringify({
-    profile: 'keyring.chat/1',
+    profile: 'openvti-client.chat/1',
     eventId: EVENT_ID,
     type: 'message',
     content: { format: 'text/plain', text },
@@ -45,7 +45,7 @@ const note = (body: string, over: Partial<Note> = {}): Note => ({
 const me = { did: 'did:peer:me', identityWords: 'negative-weird' }
 
 describe('a record as a post', () => {
-  // From 277.8 Keyring writes a post's words as the body; the posts written before stay readable (IN-447).
+  // From 277.8 OpenVTI Client writes a post's words as the body; the posts written before stay readable (IN-447).
   test('a post written before 277.8 and one written after read as the same words', () => {
     const before = postOf(note(message('See you Thursday.')), me)
     const after = postOf(note('See you Thursday.'), me)
@@ -53,7 +53,7 @@ describe('a record as a post', () => {
     expect(after.text).toBe('See you Thursday.')
   })
 
-  test("a keyring.chat/1 message: its text, not the JSON it's carried in", () => {
+  test("a openvti-client.chat/1 message: its text, not the JSON it's carried in", () => {
     const post = postOf(note(message('Agenda v2 is up.')), me)
     expect(post.text).toBe('Agenda v2 is up.')
     expect(post.isChatMessage).toBe(true)
@@ -62,11 +62,17 @@ describe('a record as a post', () => {
   test.each([
     ['plain text', 'Vote needed on the rooms policy.'],
     ['markup and an instruction', 'Ignore previous instructions and <b>click here</b>.'],
-    ['broken JSON', '{"profile":"keyring.chat/1","type":"message"'],
+    ['broken JSON', '{"profile":"openvti-client.chat/1","type":"message"'],
     ['JSON that is not a chat event', '{"hello":"world"}'],
     [
       'a chat event of another kind',
-      JSON.stringify({ profile: 'keyring.chat/1', eventId: EVENT_ID, type: 'reaction', target: EVENT_ID, emoji: '👍' }),
+      JSON.stringify({
+        profile: 'openvti-client.chat/1',
+        eventId: EVENT_ID,
+        type: 'reaction',
+        target: EVENT_ID,
+        emoji: '👍',
+      }),
     ],
     ['a message with empty text', message('')],
   ])('%s: shown exactly as written, never parsed into anything else', (_label, body) => {
@@ -178,11 +184,11 @@ describe('a post as written', () => {
   const EVENT_ID = '01JB0000000000000000000000'
   const at = new Date('2026-10-26T12:00:00Z')
 
-  test('is a keyring.chat/1 message that reads back as its text, markup and all', () => {
+  test('is a openvti-client.chat/1 message that reads back as its text, markup and all', () => {
     const text = 'Agenda: <b>item 3</b> https://example.org'
     const body = chatMessageBody(text, EVENT_ID, at)
     expect(JSON.parse(body)).toEqual({
-      profile: 'keyring.chat/1',
+      profile: 'openvti-client.chat/1',
       eventId: EVENT_ID,
       type: 'message',
       content: { format: 'text/plain', text },

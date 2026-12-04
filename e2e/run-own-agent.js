@@ -31,7 +31,7 @@
  * The screens of §7 do not exist yet. Where a new screen's testID is not on the
  * phone, the step drives today's "Link without a QR code" machinery instead and
  * says so; each such place carries a `TODO(own-agent §7)` naming the future
- * testIDs (docs/plans/keyring-on-the-vta-farm/2026-09-25-uiux.md, "Test IDs").
+ * testIDs (docs/plans/openvti-client-on-the-vta-farm/2026-09-25-uiux.md, "Test IDs").
  *
  * Usage (lab stack up, twin up — see scripts/openvtc/own-agent-twin/README.md):
  *
@@ -63,7 +63,7 @@ import { fileURLToPath } from "node:url";
 
 import { byTestId, dumpSource, ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestId, waitForTestId } from "./lib/driver.js";
 import { completeOnboarding, dismissTourIfPresent, handleBiometricConfirmIfPresent, passNewPhoneOfferIfShown } from "./lib/flows.js";
-import { makeDriver, startDeviceLog, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, startDeviceLog, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { printFailure, printSuccess } from "./lib/banner.js";
 import { deviceKeys } from "./lib/testIdKeys.js";
 
@@ -188,7 +188,7 @@ function ownerLockSetup(platform, udid) {
 /**
  * With the keyboard up, is the step's button in view? Recorded always, with a
  * screenshot; E2E_KEYBOARD_UP=1 makes it a failure (builds before
- * keyring-bifold#151 hid it on iOS).
+ * openvti-client-bifold#151 hid it on iOS).
  */
 async function keyboardUp(d, shot, buttonId) {
   await screenshot(d, shot);
@@ -236,16 +236,16 @@ async function answerOwnerPrompt(platform, udid, ms = 20000) {
 }
 
 
-/** The phone names its own entry "Keyring — <device name>" in the background after the swap. */
+/** The phone names its own entry "OpenVTI Client — <device name>" in the background after the swap. */
 async function assertLabelled(did, who, ms = 30000) {
   for (const until = Date.now() + ms; Date.now() < until; await sleep(2000)) {
     const row = acl().find((e) => e.subject === did);
-    if (row?.label?.startsWith("Keyring")) {
+    if (row?.label?.startsWith("OpenVTI Client")) {
       console.log(`[acl] ${who}: its entry is labelled "${row.label}"`);
       return row.label;
     }
   }
-  throw new Error(`${who}: its access entry was not labelled "Keyring…" within ${ms / 1000} s (label: ${JSON.stringify(acl().find((e) => e.subject === did)?.label)})`);
+  throw new Error(`${who}: its access entry was not labelled "OpenVTI Client…" within ${ms / 1000} s (label: ${JSON.stringify(acl().find((e) => e.subject === did)?.label)})`);
 }
 
 /** A phone ready to start: unlocked at home with no agent, or onboarded fresh. */
@@ -294,7 +294,7 @@ async function addressThenCode(d, { owner }) {
     const addressField = (await existsTestId(d, "AgentCreateAddressInput", 5000)) ? "AgentCreateAddressInput" : "AgentCreateAddress";
     await (await waitForTestId(d, addressField, 15000)).setValue(AGENT_DID);
     // The keyboard is up on iOS here: the step's button must still be in view
-    // (it was not before keyring-bifold#151). Return runs the step since then.
+    // (it was not before openvti-client-bifold#151). Return runs the step since then.
     if (OWNER_PLATFORM === "ios") {
       await keyboardUp(d, "own-agent-00b-address-keyboard", "AgentCreateAddressContinue");
       await (await waitForTestId(d, addressField, 5000)).addValue("\n");
@@ -582,7 +582,7 @@ try {
     }
     if (!row) throw new Error(`the device list shows no row for the owner phone (${tail})`);
     // Release gate §1: "This phone" has no Remove; the other phone has one. Rows are
-    // found by what they say: before keyring-bifold#160 deviceKey was the DID's
+    // found by what they say: before openvti-client-bifold#160 deviceKey was the DID's
     // last 8, the same for two did:peer:2 keys on one mediator.
     await screenshot(backup, "own-agent-06-devices");
     const android = BACKUP_PLATFORM === "android";
@@ -604,7 +604,7 @@ try {
     };
     const thisRow = await rowWith("This phone");
     if (!thisRow) throw new Error('the device list has no "This phone" row');
-    const otherName = `Keyring — ${OWNER_PLATFORM === "ios" ? "iPhone 17 Pro" : "sdk_gphone64_arm64"}`;
+    const otherName = `OpenVTI Client — ${OWNER_PLATFORM === "ios" ? "iPhone 17 Pro" : "sdk_gphone64_arm64"}`;
     const otherRow = await rowWith(otherName);
     if (!otherRow) throw new Error(`the device list has no "${otherName}" row`);
     const thisRemoves = removes.filter((b) => inside(thisRow, b.r)).length;

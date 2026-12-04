@@ -27,7 +27,7 @@ import org.wonday.orientation.OrientationActivityLifecycle
  * wake went to Firebase's fallback channel, whose default importance shows no
  * heads-up banner on stock Android: only an entry in the shade.
  */
-const val WAKE_CHANNEL_ID = "keyring_wake"
+const val WAKE_CHANNEL_ID = "openvti_client_wake"
 
 /** The bundle file React Native was given for this process (MainActivity's update watchdog reads it). */
 @Volatile

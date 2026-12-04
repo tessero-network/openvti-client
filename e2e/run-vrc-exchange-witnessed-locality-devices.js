@@ -20,7 +20,7 @@
  *     first run, full stop.
  *
  * The WITNESS runs on THIS machine. On macOS it uses the CoreBluetooth/noble
- * sensor (keyring-bifold #49), so no Linux host is needed; on Linux it uses
+ * sensor (openvti-client-bifold #49), so no Linux host is needed; on Linux it uses
  * BlueZ. Either way this machine needs a real Bluetooth adapter and the
  * phones within radio range of it — the DIDComm task channel still goes
  * through the cloudflared tunnel like every other witnessed variant.

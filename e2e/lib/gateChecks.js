@@ -1,9 +1,9 @@
 /**
  * What 217's gate asserts on screen, beyond the journeys' own steps
- * (keyring-wallet-45, 2026-09-23): no identity code (DID) outside Details
- * (#12), the QR tab saying what its codes are (keyring-bifold#85; the
+ * (openvti-client-wallet-45, 2026-09-23): no identity code (DID) outside Details
+ * (#12), the QR tab saying what its codes are (openvti-client-bifold#85; the
  * scanner header back to one line, #95), and the
- * directory-consent switch shown and off (keyring-bifold#89).
+ * directory-consent switch shown and off (openvti-client-bifold#89).
  *
  * The copy checked is the English text; the runners use the en locale.
  */
@@ -64,7 +64,7 @@ export async function assertSettingsReads(driver) {
 const textOf = async (driver, key) =>
   (await byTestId(driver, key).getAttribute(driver.e2ePlatform === "ios" ? "label" : "text")) || "";
 
-/** keyring-bifold#89: the directory-consent switch is on screen, and off. */
+/** openvti-client-bifold#89: the directory-consent switch is on screen, and off. */
 export async function assertDirectoryConsentOff(driver, where) {
   if (!(await existsTestId(driver, "DirectoryConsentSwitch", 10000))) {
     await screenshot(driver, `gate-no-consent-${where.replace(/\W+/g, "-")}`);
@@ -85,7 +85,7 @@ async function leave(driver) {
 }
 
 /**
- * keyring-bifold#85: the QR tab says what its codes are — on My QR code; the
+ * openvti-client-bifold#85: the QR tab says what its codes are — on My QR code; the
  * scanner's header is one line again (#95). The header is checked when the
  * camera is up; a simulator without one shows the camera error instead, and
  * that is said, not failed. My QR code is checked always:
@@ -96,7 +96,7 @@ export async function assertQrTabSaysWhatItIs(driver) {
   await openQrSheet(driver);
   await tapTestId(driver, "ScanQRCode", 15000);
   for (let i = 0; i < 3 && (await existsTestId(driver, "Continue", 3000)); i++) await tapTestId(driver, "Continue");
-  // The header is one line again (keyring-bifold#95): a hint added in 217 sat
+  // The header is one line again (openvti-client-bifold#95): a hint added in 217 sat
   // beside it in a row and ran off both edges of a real phone's screen.
   if (await existsTestId(driver, "ScanWhatCanI", 3000)) {
     await screenshot(driver, "gate-scanner-hint-back");
@@ -109,9 +109,9 @@ export async function assertQrTabSaysWhatItIs(driver) {
   );
   if (await oneLine.waitForExist({ timeout: 8000 }).then(() => true).catch(() => false)) {
     console.log("[e2e] gate: the scanner header is the one line");
-    // The shutter's "not recognized" box: one plain line and what Keyring
+    // The shutter's "not recognized" box: one plain line and what OpenVTI Client
     // reads — not "Ths QR code…" and photos of physical credentials (219,
-    // keyring-bifold#107, keyring-wallet#143: the app overrides the words).
+    // openvti-client-bifold#107, openvti-client-wallet#143: the app overrides the words).
     if (await existsTestId(driver, "ScanNow", 3000)) {
       await tapTestId(driver, "ScanNow", 5000);
       if (!(await existsTestId(driver, "BodyText", 8000))) throw new Error('the scanner\'s "not recognized" box did not open');
@@ -120,7 +120,7 @@ export async function assertQrTabSaysWhatItIs(driver) {
         await screenshot(driver, "gate-scan-failure-copy");
         throw new Error(`the "not recognized" box reads "${body.slice(0, 120)}"`);
       }
-      console.log("[e2e] gate: the scanner's \"not recognized\" box says what Keyring reads");
+      console.log("[e2e] gate: the scanner's \"not recognized\" box says what OpenVTI Client reads");
       if (await existsTestId(driver, "Okay", 3000)) await tapTestId(driver, "Okay", 5000);
       await sleep(1000);
     }
@@ -150,8 +150,8 @@ export async function assertQrTabSaysWhatItIs(driver) {
     // The named path: the journey's identity is for the run's community, and
     // when that community publishes a name the title must say it. A prefix
     // alone passed "an unnamed community (host)" after a relaunch (217 gate,
-    // 2026-09-23; keyring-bifold#90).
-    const shows = process.env.KEYRING_COMMUNITY_SHOWS_AS;
+    // 2026-09-23; openvti-client-bifold#90).
+    const shows = process.env.OPENVTI_CLIENT_COMMUNITY_SHOWS_AS;
     if (shows && !idTitle.includes(shows)) {
       await screenshot(driver, "gate-identity-unnamed");
       throw new Error(`the identity code is titled "${idTitle}", not for "${shows}"`);

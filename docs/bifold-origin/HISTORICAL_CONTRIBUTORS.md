@@ -1,15 +1,15 @@
-## Keyring-bifold
+## OpenVTI Client-bifold
 
-Below are the historical contributors to Keyring-bifold from the Applied Social Media Lab at Harvard University, and their contributions as produced by [Git Fame](https://github.com/casperdcl/git-fame).
+Below are the historical contributors to OpenVTI Client-bifold from the Applied Social Media Lab at Harvard University, and their contributions as produced by [Git Fame](https://github.com/casperdcl/git-fame).
 
-| Keyring-bifold Author  |   loc  |   coms  |   fils |  distribution   |
+| OpenVTI Client-bifold Author  |   loc  |   coms  |   fils |  distribution   |
 |:-----------------------|-------:|--------:|-------:|:----------------|
 | Brendan Miller         | 137441 |    138  |    233 | 45.1/ 5.7/ 7.0  |
 | Alberto L              |  35473 |    173  |    289 | 11.6/ 7.2/ 8.7  |
 
 
 ## Bifold
-Keyring-bifold was forked from [Bifold](https://github.com/openwallet-foundation/bifold-wallet). Here are historical contributors to that codebase.
+OpenVTI Client-bifold was forked from [Bifold](https://github.com/openwallet-foundation/bifold-wallet). Here are historical contributors to that codebase.
 
 | Bifold Author             |   loc |   coms |   fils |  distribution   |
 |:--------------------------|------:|-------:|-------:|:----------------|

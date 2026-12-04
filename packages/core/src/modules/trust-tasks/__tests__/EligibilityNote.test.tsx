@@ -1,6 +1,6 @@
 /**
  * The applicant's request card says when a vetter's eligibility could not be
- * checked, and why, in words (keyring-bifold#125). Advisory: nothing else on
+ * checked, and why, in words (openvti-client-bifold#125). Advisory: nothing else on
  * the card changes, and a legacy acceptance says nothing at all.
  */
 import { render } from '@testing-library/react-native'

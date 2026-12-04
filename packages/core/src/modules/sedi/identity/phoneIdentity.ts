@@ -15,7 +15,7 @@ import { ed25519NQb64, fromB64url } from './keriEvents'
 import { phoneCodesOn } from './phoneCodesOn'
 
 /** genericRecords recordType of this phone's ward identity (one record, made once, never changed or deleted). */
-export const WARD_IDENTITY = 'keyring.sedi-ward-identity'
+export const WARD_IDENTITY = 'openvti-client.sedi-ward-identity'
 
 export interface WardIdentity {
   aid: string

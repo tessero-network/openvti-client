@@ -1462,7 +1462,7 @@ describe('Who approves', () => {
 
 describe('the practice request: checking the agent waits for them (a live probe, only on a tap; on Developer › Demos since B7)', () => {
   const ME_PHONE = 'did:peer:2.this-phone'
-  const MY_SET = `keyring-phone:${ME_PHONE}`
+  const MY_SET = `openvti-client-phone:${ME_PHONE}`
   const CREATE_TEST = 'https://trusttasks.org/spec/vta/contexts/create/1.0'
   const held = (approvers: string[]) =>
     ({ view: { approvers, keys: ['joinCommunity'], heldElsewhere: [] }, version: 3 }) as TrustedApproversState
@@ -1534,8 +1534,10 @@ describe('the practice request: checking the agent waits for them (a live probe,
     // Unreachable through the screen (canTest refuses another phone's rule first), so checked here: the set's name is
     // how the rule is found, never who it is.
     const ruleFor = (did: string) => ({
-      rules: [{ taskType: 'https://trusttasks.org/spec/vta/contexts/create/1.0', approverSet: `keyring-phone:${did}` }],
-      sets: { [`keyring-phone:${did}`]: [did] },
+      rules: [
+        { taskType: 'https://trusttasks.org/spec/vta/contexts/create/1.0', approverSet: `openvti-client-phone:${did}` },
+      ],
+      sets: { [`openvti-client-phone:${did}`]: [did] },
     })
     expect(onlyThisPhone(ruleFor('did:peer:2.other-phone'), 'did:peer:2.this-phone')).toBe(false)
     expect(onlyThisPhone(ruleFor('did:peer:2.this-phone'), undefined)).toBe(false)
@@ -1714,7 +1716,7 @@ describe('who a held task waits on', () => {
     jest.spyOn(vtaAgent, 'getState').mockReturnValue({ ...real, ...over })
   }
 
-  test("while a task is held and it is the approvers' to approve, it names them and says they may need to open Keyring", async () => {
+  test("while a task is held and it is the approvers' to approve, it names them and says they may need to open OpenVTI Client", async () => {
     agentState({ awaitingConsentFor: PERSONA_MINT })
     const who = jest.spyOn(approverRole, 'approversWaitedOn').mockResolvedValue(['Jordan'])
     const tree = await show(<ApproverWaitNote />)

@@ -4,7 +4,7 @@
     "type": "https://trusttasks.org/spec/vtc/join-requests/manifest/0.2#response",
     "payload": {
       "branding": {
-        "displayName": "Keyring Lab Community"
+        "displayName": "OpenVTI Client Lab Community"
       },
       "communityDid": "did:webvh:QmVtcScid:vtc.example.org",
       "criteria": [

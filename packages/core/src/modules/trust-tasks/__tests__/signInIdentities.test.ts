@@ -100,16 +100,16 @@ describe('which identities a sign-in can use', () => {
   })
 
   // Gate 1019-1815: a fresh phone joined through a runner earlier phones had signed in through, and the picker
-  // listed their leftover "Keyring sign-in · <community>" entries beside its own persona.
-  it("the phone's persona, its own sign-in entry and another persona's Keyring entry: one identity, no picker", () => {
+  // listed their leftover "OpenVTI Client sign-in · <community>" entries beside its own persona.
+  it("the phone's persona, its own sign-in entry and another persona's OpenVTI Client entry: one identity, no picker", () => {
     const persona = {
       communityDid: VTC,
       vtaDid: AGENTS[0].vtaDid,
       did: 'did:webvh:QmJ:host:party-dirt',
       contextId: 'ctx-j',
-      label: 'keyring-mvfmgsvu',
+      label: 'openvti-client-mvfmgsvu',
     }
-    const keyringLabel = `Keyring sign-in · ${VTC}`
+    const openvtiClientLabel = `OpenVTI Client sign-in · ${VTC}`
     const counts = {}
     const found = signInIdentitiesFrom(
       VTC,
@@ -117,29 +117,34 @@ describe('which identities a sign-in can use', () => {
       [persona],
       {
         [AGENTS[0].vtaDid]: [
-          entry({ id: 'own', principalDid: persona.did, contextId: 'ctx-j', label: keyringLabel }),
+          entry({ id: 'own', principalDid: persona.did, contextId: 'ctx-j', label: openvtiClientLabel }),
           entry({
             id: 'stale-1',
             principalDid: 'did:webvh:QmS:host:gone-member',
             contextId: 'ctx-s',
-            label: keyringLabel,
+            label: openvtiClientLabel,
           }),
           entry({
             id: 'stale-2',
             principalDid: 'did:webvh:QmT:host:other-gone',
             contextId: 'ctx-t',
-            label: keyringLabel,
+            label: openvtiClientLabel,
           }),
         ],
       },
       counts
     )
     expect(found).toEqual([
-      expect.objectContaining({ did: persona.did, entryId: 'own', label: 'keyring-mvfmgsvu', source: 'thisPhone' }),
+      expect.objectContaining({
+        did: persona.did,
+        entryId: 'own',
+        label: 'openvti-client-mvfmgsvu',
+        source: 'thisPhone',
+      }),
     ])
     expect(counts).toEqual({
-      [AGENTS[0].vtaDid]: { listed: 3, matched: 3, keyringMadeDropped: 2 },
-      [AGENTS[1].vtaDid]: { listed: 0, matched: 0, keyringMadeDropped: 0 },
+      [AGENTS[0].vtaDid]: { listed: 3, matched: 3, openvtiClientMadeDropped: 2 },
+      [AGENTS[1].vtaDid]: { listed: 0, matched: 0, openvtiClientMadeDropped: 0 },
     })
   })
 
@@ -150,10 +155,10 @@ describe('which identities a sign-in can use', () => {
     expect(found).toMatchObject({ source: 'agent', label: undefined })
   })
 
-  // 276.10: an admin console invited the agent's own DID; an earlier sign-in made its Keyring entry. The phone no
+  // 276.10: an admin console invited the agent's own DID; an earlier sign-in made its OpenVTI Client entry. The phone no
   // longer holds the agent as an identity, so the entry is the only way to it, and the agent signs as itself.
-  it("the agent's own DID, in an entry Keyring made: offered, where another persona's Keyring entry is not", () => {
-    const keyringLabel = `Keyring sign-in · ${VTC}`
+  it("the agent's own DID, in an entry OpenVTI Client made: offered, where another persona's OpenVTI Client entry is not", () => {
+    const openvtiClientLabel = `OpenVTI Client sign-in · ${VTC}`
     const counts = {}
     const found = signInIdentitiesFrom(
       VTC,
@@ -161,19 +166,19 @@ describe('which identities a sign-in can use', () => {
       [],
       {
         [A]: [
-          entry({ id: 'agent', principalDid: A, contextId: 'ctx-a', label: keyringLabel }),
+          entry({ id: 'agent', principalDid: A, contextId: 'ctx-a', label: openvtiClientLabel }),
           entry({
             id: 'stale',
             principalDid: 'did:webvh:QmS:host:gone-member',
             contextId: 'ctx-s',
-            label: keyringLabel,
+            label: openvtiClientLabel,
           }),
         ],
       },
       counts
     )
     expect(found).toEqual([expect.objectContaining({ did: A, entryId: 'agent', source: 'agent', vtaDid: A })])
-    expect(counts).toMatchObject({ [A]: { listed: 2, matched: 2, keyringMadeDropped: 1 } })
+    expect(counts).toMatchObject({ [A]: { listed: 2, matched: 2, openvtiClientMadeDropped: 1 } })
   })
 
   it('0.1 spells the kind did-self-issued: taken too', () => {

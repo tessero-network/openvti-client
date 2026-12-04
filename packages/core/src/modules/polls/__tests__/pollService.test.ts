@@ -148,7 +148,7 @@ function world() {
       if (type === POLL_TASK.receipt) {
         if (state.receiptFails > 0) {
           state.receiptFails--
-          throw Object.assign(new Error('agent offline'), { code: 'keyring/agent:unreachable' })
+          throw Object.assign(new Error('agent offline'), { code: 'openvti-client/agent:unreachable' })
         }
         return { electionId: POLL, status: 'kept', leafIndex: 0 }
       }

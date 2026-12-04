@@ -6,7 +6,7 @@
 // `predicate` term "expressed as an IRI or a CURIE resolvable through the DTG
 // JSON-LD context" (open question 2 asks whether that, or a plain namespaced
 // string, is the right form). This rung answers question 2 by measurement
-// rather than preference, using the two proof suites Keyring actually ships.
+// rather than preference, using the two proof suites OpenVTI Client actually ships.
 //
 // Sources:
 //   dtgwg-cred-spec @ WD02 (6714971) — external/dtgwg-cred-spec-wd02 worktree
@@ -226,7 +226,7 @@ const survey = {
     id: 'did:example:alice',
     predicate: 'dtg:witnessed',
     object: { digestMultibase: 'zQmdfTbBqBPQ7VNxZEYEj14VmRuZBkqFbiwReogJgS1zR1n' },
-    // profile-defined members: witnessContext IS in the shipped Keyring context;
+    // profile-defined members: witnessContext IS in the shipped OpenVTI Client context;
     // its nested localityVerification members are NOT (ref-06p's finding, retested
     // here against the real shipped context rather than a minimal document).
     witnessContext: {
@@ -244,7 +244,7 @@ const mentions = (needle) => nqSurvey.split('\n').filter((l) => l.includes(needl
 const members = [
   ['object.digestMultibase', 'zQmdfTbBqBPQ7VNx', true, 'defined by credentials/v2 and @protected'],
   ['predicate (dtg:witnessed)', 'dtg#witnessed', true, 'defined by the rung-local statement context'],
-  ['witnessContext.event', 'GDC 2026', true, 'defined by the shipped Keyring context'],
+  ['witnessContext.event', 'GDC 2026', true, 'defined by the shipped OpenVTI Client context'],
   ['witnessContext.localityVerification.challenge', 'nonce-abc', false, 'no term — nested one level below a defined term'],
   ['observationContext.documentType', 'passport', false, 'no term — a community profile member'],
 ]

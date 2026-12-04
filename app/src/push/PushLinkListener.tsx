@@ -26,7 +26,7 @@ import { watchPushPermission } from './pushPermissionWatch'
 import { enablePushWake } from './pushWake'
 
 /** Whether the wake channel was cleared because notifications were blocked in the phone's settings. */
-const CLEARED_FOR_DENIAL_KEY = 'keyring.push.clearedForDenial'
+const CLEARED_FOR_DENIAL_KEY = 'openvti-client.push.clearedForDenial'
 const clearedForDenial = {
   get: async () => (await AsyncStorage.getItem(CLEARED_FOR_DENIAL_KEY)) === 'true',
   set: async (cleared: boolean) =>

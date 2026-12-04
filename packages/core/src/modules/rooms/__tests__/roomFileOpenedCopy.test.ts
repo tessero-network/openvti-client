@@ -19,7 +19,7 @@ jest.mock('react-native-fs', () => ({
 
 import { createOpenedCopy, releaseOpenedCopy } from '../real/files/openedCopy'
 
-const DIR = /^\/caches\/keyring-room-files\/[0-9a-f]{32}$/
+const DIR = /^\/caches\/openvti-client-room-files\/[0-9a-f]{32}$/
 const dirOf = (path: string) => path.slice(0, path.lastIndexOf('/'))
 
 beforeEach(() => jest.clearAllMocks())

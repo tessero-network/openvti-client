@@ -3,17 +3,17 @@ import { didToNumAlgo2DidDocument } from '@credo-ts/core'
 
 import { chooseInviterService } from '../module/sharedConnectInviter'
 
-import { KEYRING_STYLE_DID, MEDIATOR_DID, peer2, REFERENCE_STYLE_DID } from './fixtures/sharedConnectFixtures'
+import { OPENVTI_CLIENT_STYLE_DID, MEDIATOR_DID, peer2, REFERENCE_STYLE_DID } from './fixtures/sharedConnectFixtures'
 
 const expand = (did: string) =>
   didToNumAlgo2DidDocument(did).toJSON() as { service?: { id: string; type: string; serviceEndpoint: unknown }[] }
 
 describe('a real numalgo-2 expansion', () => {
   it('keeps TSPTransport and a string endpoint, and abbreviates only DIDCommMessaging', () => {
-    const doc = expand(KEYRING_STYLE_DID)
+    const doc = expand(OPENVTI_CLIENT_STYLE_DID)
     expect(doc.service?.map((s) => s.type)).toEqual(['DIDCommMessaging', 'TSPTransport'])
     expect(doc.service?.[1].serviceEndpoint).toBe(MEDIATOR_DID)
-    expect(chooseInviterService(KEYRING_STYLE_DID, doc as never)).toMatchObject({
+    expect(chooseInviterService(OPENVTI_CLIENT_STYLE_DID, doc as never)).toMatchObject({
       carriage: 'tsp',
       endpoint: MEDIATOR_DID,
     })

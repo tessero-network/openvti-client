@@ -40,17 +40,17 @@ digest_cv="$(node "$here/digest.mjs" "$openvtc/card-verify" "$vti")"
 digest_047="$(node "$here/digest.mjs" "$openvtc/card-verify-v047" "$vti047")"
 src="$(printf '%s\n%s\n' "$digest_cv" "$digest_047" | shasum -a 256 | cut -c1-8)"
 tag="card-verify-dist-${vti:0:9}-${vti047:0:9}-$src"
-repo="berkmancenter/keyring-wallet"
+repo="tessero-network/openvti-client"
 if [ "$publish" = 1 ] && gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
   echo "build.sh: release $tag already exists for these exact pins and sources; DIST.json on main should already name it. Not replacing its binaries." >&2
   exit 1
 fi
-out="${CARD_VERIFY_DIST_OUT:-$HOME/.keyring-gate/cvbuild/dist/$tag}"
+out="${CARD_VERIFY_DIST_OUT:-$HOME/.openvti-client-gate/cvbuild/dist/$tag}"
 mkdir -p "$out"
 
 export MACOSX_DEPLOYMENT_TARGET=14.0
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-1}"
-target_root="${CARGO_TARGET_ROOT:-$HOME/.keyring-gate/cvbuild}"
+target_root="${CARGO_TARGET_ROOT:-$HOME/.openvti-client-gate/cvbuild}"
 floor_kb=$(( ${CARD_VERIFY_DISK_FLOOR_GIB:-8} * 1024 * 1024 ))
 # trust-tasks-rs 0.37.2 alone takes most of a 16-24 GB Mac's memory to compile,
 # and macOS swaps to the same disk: on 11-11 a build here took the disk from 11

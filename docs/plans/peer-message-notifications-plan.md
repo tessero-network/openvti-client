@@ -1,10 +1,10 @@
 # Peer message notifications — one notification per message from a relationship peer
 
-**Roadmap epic:** [keyring-wallet#701](https://github.com/berkmancenter/keyring-wallet/issues/701)
+**Roadmap epic:** [openvti-client-wallet#701](https://github.com/berkmancenter/keyring-wallet/issues/701)
 
-**Scope.** After two people exchange a VRC, they can message each other in Keyring (Bifold's
+**Scope.** After two people exchange a VRC, they can message each other in OpenVTI Client (Bifold's
 chat over the DIDComm connection the exchange made). This plan covers how the recipient's phone
-shows a notification for each such message while Keyring is in the background or closed: which
+shows a notification for each such message while OpenVTI Client is in the background or closed: which
 component rings the phone, what the notification says, and why it does not merge with the
 notifications before it. Approval and step-up wakes from the person's own agent are covered by
 the [push notifications plan](./push-notifications-plan.md) and are unchanged here.
@@ -34,7 +34,7 @@ the [push notifications plan](./push-notifications-plan.md) and are unchanged he
 
 A peer message does not pass through either person's agent (VTA). It goes from the sender's
 phone, over the DIDComm v1 connection the exchange created, to the **recipient's mediator** —
-the production Keyring mediator (`credo-mediator.asml.berkmancenter.org`, a
+the production OpenVTI Client mediator (`credo-mediator.asml.berkmancenter.org`, a
 `didcomm-mediator-credo` deployment the team operates) — which queues it until the recipient's
 phone picks it up (Bifold `packages/core/src/hooks/chat-messages.tsx`; the carriage is row 1 of
 the integration plan's §7 table).
@@ -49,7 +49,7 @@ example allows `did:webvh:…:mediator` and `did:webvh:…:vta` (vti-push-gatewa
 - the person's **agent**, which today rings only for its own consent and step-up requests
   (VTI-Q47's reading: `consent_request.rs:168,248` → `step_up.rs:1014` → `:1060-1061`);
 - the person's **mediator**, which already reports every message it queues for a recipient it
-  could not deliver to directly. The Keyring mediator is a deployment of the OpenWallet
+  could not deliver to directly. The OpenVTI Client mediator is a deployment of the OpenWallet
   Foundation's `didcomm-mediator-credo` at `375518d` (identical to its `main`), which includes the
   push notifications module (#85): with `pushNotifications.webhookUrl` set, "a webhook will be sent
   to the `webhookUrl` for all messages that are queued and could not be delivered directly … If an
@@ -65,10 +65,10 @@ same limit for agents).
 
 ## 2. Why later wakes are silent today
 
-Every wake carries the same collapse identifiers. The gateway's visible-alert patch (Keyring's
+Every wake carries the same collapse identifiers. The gateway's visible-alert patch (OpenVTI Client's
 patch 0001 on vti-push-gateway, `04d7330`) sets one configured value as the APNs
 `apns-collapse-id` and `thread-id` and the FCM `collapse_key` and `notification.tag`
-(`src/sender.rs:86-89`, `:189`), and production configures `keyring-wake`
+(`src/sender.rs:86-89`, `:189`), and production configures `openvti-client-wake`
 (infra `variables.tf` `alert_collapse_id`). A wake that arrives while an earlier notification is
 still shown replaces it instead of adding one, so the person sees one notification for any number
 of wakes. That matches the 242 test (MR3C-MY4H): the first wake was seen and tapped, the four
@@ -77,7 +77,7 @@ notification adds nothing; for messages it hides every message after the first. 
 it a per-wake choice.
 
 The notification text is one fixed, neutral line for every wake (decision #39, 2026-09-29: the
-gateway sends a visible alert with a fixed localisation key and no content, and Keyring does not
+gateway sends a visible alert with a fixed localisation key and no content, and OpenVTI Client does not
 ship a notification service extension). §3 keeps that rule.
 
 ## 3. The design
@@ -97,12 +97,12 @@ service, no new key:
 3. **The mediator calls the gateway.** The mediator's operator sets `pushNotifications.webhookUrl`
    to a webhook endpoint on the gateway, with a secret in the URL. For each message queued for a
    phone that is not connected, the mediator posts `{connectionId, fcmToken: <handle>}`.
-4. **The gateway rings, once per interval, with its own notification.** A Keyring gateway patch adds
+4. **The gateway rings, once per interval, with its own notification.** An OpenVTI Client gateway patch adds
    the webhook endpoint: it checks the secret, ignores a body without a token, rate-limits per
    handle (`MESSAGE_WAKE_MIN_INTERVAL`, proposed 30 s), and wakes the handle as its own trigger,
    checked against the handle's allowlist like any other. A wake from any trigger other than the
    handle's controller agent gets a collapse identifier of its own with a message prefix
-   (`keyring-msg-…`), so it shows as a separate notification; the agent's approval wakes keep the
+   (`openvti-client-msg-…`), so it shows as a separate notification; the agent's approval wakes keep the
    shared identifier.
 5. **The notification says only that something is waiting** (the existing fixed line). A tap on a
    notification whose thread or tag carries the message prefix opens the Messages tab after
@@ -118,7 +118,7 @@ the right one for things the agent itself learns (VTI-Q40, VTI-Q47); see §5.
 **Why the gateway rings rather than a separate relay.** The gateway already holds the handles, its
 own DID and key, the senders and the rate limits; a separate relay would need its own DID, key,
 allowlist entry and deployment, to do what one endpoint does inside the gateway. The cost is a
-second Keyring patch on the gateway, kept apart from patch 0001 like 0002.
+second OpenVTI Client patch on the gateway, kept apart from patch 0001 like 0002.
 
 **Why the text says nothing about the sender or the content.** Showing either needs one of:
 - **content in the push**, which hands the sender's name or words to Apple, Google and the
@@ -145,8 +145,8 @@ meaningless outside it.
 
 | # | Step | Size | Owner | Done when |
 |---|---|---|---|---|
-| 1 | **Repro the merged wakes** on the Android emulator (FCM): five wakes to a backgrounded push-test build on a test agent | ½ day | Push lane, emulator slot | `dumpsys notification` shows 1 Keyring notification after 5 wakes delivered by the gateway (its counter moves by 5), recorded with heads |
-| 2 | **Gateway patch 0003**: the mediator webhook endpoint (secret, token required, per-handle rate limit, the gateway as trigger against the allowlist) and per-wake `keyring-msg-…` collapse ids for non-controller triggers; image `-p3` | 2 days | Push lane | Patch tests: webhook without secret refused; without token ignored; rate limit; allowlist enforced; message wakes get distinct ids, controller wakes keep the shared one. Image builds |
+| 1 | **Repro the merged wakes** on the Android emulator (FCM): five wakes to a backgrounded push-test build on a test agent | ½ day | Push lane, emulator slot | `dumpsys notification` shows 1 OpenVTI Client notification after 5 wakes delivered by the gateway (its counter moves by 5), recorded with heads |
+| 2 | **Gateway patch 0003**: the mediator webhook endpoint (secret, token required, per-handle rate limit, the gateway as trigger against the allowlist) and per-wake `openvti-client-msg-…` collapse ids for non-controller triggers; image `-p3` | 2 days | Push lane | Patch tests: webhook without secret refused; without token ignored; rate limit; allowlist enforced; message wakes get distinct ids, controller wakes keep the shared one. Image builds |
 | 3 | **Infra**: bump `GATEWAY_IMAGE_TAG` to `-p3`, add the webhook secret to the secrets, apply | ½ day | Push lane (PR); hosting collaborator (apply) | `/healthz` answers on the new image; a webhook with the secret and an unknown token returns cleanly |
 | 4 | **Mediator configuration**: set `PUSH_NOTIFICATIONS__WEBHOOK_URL` (the gateway URL with the secret) on the production mediator and restart | ¼ day | Mediator operator (the infrastructure maintainer) | The mediator logs `Sending notification to <connectionId>` for a message queued for an offline test phone |
 | 5 | **Phone**: `set-device-info` with the handle (and clear on off); `suggestedTriggers: [<gateway DID>]`; tap routing by the message prefix | 2–3 days | Push lane (wallet + bifold); UI lane reviews the tap | Unit tests; on the emulator, the agent's `set-wake` answer lists the gateway DID; the mediator holds the token for the phone's connection |
@@ -185,18 +185,18 @@ recipient's mediator through its existing webhook, rung by the gateway as its ow
 webhook setting and restart (step 4).
 
 **Upstream (VTI, OWF), none blocking.** No upstream change is needed: the mediator's webhook and
-RFC 0734 exist, and the gateway change is a Keyring patch. Patch 0003 is a candidate contribution
+RFC 0734 exist, and the gateway change is an OpenVTI Client patch. Patch 0003 is a candidate contribution
 to vti-push-gateway, like 0001. VTI-Q52 (the agent hook) is needed only for §5. VTI-Q51 (the
 4-handles-per-token cap) is unaffected: no new handle is registered.
 
 **Open questions.**
-- Whether Keyring's Credo 0.7.1 can use `@credo-ts/didcomm-push-notifications` (built for Credo
+- Whether OpenVTI Client's Credo 0.7.1 can use `@credo-ts/didcomm-push-notifications` (built for Credo
   0.6.x) or sends RFC 0734's `set-device-info` itself; either works for the mediator. Step 5
   settles it.
 - Whether the gateway's allowlist check accepts the gateway's own DID as a trigger without other
   change; step 2's tests settle it.
 
-Sources read: vti-push-gateway `e542a9d7` (README) and Keyring's patched tree at `0856939`
+Sources read: vti-push-gateway `e542a9d7` (README) and OpenVTI Client's patched tree at `0856939`
 (`src/sender.rs`, `src/main.rs`); `didcomm-mediator-credo` `375518d` (README, `sendNotification.ts`,
 `packages/push-notifications`); VTI findings source v2.13; wallet `main` at `1dfef22`; bifold
 `main`; the infra repository's `variables.tf`.

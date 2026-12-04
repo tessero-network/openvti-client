@@ -104,8 +104,8 @@ export interface AgentDevice {
   accessRevoked: boolean
   /** A wipe was recorded; the device has not been able to confirm it. */
   wipePending: boolean
-  /** A Keyring phone: registered from iOS or Android. Undefined when unknown. */
-  kind?: 'keyring'
+  /** An OpenVTI Client phone: registered from iOS or Android. Undefined when unknown. */
+  kind?: 'openvti-client'
   /** Its access-list role is not `admin`: it can use the agent for some tasks but not manage it (IN-200b). */
   limitedAccess?: boolean
 }
@@ -144,7 +144,7 @@ function bindingFields(b: Json): Partial<AgentDevice> & Pick<AgentDevice, 'acces
     wipedAt,
     accessRevoked: Boolean(disabledAt || wipedAt),
     wipePending: Boolean(wipedAt),
-    ...(platform === 'ios' || platform === 'android' ? { kind: 'keyring' as const } : {}),
+    ...(platform === 'ios' || platform === 'android' ? { kind: 'openvti-client' as const } : {}),
   }
 }
 
@@ -240,7 +240,7 @@ export async function removeAgentDevice(
       .task(AGENT_DEVICE_TASK.wipe, {
         deviceId: device.deviceId,
         scope: 'cacheAndKeys',
-        reason: 'Removed from the agent by its owner in Keyring',
+        reason: 'Removed from the agent by its owner in OpenVTI Client',
       })
       .then(
         () => true,

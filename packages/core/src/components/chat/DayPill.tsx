@@ -27,7 +27,7 @@ export const DayPill: React.FC<{ date: Date }> = ({ date }) => {
       <View style={styles.pill}>
         <Text
           style={styles.text}
-          // The theme's cap for text (keyring-theme maxFontSizeMultiplier).
+          // The theme's cap for text (openvti-client-theme maxFontSizeMultiplier).
           maxFontSizeMultiplier={2}
           accessibilityRole="header"
           testID={testIdWithKey(ChatIds.dayPill)}

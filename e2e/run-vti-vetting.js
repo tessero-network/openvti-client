@@ -24,7 +24,7 @@ import os from "node:os";
 import { CONFIRM_APPEARS_WITHIN_MS, handleBiometricConfirmIfPresent, keepUnlockedForRun, leaveCommunityInApp, openMyAgentPanel, pasteLinkFromHome, unlockIfLocked } from "./lib/flows.js";
 import { printSuccess, printFailure } from "./lib/banner.js";
 import { checkVettingStep } from "./lib/filledButtons.js";
-import * as roles from "./lib/keyringRoles.js";
+import * as roles from "./lib/openvtiClientRoles.js";
 import { holdCriteriaLock } from "./lib/criteriaLock.js";
 import { execFileSync } from "node:child_process";
 import { capturePersonaDid } from "./lib/personaDid.js";
@@ -77,15 +77,15 @@ function admin(...args) {
   // Another community than the lab's (a Farm Full Stack's) is named outright; the lab's stack.env is read only for what
   // is not. Read up front, it broke every admin call on a machine with no lab (the mini: 268/269's kk id305 threw
   // ENOENT on ~/vti-stack/stack.env though kk names C in full).
-  const named = process.env.KEYRING_COMMUNITY_REST && process.env.KEYRING_COMMUNITY_DID;
+  const named = process.env.OPENVTI_CLIENT_COMMUNITY_REST && process.env.OPENVTI_CLIENT_COMMUNITY_DID;
   const env = named
     ? {}
     : Object.fromEntries(
         readFileSync(STACK_ENV, "utf8").split("\n").filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)])
       );
-  const base = process.env.KEYRING_COMMUNITY_REST || `${env.VTC_URL}/v1`;
-  const did = process.env.KEYRING_COMMUNITY_DID || env.VTC_DID;
-  const cred = process.env.KEYRING_COMMUNITY_ADMIN_CRED || path.join(path.dirname(STACK_ENV), "vtc-admin-credential.json");
+  const base = process.env.OPENVTI_CLIENT_COMMUNITY_REST || `${env.VTC_URL}/v1`;
+  const did = process.env.OPENVTI_CLIENT_COMMUNITY_DID || env.VTC_DID;
+  const cred = process.env.OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED || path.join(path.dirname(STACK_ENV), "vtc-admin-credential.json");
   let out;
   try {
     out = execFileSync("node", [ADMIN, base, did, cred, ...args], { encoding: "utf8", timeout: ADMIN_TIMEOUT_MS });
@@ -289,10 +289,10 @@ async function tabSwitchKeepsStep(d, where) {
 }
 
 async function openVetting(d) {
-  // The one-agent screen (keyring-bifold#75) has no operator panel for a
+  // The one-agent screen (openvti-client-bifold#75) has no operator panel for a
   // linked phone: Vetting opens from the agent home itself — "Vet others"
   // (AgentVetOthers) for a vetter, "Continue your vetting" (AgentContinueVetting)
-  // for an applicant with a request open, and since keyring-bifold#162 the
+  // for an applicant with a request open, and since openvti-client-bifold#162 the
   // community card's "Open the vetting desk". Builds before it keep the panel path
   // below. Measured on the Farm, 2026-09-23: without this the vetter stopped
   // at "the operator panel is not reachable from here".
@@ -308,7 +308,7 @@ async function openVetting(d) {
         return;
       }
     }
-    // Since keyring-bifold#162 a vetter's desk opens from the community card.
+    // Since openvti-client-bifold#162 a vetter's desk opens from the community card.
     const card = await roles.tapCardVettingDoor(d);
     if (card) {
       console.log(`[e2e] ${deviceTag(d)}: into Vetting from the community card (${card})`);
@@ -319,7 +319,7 @@ async function openVetting(d) {
     if ((await existsTestId(d, "AgentOpenCommunities", 1000)) || (await existsTestId(d, "MyAgentCard", 1000))) break;
     await sleep(2000);
   }
-  // keyring-bifold#11 moved where the My Agent tab lands: a linked phone opens
+  // openvti-client-bifold#11 moved where the My Agent tab lands: a linked phone opens
   // the agent home, and the MyAgent* ids live one screen further in. Waiting
   // for MyAgentVettingRow from the tab alone burns the full 180s on a screen
   // that never shows it, and reads exactly like a wallet that lost its data.
@@ -379,9 +379,9 @@ try {
   keepalive = setInterval(() => { vetter.getWindowSize().catch(() => undefined); applicant.getWindowSize().catch(() => undefined); }, 20000);
   await Promise.all([unlockToHome(applicant), unlockToHome(vetter)]);
 
-  // The ordinary ceremony runs through lib/keyringRoles.js: the same one-step
-  // drivers the openvtc interop harness calls (keyring-wallet#150), so a green
-  // Keyring↔Keyring run keeps proving them. Each step asserts the page's step
+  // The ordinary ceremony runs through lib/openvtiClientRoles.js: the same one-step
+  // drivers the openvtc interop harness calls (openvti-client-wallet#150), so a green
+  // OpenVTI Client↔OpenVTI Client run keeps proving them. Each step asserts the page's step
   // testID and its words, and appends a record to the step log. The refusal
   // modes below still stage their admin actions inline; E2E_LEGACY_CEREMONY=1
   // runs the ordinary ceremony that way too, for comparison.
@@ -391,7 +391,7 @@ try {
     const o = { log: process.env.E2E_STEP_LOG || path.join(here, "artifacts", `vetting-steps-${Date.now()}.jsonl`), check: checkVettingStep };
     console.log(`[e2e] step log: ${o.log}`);
     // A vetter of several communities has one desk door each: open this community's (lib/vetterDoor.js).
-    const community = process.env.KEYRING_COMMUNITY_DID ? { did: process.env.KEYRING_COMMUNITY_DID, names: process.env.KEYRING_COMMUNITY_NAME ? [process.env.KEYRING_COMMUNITY_NAME] : [] } : undefined;
+    const community = process.env.OPENVTI_CLIENT_COMMUNITY_DID ? { did: process.env.OPENVTI_CLIENT_COMMUNITY_DID, names: process.env.OPENVTI_CLIENT_COMMUNITY_NAME ? [process.env.OPENVTI_CLIENT_COMMUNITY_NAME] : [] } : undefined;
     await roles.vetter.openDesk(vetter, { ...o, community });
     await checkVettingStep(vetter, "desk, before a ticket");
     const { value: ticket } = await roles.vetter.issueTicket(vetter, o);
@@ -405,8 +405,8 @@ try {
     await roles.applicant.start(
       applicant,
       {
-        communityDid: process.env.KEYRING_COMMUNITY_DID,
-        communityName: process.env.KEYRING_COMMUNITY_NAME || "keyring-test",
+        communityDid: process.env.OPENVTI_CLIENT_COMMUNITY_DID,
+        communityName: process.env.OPENVTI_CLIENT_COMMUNITY_NAME || "openvti-client-test",
         door: process.env.APPLICANT_DOOR === "link" ? "link" : "vetting",
         legalName: LEGAL_NAME,
       },
@@ -485,8 +485,8 @@ try {
       }
       if (!screen) {
         // The vetting screen may not ask again by itself: where the person stands is on Join.
-        const did = process.env.KEYRING_COMMUNITY_DID;
-        await roles.openLinkViaOs(applicant, `keyring://vti/community?d=${encodeURIComponent(did)}&n=${encodeURIComponent(process.env.KEYRING_COMMUNITY_NAME || "community")}`);
+        const did = process.env.OPENVTI_CLIENT_COMMUNITY_DID;
+        await roles.openLinkViaOs(applicant, `openvti://vti/community?d=${encodeURIComponent(did)}&n=${encodeURIComponent(process.env.OPENVTI_CLIENT_COMMUNITY_NAME || "community")}`);
         for (const until = Date.now() + 90000; Date.now() < until && !screen; await sleep(4000)) {
           if (await existsTestId(applicant, "JoinCheckAgain", 1000)) await tapTestIdByCoordinates(applicant, "JoinCheckAgain").catch(() => undefined);
           const standing = await roles.textOf(applicant, "JoinStandingText").catch(() => "");
@@ -505,10 +505,10 @@ try {
     await checkVettingStep(applicant, "applicant, member");
     await screenshot(applicant, "vetting-08-member");
     let cardDid;
-    if (process.env.KEYRING_COMMUNITY_DID) {
+    if (process.env.OPENVTI_CLIENT_COMMUNITY_DID) {
       await byTestId(applicant, "MyAgent").click().catch(() => undefined);
       await sleep(2000);
-      cardDid = await capturePersonaDid(applicant, `AgentCommunityIdentity_${communityCardKey(process.env.KEYRING_COMMUNITY_DID)}`, "kk-applicant-community-card", { rows });
+      cardDid = await capturePersonaDid(applicant, `AgentCommunityIdentity_${communityCardKey(process.env.OPENVTI_CLIENT_COMMUNITY_DID)}`, "kk-applicant-community-card", { rows });
       if (process.env.PERSONA_SHOTS) {
         // id305: the card's "Show the code they see" is the identity the community lists as its newest member.
         // The member list is read inside the row: a community that does not answer fails id305, not the ceremony.
@@ -667,10 +667,10 @@ try {
   if (process.env.APPLICANT_DOOR === "link") {
     // Door 2, as a person meets it: a community link → what it asks → make
     // the identity (Face ID) → straight into Get vetted for that community.
-    const communityDid = process.env.KEYRING_COMMUNITY_DID;
-    if (!communityDid) throw new Error("APPLICANT_DOOR=link needs KEYRING_COMMUNITY_DID");
-    const name = process.env.KEYRING_COMMUNITY_NAME || "keyring-test";
-    await pasteLinkFromHome(applicant, `keyring://vti/community?d=${encodeURIComponent(communityDid)}&n=${encodeURIComponent(name)}`);
+    const communityDid = process.env.OPENVTI_CLIENT_COMMUNITY_DID;
+    if (!communityDid) throw new Error("APPLICANT_DOOR=link needs OPENVTI_CLIENT_COMMUNITY_DID");
+    const name = process.env.OPENVTI_CLIENT_COMMUNITY_NAME || "openvti-client-test";
+    await pasteLinkFromHome(applicant, `openvti://vti/community?d=${encodeURIComponent(communityDid)}&n=${encodeURIComponent(name)}`);
     // A community with one way in shows what it asks (JoinAsks); one with
     // several shows its ways in (JoinWays). Start is the same button.
     let card = "";
@@ -881,7 +881,7 @@ try {
           "Not the ticket, and not the same bug in all three cases."
       );
     }
-    // The mirror image, which after keyring-bifold#70 should be impossible:
+    // The mirror image, which after openvti-client-bifold#70 should be impossible:
     // the app acting on a grant the community has withdrawn. Its chooser reads
     // the status list, so a disagreement in THIS direction means that fix has
     // stopped working, and whoever meets it later will not know that unless
@@ -889,7 +889,7 @@ try {
     if (!listsLive(regrantedVetterDid)) {
       await screenshot(vetter, "vetting-dead-grant-03-client-ahead");
       throw new Error(
-        "the desk says the role is restored while the community lists no live grant — the client is trusting a grant the community has withdrawn (regression of keyring-bifold#70)"
+        "the desk says the role is restored while the community lists no live grant — the client is trusting a grant the community has withdrawn (regression of openvti-client-bifold#70)"
       );
     }
     console.log(`[e2e] ${vetter.e2ePlatform}: the desk shows the role restored, and the community agrees`);
@@ -1058,7 +1058,7 @@ try {
       await handleBiometricConfirmIfPresent(applicant, { appearWithin: CONFIRM_APPEARS_WITHIN_MS });
       // The community must take it as a supplement to the open request — not a
       // second application (which it would refuse as requestAlreadyOpen).
-      let supplemented = process.env.KEYRING_COMMUNITY_REST ? "(a remote community: its log is not ours to read)" : "";
+      let supplemented = process.env.OPENVTI_CLIENT_COMMUNITY_REST ? "(a remote community: its log is not ours to read)" : "";
       for (let i = 0; i < 30 && !supplemented; i++) {
         await sleep(2000);
         supplemented = vtcLogSince(tappedAt).find((l) => /join request supplemented/.test(l)) ?? "";

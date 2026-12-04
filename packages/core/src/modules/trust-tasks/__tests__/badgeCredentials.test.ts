@@ -110,7 +110,7 @@ describe('what the Wallet card shows (badgeCardView)', () => {
       description: 'Answers questions in the help room.',
       criteria: 'Ten answers someone found useful.',
       communityDid: BADGE_COMMUNITY,
-      communityName: 'Keyring Test VTC',
+      communityName: 'OpenVTI Client Test VTC',
       // Lower-case hex, as images/get takes it, though the credential spelt it upper-case.
       imageSha256: BADGE_IMAGE_SHA,
       imageMediaType: 'image/png',

@@ -38,7 +38,7 @@ Linux-specific — there is no D-Bus/BlueZ on macOS or Windows, so this rung
 cannot run on either. This is not a gap to work around: plan §5.6 already
 settled that the production witness server runs on Linux at the venue, so a
 Linux-only sensor implementation is the target, not a limitation of this
-rung specifically. It does mean a Keyring engineer on a Mac or Windows
+rung specifically. It does mean an OpenVTI Client engineer on a Mac or Windows
 laptop needs a Linux box or VM (with BLE adapter passthrough, which most
 consumer VM setups do not give you cleanly) to run this one locally — CI or
 a spare Linux machine, not a laptop dev loop. (For contrast: the raw-socket
@@ -127,7 +127,7 @@ sudo systemctl start bluetooth
   Secure-Enclave-backed key. The round trip here is a bare nonce-echo for
   timing purposes only — the signed-transcript binding itself (the part that
   actually proves "this credential's key was in range") is ref-06p's job,
-  proven with no radios, and stays that way until the Keyring app's own
+  proven with no radios, and stays that way until the OpenVTI Client app's own
   peripheral role ships (locality-plan §10.3 item 9) and can be pointed at
   this same sensor script.
 - **No relay, no attacker.** That is [`ref-06p4`](../ref-06p4-relay-trial/):

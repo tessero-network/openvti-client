@@ -258,7 +258,7 @@ const MyAgent: React.FC<MyAgentProps> = ({ config }) => {
         // The community has a directory statement, which this panel cannot
         // show: the invitation opens where it is shown, rather than stopping
         // here on a message the person could not act on (manifest/0.4).
-        if ((error as { code?: string })?.code === 'keyring/join/disclosureNotShown') {
+        if ((error as { code?: string })?.code === 'openvti-client/join/disclosureNotShown') {
           communityTarget.choose(invitation.communityDid)
           navigation.navigate(Screens.VtiInvited)
           return

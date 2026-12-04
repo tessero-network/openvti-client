@@ -3,7 +3,7 @@
 // line in a PRIVATE file, never in a repo: it can hold an owner's answer verbatim. A correction is a new record, never
 // an edit. Records name roles (lanes, owner|colleague), not people.
 //
-//   DECISIONS_FILE (default ~/.keyring-fleet/decisions.jsonl, created mode 600 in a folder created mode 700)
+//   DECISIONS_FILE (default ~/.openvti-client-fleet/decisions.jsonl, created mode 600 in a folder created mode 700)
 //   decisions.mjs ask       --by <lane> --question "…" [--options "a|b|c"] [--recommendation "…"] [--context "…"]
 //                           [--owner owner|colleague] [--board "#29"]                           -> prints the new id
 //   decisions.mjs answer    D-<n> --by <lane> --heard-by <lane> --heard-via session|signal|call --summary "…"
@@ -28,7 +28,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const DEFAULT_FILE = path.join(os.homedir(), '.keyring-fleet', 'decisions.jsonl');
+export const DEFAULT_FILE = path.join(os.homedir(), '.openvti-client-fleet', 'decisions.jsonl');
 const LANE = /^[a-z]+(?:-[a-z0-9]+)*$/;
 const EVENTS = ['asked', 'answered', 'reported', 'superseded', 'withdrawn'];
 const OWNERS = ['owner', 'colleague'];

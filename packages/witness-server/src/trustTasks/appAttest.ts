@@ -226,7 +226,7 @@ export type AppAttestVerdict = { ok: true; signCount: number } | { ok: false; re
 
 export interface AppAttestExpectations {
   /**
-   * `"<teamId>.<bundleId>"`, e.g. `"ABCDE12345.org.keyring.wallet"`. When
+   * `"<teamId>.<bundleId>"`, e.g. `"ABCDE12345.network.tessero.openvti.wallet"`. When
    * given, the assertion's RP ID hash must match it — which pins the
    * assertion to THIS app, not merely to some App Attest key on some
    * device. When omitted the check is skipped and the verdict rests on the

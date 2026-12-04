@@ -24,19 +24,19 @@ Each part below removes one of those.
 | `watch.sh` | The auto-start poller: one pin PR (`gate.plist.example`) or main for ever (`gate-main.plist.example`) |
 | `green.mjs` | Is a commit's test build green? The one tested answer every watcher uses (`node --test e2e/gate/green.test.mjs`) |
 | `sleeps.mjs` | Did the Mac sleep during a leg? Read from `pmset -g log` (`node --test e2e/gate/sleeps.test.mjs`) |
-| `tokenlines.mjs` | Keyring's own Firebase / FCM token lines in an Android logcat, by its pids (`node --test e2e/gate/tokenlines.test.mjs`) |
+| `tokenlines.mjs` | OpenVTI Client's own Firebase / FCM token lines in an Android logcat, by its pids (`node --test e2e/gate/tokenlines.test.mjs`) |
 | `stable.mjs` | Is the Mac stable enough to start a gate? Lid, external displays, battery, one verdict (`node --test e2e/gate/stable.test.mjs`, fixtures under `fixtures/stable/`) |
 
 The drivers stay where they are (`e2e/run-*.js|mjs`) and use the shared helpers in `e2e/lib/`: `rows.js`,
 `buildHas.js`, `steady.js`, `pnm.js` and `runDir.js`, and the page objects in `e2e/lib/pages/`: `link.js` is the
 link's steps (the way in, the code, the key, Linked, the introduction), each asserting the screen it ends on and
-failing by name, on the model of `lib/keyringRoles.js`; `run-vta-link.js` runs on it, and a leg that links before its
+failing by name, on the model of `lib/openvtiClientRoles.js`; `run-vta-link.js` runs on it, and a leg that links before its
 own rows can too.
 
 ## What stays out of the repo
 
 Farm runner identities, admin credentials and the community's REST credential are private. They live in
-`~/.keyring-fleet/gate/env/` (`farm.env`, `lab.env`), which `gate.sh` reads. Nothing in `e2e/gate/` names a
+`~/.openvti-client-fleet/gate/env/` (`farm.env`, `lab.env`), which `gate.sh` reads. Nothing in `e2e/gate/` names a
 Farm DID, slug or secret. A leg reads `RUNNER_A_SLUG`, `C_DID` and the rest from the environment.
 
 ## A worktree's packages
@@ -48,7 +48,7 @@ for the drivers, and `node_modules` at the root for the enrolment page, which lo
 
 ## State
 
-Everything a run makes goes under `~/.keyring-fleet/gate/`, never `/private/tmp`, which a reboot wipes:
+Everything a run makes goes under `~/.openvti-client-fleet/gate/`, never `/private/tmp`, which a reboot wipes:
 
 - `builds/<wallet-sha>-<bifold-sha>/`: the downloaded candidate (iOS app, push-off and push-on APKs), with its
   manifest. It is downloaded once per SHA and reused by every later run.
@@ -129,7 +129,7 @@ group with an agent tool's job was taken down mid-leg when that job was stopped,
 
 ## Sharing the Mac
 
-A lane about to run a heavy job of its own (a device build, say) creates `~/.keyring-fleet/gate/hold-start`, with a
+A lane about to run a heavy job of its own (a device build, say) creates `~/.openvti-client-fleet/gate/hold-start`, with a
 line saying who and why; a run that is about to start its first leg waits until the file is gone.
 
 ## Parallel legs
@@ -187,7 +187,7 @@ the welcome slides through Appium (`run-welcome.mjs`, which now runs on Android 
 runner (the link, the push probe, the agent header) print `SKIP — no Farm in CI (stage A)`.
 
 - iOS on `macos-26`: the newest iPhone of the newest runtime on the image (`ci/pick-sim.mjs`; the HEADS line
-  names it), WebDriverAgent cached at `~/Library/Developer/Xcode/keyring-wda-sim` by driver and Xcode version.
+  names it), WebDriverAgent cached at `~/Library/Developer/Xcode/openvti-client-wda-sim` by driver and Xcode version.
   The iOS runtime is whatever the image carries, not the gate's `IOS_VERSION`: run 38044225803 ran on iPhone 17,
   iOS 26.5 (the image had 26.2, 26.4 and 26.5; the gate pins 26.3), so a CI PASS is on a newer iOS than the gate's.
 - Android on `ubuntu-latest` with KVM: `reactivecircus/android-emulator-runner`, API 33 google_apis on x86_64
@@ -212,8 +212,8 @@ runner (the link, the push probe, the agent header) print `SKIP — no Farm in C
 - The job fails only when a ROW says FAIL or the leg broke before its rows; SKIP rows and a driver's exit 3 do not.
 
 ```sh
-gh workflow run gate-smoke.yml -R berkmancenter/keyring-wallet --ref main -f run-id=<test-builds run id>
-gh workflow run gate-smoke.yml -R berkmancenter/keyring-wallet --ref main -f wallet-sha=<sha> -f platform=ios
+gh workflow run gate-smoke.yml -R tessero-network/openvti-client --ref main -f run-id=<test-builds run id>
+gh workflow run gate-smoke.yml -R tessero-network/openvti-client --ref main -f wallet-sha=<sha> -f platform=ios
 ```
 
 It also runs by itself after every green push test build of main (a push-on build the watcher dispatches carries
@@ -224,7 +224,7 @@ runner personas provisioned for CI).
 ## On a hosted runner: the Farm legs (gate-ci.yml)
 
 `.github/workflows/gate-ci.yml` runs the Android Farm legs (`CI_LEGS` there: the smoke, testreq, the link cases,
-linkfail, pnmlink) one at a time, as the **CI lane**: one machine (a hosted runner), one identity (`keyring-ci-gate`,
+linkfail, pnmlink) one at a time, as the **CI lane**: one machine (a hosted runner), one identity (`openvti-client-ci-gate`,
 a 30-day runner admin a person renews from the Mac), one runner VTA of its own on the Farm. A lane never shares a
 runner with another lane: two identities on one runner collide on its ACL and its rate limit. The lane's
 configuration is the `GATE_CI_ENV` secret, and `ci/ci-env-check.sh` refuses any shape but one runner slug (plus
@@ -283,7 +283,7 @@ gated again by the loop; reruns stay a person's call (`rerun <id> --only-failed`
   (`--lid`, `--displays`, `--battery` print one reading each).
 - **One push-on build per gated commit.** Each new green main commit gets one Android push-on dispatch (about 40
   minutes of a free public-repository runner), so the push legs have a build; `watch-requested-<sha8>` records it.
-- **Its own checkout.** The watcher runs from a checkout nobody edits (`~/.keyring-fleet/gate/wt-main`, on main),
+- **Its own checkout.** The watcher runs from a checkout nobody edits (`~/.openvti-client-fleet/gate/wt-main`, on main),
   fast-forwarded to `origin/main` before each run when it is clean; a lane's working checkout never feeds an auto-run.
   Like any gate worktree it needs `e2e/node_modules` (`npm ci` in `e2e/`) and a root `node_modules` link.
 - **A clean start, and a clean stop.** After it takes the run lock, every `run` and `rerun` sweeps the runners
@@ -294,7 +294,7 @@ gated again by the loop; reruns stay a person's call (`rerun <id> --only-failed`
   hard kill or a power loss cannot clean up, which is what the sweep is for: run 1009-1608 was killed in linkfail
   and left an acl/swap-key consent rule on the main runner for a day, and the next links were held with
   `auth:consent_required`.
-- **One gate at a time.** `run` and `rerun` take `~/.keyring-fleet/gate/run.lock.d` (the running shell's pid inside)
+- **One gate at a time.** `run` and `rerun` take `~/.openvti-client-fleet/gate/run.lock.d` (the running shell's pid inside)
   and wait while another gate holds it; a lock whose owner is gone is taken over by an atomic rename, and a lock
   with no pid yet counts as live for its first minute. `hold-start` still pauses a run for another
   lane's device build.
@@ -315,9 +315,9 @@ gated again by the loop; reruns stay a person's call (`rerun <id> --only-failed`
   `sysctl` lives; without that the first automatic gate (10-09) failed in 24 s with `spawn appium ENOENT`, and the
   memory check read 0 GB so no Android leg started. A plist edit takes effect only after `bootout` and `bootstrap`,
   and never bootout while a run is in progress: the run is a child of the watcher.
-- **Install:** fill in `gate-main.plist.example`, copy it to `~/Library/LaunchAgents/org.keyring.gate-watch-main.plist`
+- **Install:** fill in `gate-main.plist.example`, copy it to `~/Library/LaunchAgents/network.tessero.openvti.gate-watch-main.plist`
   and `launchctl bootstrap gui/$(id -u) <that file>`. The Mac's owner decides; it is a lasting change. Stop with
-  `launchctl bootout gui/$(id -u)/org.keyring.gate-watch-main`. The log is `~/.keyring-fleet/gate/watch-main.log`.
+  `launchctl bootout gui/$(id -u)/network.tessero.openvti.gate-watch-main`. The log is `~/.openvti-client-fleet/gate/watch-main.log`.
 - **Keep the Mac awake.** A closed lid put the Mac to sleep for three hours in the middle of the 239 gate, and
   `caffeinate` does not prevent lid-closed sleep. The stable-Mac check keeps a gate from starting in that state; it
   cannot stop a lid closing mid-run, which the per-leg sleep mark (`sleeps.mjs`) below then reports. The owner can

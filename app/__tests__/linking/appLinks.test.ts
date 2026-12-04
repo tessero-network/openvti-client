@@ -1,6 +1,6 @@
 /**
- * The links Android opens in Keyring rather than a browser. An invitation is
- * shared as https://wallet.asml.berkmancenter.org/invite?oob=… or, when the
+ * The links Android opens in OpenVTI Client rather than a browser. An invitation is
+ * shared as https://invite.openvti.tessero.network/invite?oob=… or, when the
  * links service makes one, as the short /i/<id> (bifold #466). A short link
  * this filter does not claim opens in a browser, which shows the install page.
  * iOS claims the same paths through the site's apple-app-site-association.
@@ -26,24 +26,24 @@ const claims = (host: string, pathPrefix: string) =>
     data.some((d) => d.scheme === 'https' && d.host === host && d.pathPrefix === pathPrefix)
   )
 
-describe('the invitation links Android opens in Keyring', () => {
+describe('the invitation links Android opens in OpenVTI Client', () => {
   test('the long link: /invite on the wallet host', () => {
-    expect(claims('wallet.asml.berkmancenter.org', '/invite')).toBe(true)
+    expect(claims('invite.openvti.tessero.network', '/invite')).toBe(true)
   })
 
   test('the short link: /i/ on the wallet host', () => {
-    expect(claims('wallet.asml.berkmancenter.org', '/i/')).toBe(true)
+    expect(claims('invite.openvti.tessero.network', '/i/')).toBe(true)
   })
 
   test('nothing broader: not the whole wallet host, and the witness host keeps only /connect', () => {
     const data = verifiedFilters().flat()
     expect(
       data
-        .filter((d) => d.host === 'wallet.asml.berkmancenter.org')
+        .filter((d) => d.host === 'invite.openvti.tessero.network')
         .map((d) => d.pathPrefix)
         .sort()
     ).toEqual(['/i/', '/invite'])
-    expect(data.filter((d) => d.host === 'witness.asml.berkmancenter.org').map((d) => d.pathPrefix)).toEqual([
+    expect(data.filter((d) => d.host === 'witness.openvti.tessero.network').map((d) => d.pathPrefix)).toEqual([
       '/connect',
     ])
   })

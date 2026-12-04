@@ -93,7 +93,7 @@ function fakePane(rows, { at = 0, height = 27, page = height, clock = false, noC
     },
   };
 }
-const tickets = (n) => Array.from({ length: n }, (_, i) => `T${String(i).padStart(3, '0')}-ABCD  Keyring Lab Community  spent or expired`);
+const tickets = (n) => Array.from({ length: n }, (_, i) => `T${String(i).padStart(3, '0')}-ABCD  OpenVTI Client Lab Community  spent or expired`);
 const ticketWanted = (code) => (screen) => rowSelected(screen, code);
 
 test('1012-2223: without reveal, a ticket below the fold of a pane that does not follow is never reached', async () => {

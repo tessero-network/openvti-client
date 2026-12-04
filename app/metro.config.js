@@ -248,7 +248,7 @@ module.exports = (async () => {
           // DIDComm v2 envelope registers renames Credo's JsonTransformer must see, so the
           // bundle needs exactly one copy (didcomm_v2_subtask.md C10).
           'class-transformer',
-          // Carries a keyring patch (utf8 always uses its pure-JS codec; the
+          // Carries a openvti-client patch (utf8 always uses its pure-JS codec; the
           // built-in path breaks credo's first agent start in release bundles,
           // 2026-09-21). The root's copy may be unpatched, so pin it.
           '@scure/base',

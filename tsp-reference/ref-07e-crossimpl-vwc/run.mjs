@@ -1,17 +1,17 @@
 // ref-07e-crossimpl-vwc
 //
-// The two implementations of the DTG credential spec that exist — Keyring
+// The two implementations of the DTG credential spec that exist — OpenVTI Client
 // (TypeScript, hand-rolled) and `dtg-credentials` 0.7.0 (Rust, the catalogue
 // the VTC mints from) — actually talking to each other, in both directions,
 // with real signatures.
 //
 // ref-07b asked "does their library accept our JSON?" (a parse test). This
-// asks the questions that matter if Keyring is going to consume VWCs from
+// asks the questions that matter if OpenVTI Client is going to consume VWCs from
 // VTA/VTI infrastructure:
 //
 //   Can we verify a VWC THEY minted?          (act 1)
 //   Can they verify a VWC WE signed?          (act 2)
-//   Do Keyring's own checks work on theirs?   (act 3)
+//   Do OpenVTI Client's own checks work on theirs?   (act 3)
 //   Do our digests agree?                     (act 4)
 //   Does the unpublished DTG context matter?  (act 5)
 //   And Brendan's gap on #45, demonstrated.   (act 6)
@@ -50,15 +50,15 @@ const jcs = (v) => {
   if (Array.isArray(v)) return `[${v.map(jcs).join(',')}]`
   return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${jcs(v[k])}`).join(',')}}`
 }
-/** Keyring's legacy digest form (witness-server computeVrcDigest). */
-const keyringDigest = (o) => 'sha256:' + createHash('sha256').update(jcs(o)).digest('hex')
+/** OpenVTI Client's legacy digest form (witness-server computeVrcDigest). */
+const openvtiClientDigest = (o) => 'sha256:' + createHash('sha256').update(jcs(o)).digest('hex')
 
 /** Ed25519 public key bytes out of a did:key. */
 const pubFromDidKey = (did) => base58.decode(did.replace('did:key:', '').split('#')[0].slice(1)).slice(2)
 /** did:key for a public key (multicodec ed25519-pub = 0xed 0x01). */
 const didKeyFor = (pub) => 'did:key:z' + base58.encode(new Uint8Array([0xed, 0x01, ...pub]))
 
-console.log('=== ref-07e · Keyring and the DTG reference implementation, both directions ===')
+console.log('=== ref-07e · OpenVTI Client and the DTG reference implementation, both directions ===')
 console.log('them: dtg-credentials 0.7.0 (crates.io), driven by mint-rs/')
 console.log('us:   @bifold/* at the working tree + our own eddsa-jcs-2022')
 if (!cargoOk) console.log('\n!! cargo not on PATH — acts 1-4 will skip')
@@ -111,21 +111,21 @@ const ourSigned = { ...ourVwc, proof: ourProof }
 line(jcsSuite.verifyCredential(ourSigned, ourPub).verified, 'our own signature verifies locally (control)')
 
 if (cargoOk) {
-  writeFileSync('./fixtures/vwc-signed-by-keyring.json', JSON.stringify({ credential: ourSigned }, null, 2) + '\n')
-  const out = rust('verify', '../fixtures/vwc-signed-by-keyring.json', ourDid)
+  writeFileSync('./fixtures/vwc-signed-by-openvti-client.json', JSON.stringify({ credential: ourSigned }, null, 2) + '\n')
+  const out = rust('verify', '../fixtures/vwc-signed-by-openvti-client.json', ourDid)
   line(out.startsWith('VERIFIED'), `THEIR verifier on OUR signature: ${out.split('\t')[0]}${out.split('\t')[2] ? ' — ' + out.split('\t')[2].slice(0, 70) : ''}`)
 }
 
 // ---------------------------------------------------------------- Act 3 ----
-head(3, "Keyring's own VWC checks, run against THEIR credential")
+head(3, "OpenVTI Client's own VWC checks, run against THEIR credential")
 
 const ct = require('../../bifold/packages/core/lib/commonjs/modules/vrc/credentialTypes.js')
 
-// The four checks Keyring performs on a VWC. Accessors transcribed from the
+// The four checks OpenVTI Client performs on a VWC. Accessors transcribed from the
 // real sources — witnessCeremony.ts cannot be imported into plain Node (it
 // pulls @openvtc/trust-tasks subpaths that package doesn't export), so the
 // reads are quoted with their file:line rather than called.
-const keyringChecks = [
+const openvtiClientChecks = [
   {
     name: 'isWitnessCredential(cred)',
     where: 'credentialTypes.ts:72 (imported, real)',
@@ -149,13 +149,13 @@ const keyringChecks = [
 ]
 
 console.log('   check                            on THEIR VWC   accessor')
-for (const c of keyringChecks) {
+for (const c of openvtiClientChecks) {
   const ok = c.run(theirVwc)
   console.log(`   ${c.name.padEnd(32)} ${(ok ? 'works' : 'FAILS').padEnd(14)} ${c.where}`)
 }
-const worked = keyringChecks.filter((c) => c.run(theirVwc)).length
-line(worked === 2, `${worked} of 4 Keyring checks work on a reference-implementation VWC`)
-console.log('\n   The two that fail are the two where WD02 and Keyring disagree about placement:')
+const worked = openvtiClientChecks.filter((c) => c.run(theirVwc)).length
+line(worked === 2, `${worked} of 4 OpenVTI Client checks work on a reference-implementation VWC`)
+console.log('\n   The two that fail are the two where WD02 and OpenVTI Client disagree about placement:')
 console.log('   they write `digestMultibase` (WD02) where we read `digest`, and they put')
 console.log('   `taskContext` at the top level (WD02) where we read it inside credentialSubject.')
 console.log('   Neither is their bug. Both are on the ref-07b fix list.')
@@ -168,7 +168,7 @@ const corrected = [
   ['subject id present', (c) => typeof c.credentialSubject?.id === 'string'],
 ]
 const fixed = corrected.filter(([, f]) => f(theirVwc)).length
-line(fixed === 4, `with the WD02 placement fix, ${fixed} of 4 work — Keyring can consume their VWC`)
+line(fixed === 4, `with the WD02 placement fix, ${fixed} of 4 work — OpenVTI Client can consume their VWC`)
 
 // ---------------------------------------------------------------- Act 4 ----
 head(4, 'do our digests of the same credential agree, byte for byte?')
@@ -196,9 +196,9 @@ if (cargoOk) {
   // crate separates them cleanly:
   //   the MEMBER NAME `digest` is accepted as an alias for `digestMultibase`
   //   the VALUE FORM `sha256:<hex>` is rejected as malformed
-  // Keyring emits the second one today (witness-server computeVrcDigest), so this
+  // OpenVTI Client emits the second one today (witness-server computeVrcDigest), so this
   // is our divergence, not theirs. Referenced credential is their own minted VWC:
-  // the captured Keyring VRC cannot be parsed by the catalogue at all
+  // the captured OpenVTI Client VRC cannot be parsed by the catalogue at all
   // (Ed25519Signature2018 carries no cryptosuite).
   const legacyOf = (doc) => {
     const { proof: _d, ...unproofed } = doc
@@ -224,7 +224,7 @@ if (cargoOk) {
   const aliasCmp = rust('verify-digest', '../fixtures/vwc-alias-name.json', '../fixtures/referenced.json')
   line(aliasCmp === 'DIGEST-MATCH', `but it DOES accept the WD01 member name \`digest\` carrying a WD02 value: ${aliasCmp}`)
   console.log('\n   So the digest rename splits in two: the NAME is back-compatible, the VALUE FORM')
-  console.log('   is not. Keyring emits `sha256:<hex>` today — that is ours to fix, and it is')
+  console.log('   is not. OpenVTI Client emits `sha256:<hex>` today — that is ours to fix, and it is')
   console.log('   ref-07 self-finding #2 ("legacy digest form, known, planned") measured against')
   console.log('   the other implementation rather than against the spec text.')
 }
@@ -241,7 +241,7 @@ line(true, 'both that URL and ours return HTTP 404 (checked 2026-09-10, recorded
 console.log('\n   Their proof is eddsa-jcs-2022, which canonicalizes the JSON and never resolves')
 console.log('   a context — so an unpublished context costs them nothing. Ours are')
 console.log('   eddsa-rdfc-2022 / Ed25519Signature2018, which BOTH expand JSON-LD, so ours')
-console.log('   only verify because Keyring bundles its context locally. A third party')
+console.log('   only verify because OpenVTI Client bundles its context locally. A third party')
 console.log('   cannot verify either credential with an RDF-canonicalized suite today.')
 console.log('   This is what makes #45\'s `predicate`-as-CURIE a dependency on an artifact')
 console.log('   that does not yet exist — see ref-07c and ref-07d.')

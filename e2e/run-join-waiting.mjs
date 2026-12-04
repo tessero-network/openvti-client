@@ -18,21 +18,21 @@
  *   cards-kept-on-agent      (f) the runner agent's vault holds both cards C issued this identity, within 90 s
  *                                (pnm cred-vault query: purpose membership; type AuthorityCredential for the role)
  *   member-vmc-sent          (g) TRACKED: C's member row records the identity's reciprocal membership credential
- *                                (members/vmc/1.0); Keyring does not send it yet (lane ac)
+ *                                (members/vmc/1.0); OpenVTI Client does not send it yet (lane ac)
  * (f) needs RUNNER_VTA (the runner's pnm slug) and PNM_BIN. Prints `CARD_IDS <membership id> <role id>` for the leg.
  * The new-install recovery of both cards is run-cards-back.mjs (row cards-back-new-install), after this driver.
  * Always, before approving: choose-how-to-join (#326): C's screen offers "Choose how to join" → Join.
  * Prints `JOIN_MEMBER <did>` so the caller removes the member afterwards.
  * The rows are lib/rows.js rows (a failing row never stops the rest; (b)–(d) need (a)); the Join and
  * community screens are driven through lib/pages/join.js and lib/pages/agents.js.
- *   E2E_APP_ID=… UDID=emulator-5572 C_DID=… C_NAME="Keyring Lab Community" PERSONA_SHOTS=<dir> node run-join-waiting.mjs
+ *   E2E_APP_ID=… UDID=emulator-5572 C_DID=… C_NAME="OpenVTI Client Lab Community" PERSONA_SHOTS=<dir> node run-join-waiting.mjs
  */
 import "./lib/cli-guard.js";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsTestId, scrollToTestId, sleep, stopAppium, tapTestId, ensureAppium, screenshot } from "./lib/driver.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { pasteLinkFromHome } from "./lib/flows.js";
 import { capturePersonaDid, footClear } from "./lib/personaDid.js";
 import { communityCardKey } from "./lib/testIdKeys.js";
@@ -45,7 +45,7 @@ import { walletCardKeys, walletCardSelector } from "./lib/walletCards.js";
 
 const C_DID = process.env.C_DID;
 const key = communityCardKey(C_DID || "");
-const C_NAME = process.env.C_NAME || "Keyring Lab Community";
+const C_NAME = process.env.C_NAME || "OpenVTI Client Lab Community";
 const ADMIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../tsp-reference/ref-20-local-vetting/vtc-admin.mjs");
 const admin = (...a) =>
   execFileSync("node", [ADMIN, ...(process.env.C_ADMIN || "").split(" ").filter(Boolean), ...a], { encoding: "utf8", timeout: 90000, stdio: ["ignore", "pipe", "pipe"] });
@@ -250,7 +250,7 @@ async function approvedFlow(d, me) {
       decided = undefined;
     }
   }
-  // (b) On its own first: Keyring is told, or finds out at its next read. Then once by Check now.
+  // (b) On its own first: OpenVTI Client is told, or finds out at its next read. Then once by Check now.
   await rows.row("join-approved-card", async () => {
     const t0 = Date.now();
     let status = "";
@@ -362,7 +362,7 @@ async function approvedFlow(d, me) {
           : `${me} is not on C's members list`,
       };
     },
-    { tracked: "Keyring does not send the reciprocal member VMC yet; lane ac's work pending" }
+    { tracked: "OpenVTI Client does not send the reciprocal member VMC yet; lane ac's work pending" }
   );
   if (!req) return;
   if (is238) await doneFlow(d);

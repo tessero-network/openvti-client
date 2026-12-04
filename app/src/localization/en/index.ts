@@ -42,16 +42,16 @@ const translation = {
   "CameraDisclosure": {
     "AllowCameraUse": "Allow camera use",
     "CameraDisclosure": "The camera is used to scan QR codes that initiate a credential offer or credential request. No information about the images is stored, used for analytics, or shared.",
-    "ToContinueUsing": "To continue using the Keyring scan feature, please allow camera permissions.",
+    "ToContinueUsing": "To continue using the OpenVTI Client scan feature, please allow camera permissions.",
     "Allow": "Allow",
     "OpenSettings": "Open settings",
   },
   "Biometry": {
     "Toggle": "Toggle Biometric Unlock",
-    "EnabledText1": "Use Face ID or fingerprint to open your Keyring instead of your PIN.",
-    "EnabledText1Bold": "you will need to use biometrics to open your Keyring.",
-    "EnabledText2": "This means all fingerprint and facial data added on this phone can be used to access your Keyring.",
-    "EnabledText3": "Anyone who can access your phone with biometrics can access your Keyring.",
+    "EnabledText1": "Use Face ID or fingerprint to open your OpenVTI Client instead of your PIN.",
+    "EnabledText1Bold": "you will need to use biometrics to open your OpenVTI Client.",
+    "EnabledText2": "This means all fingerprint and facial data added on this phone can be used to access your OpenVTI Client.",
+    "EnabledText3": "Anyone who can access your phone with biometrics can access your OpenVTI Client.",
     "EnabledText3Bold": "Ensure only you have access to your wallet.",
     "Warning": "Ensure only you have access to your wallet.",
     "UseToUnlock": "Use biometrics to unlock wallet?"
@@ -66,7 +66,7 @@ const translation = {
     // Page 1: Welcome
     "WelcomeHeading": "Welcome",
     "WelcomeParagraph": "Take control of your digital identity. Receive credentials, build trusted connections, and decide what to share.",
-    "LearnMoreLink": "Learn more about the Keyring project",
+    "LearnMoreLink": "Learn more about the OpenVTI Client project",
     // Page 2: Credentials
     "CredentialsHeading": "Digital Credentials",
     "CredentialsParagraph": "Receive IDs, certifications, and memberships directly to your wallet. Share them securely — always under your control.",
@@ -82,23 +82,23 @@ const translation = {
     "GetStarted": "Get Started",
     // Legacy keys (kept for backwards compatibility)
     "DifferentWalletHeading": "A different smart wallet",
-    "DifferentWalletParagraph": "Unlike other digital wallets, Keyring helps you prove who you are online by storing and using digital credentials issued by participating services.\n\nInteract with confidence with individuals and organizations you trust.",
+    "DifferentWalletParagraph": "Unlike other digital wallets, OpenVTI Client helps you prove who you are online by storing and using digital credentials issued by participating services.\n\nInteract with confidence with individuals and organizations you trust.",
     "DigitalCredentialsHeading": "Digital credentials",
     "DigitalCredentialsParagraph": "Digital credentials are the electronic equivalent of physical credentials such as certifications and permits offered by participating services.\n\nServices are simplified and expedited as organizations and individuals can confirm who you are with trusted information from digital credentials.",
     "PrivateConfidentialHeading": "Private and confidential",
     "PrivateConfidentialParagraph": "Your privacy is important.\n\nThe Applied Social Media Lab doesn't know when you use digital credentials, unless you're interacting with them. No analytics are recorded.\n\nYou approve every use of your digital credentials, and only provide the information that's needed.",
   },
   "Preface": {
-    "Paragraph1": "Most people will not have a need for Keyring because very few digital credentials are currently available.",
-    "Link1": "See where you can use Keyring",
-    "Paragraph2": "If Keyring isn't what you're looking for but you're curious, check out our",
-    "Link2": "Keyring showcase",
+    "Paragraph1": "Most people will not have a need for OpenVTI Client because very few digital credentials are currently available.",
+    "Link1": "See where you can use OpenVTI Client",
+    "Paragraph2": "If OpenVTI Client isn't what you're looking for but you're curious, check out our",
+    "Link2": "OpenVTI Client showcase",
   },
   "Screens": {
-    "Onboarding": "Keyring",
+    "Onboarding": "OpenVTI Client",
     "Terms": "Terms of Use",
     "Settings": "Menu",
-    "Preface": "Keyring",
+    "Preface": "OpenVTI Client",
     "VerificationSteps": "Setup steps",
     "EvidenceCollectionStep": {
       "Stage1": "Choose your identification",
@@ -150,11 +150,11 @@ const translation = {
   },
   "NetInfo": {
     "NoInternetConnectionTitle": "No internet connection",
-    "NoInternetConnectionMessage": "You're unable to access services using Keyring or receive credentials until you're back online.\n\nPlease check your internet connection."
+    "NoInternetConnectionMessage": "You're unable to access services using OpenVTI Client or receive credentials until you're back online.\n\nPlease check your internet connection."
   },
   "Tour": {
-    "GuideTitle": "Welcome to Keyring",
-    "WouldYouLike": "Would you like some guidance on how to use Keyring?",
+    "GuideTitle": "Welcome to OpenVTI Client",
+    "WouldYouLike": "Would you like some guidance on how to use OpenVTI Client?",
     "UseAppGuides": "Use app guides",
     "DoNotUseAppGuides": "Don't use app guides",
     "AddAndShare": "Add and share credentials",
@@ -177,8 +177,8 @@ const translation = {
   "Settings": {
     "Help": "Help",
     "MoreInformation": "More Information",
-    "PlayWithKeyring": "Play with Keyring",
-    "HelpUsingKeyring": "Help using Keyring",
+    "PlayWithOpenVTIClient": "Play with OpenVTI Client",
+    "HelpUsingOpenVTIClient": "Help using OpenVTI Client",
     "GiveFeedback": "Give feedback",
     "ReportAProblem": "Report a problem",
     "TermsOfUse": "Terms of use",
@@ -240,7 +240,7 @@ const translation = {
   "Tips": {
     "Header": "Tips",
     "GettingReady": "Getting your wallet ready...",
-    "Tip1": "For extra security, Keyring locks the app after 5 minutes of inactivity",
+    "Tip1": "For extra security, OpenVTI Client locks the app after 5 minutes of inactivity",
     "Tip2": "Unlike showing physical cards, you share only what is necessary from your credentials",
     "Tip3": "Your credentials are stored only on this phone, nowhere else",
     "Tip4": "Information is sent and received over an untraceable encrypted connection",
@@ -256,8 +256,8 @@ const translation = {
     "Tip14": "Even revoked or expired credentials can be usable if the organization doesn't request for it",
   },
   "Init": {
-    "MessageServiceTitle": "Keyring couldn't reach its message service",
-    "MessageServiceBody": "Your wallet and everything in it are fine. The service that carries Keyring's messages didn't answer. Check that this phone is online, then try again. If it is, the service may be down for a while.",
+    "MessageServiceTitle": "OpenVTI Client couldn't reach its message service",
+    "MessageServiceBody": "Your wallet and everything in it are fine. The service that carries OpenVTI Client's messages didn't answer. Check that this phone is online, then try again. If it is, the service may be down for a while.",
     "Retry": "Retry",
     "Starting": "Starting...",
     "FetchingPreferences": "Fetching preferences...",
@@ -271,18 +271,18 @@ const translation = {
   },
   "PushNotifications": {
     "HandleLimitTitle": "Notifications can't reach this agent yet",
-    "HandleLimitBody": "This phone is registered with the push service for as many agents as it allows, so notifications for this agent may not arrive. Keyring keeps working, and requests still wait in Requests.",
-    "NotificationsOffTitle": "Notifications for Keyring are turned off",
+    "HandleLimitBody": "This phone is registered with the push service for as many agents as it allows, so notifications for this agent may not arrive. OpenVTI Client keeps working, and requests still wait in Requests.",
+    "NotificationsOffTitle": "Notifications for OpenVTI Client are turned off",
   },
   "AddCredentialSlider": {
     "Choose": "Choose",
     "ScanQRCode": "Scan a QR code",
   },
   "Scan": {
-    "ScanOnySpecial": "Only special QR codes can be scanned by Keyring.",
-    "ScanOnlySpecial3": "Keyring reads your agent's code, a community's code, another Keyring user's contact code, or a vetter's ticket.",
-    "WhereToUseLink": "See where you can use Keyring",
-    "BadQRCodeDescription": "Keyring can't use this QR code. It reads your agent's code, a community's code, another Keyring user's contact code, or a vetter's ticket."
+    "ScanOnySpecial": "Only special QR codes can be scanned by OpenVTI Client.",
+    "ScanOnlySpecial3": "OpenVTI Client reads your agent's code, a community's code, another OpenVTI Client user's contact code, or a vetter's ticket.",
+    "WhereToUseLink": "See where you can use OpenVTI Client",
+    "BadQRCodeDescription": "OpenVTI Client can't use this QR code. It reads your agent's code, a community's code, another OpenVTI Client user's contact code, or a vetter's ticket."
   },
   "Services": {
     "CatalogueTitle": "Services",
@@ -539,8 +539,8 @@ const translation = {
     "Banner": "Remote Troubleshoot on. ID: {{ sessionId }}"
   },
   "AppUpdate": {
-    "Heading": "Update Keyring to the latest version",
-    "Body": "Keyring was updated with new improvements. Update your app now to enjoy the latest features and enhancements."
+    "Heading": "Update OpenVTI Client to the latest version",
+    "Body": "OpenVTI Client was updated with new improvements. Update your app now to enjoy the latest features and enhancements."
   },
   "HelpCentre": {
     "Title": "Help Centre"

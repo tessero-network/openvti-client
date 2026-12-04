@@ -34,11 +34,15 @@ import { StepUpAskHost } from '../modules/trust-tasks/screens/StepUpAskHost'
 import { VtaOfflineBanner } from '../modules/trust-tasks/screens/VtaStatus'
 import {
   isMessagesLink,
-  keyringAgentLinkKind,
+  openvtiClientAgentLinkKind,
   linkForLog,
   myAgentLinkParams,
 } from '../modules/trust-tasks/module/vtiLinks'
-import { linkNoticeToast, openKeyringLink, type KeyringLinkNotice } from '../modules/trust-tasks/module/keyringLinkOpen'
+import {
+  linkNoticeToast,
+  openOpenVTIClientLink,
+  type OpenVTIClientLinkNotice,
+} from '../modules/trust-tasks/module/openvtiClientLinkOpen'
 import { useVtiCardVault } from '../modules/trust-tasks/module/vtiCardVault'
 import { useVtiWalletCards } from '../modules/trust-tasks/module/vtiWalletCards'
 import { useVtiCardRenewal } from '../modules/trust-tasks/module/vtiCardRenewal'
@@ -222,16 +226,16 @@ const TabStack: React.FC = () => {
         return
       }
 
-      // An agent enrolment offer (keyring://vta/enrol?o=…), a community
-      // invitation (keyring://vti/invitation?c=…), a vetter's ticket
+      // An agent enrolment offer (openvti://vta/enrol?o=…), a community
+      // invitation (openvti://vti/invitation?c=…), a vetter's ticket
       // (vetting-ticket:?…) or a bare DID the phone's camera opened through
       // the `did` scheme — ours, not DIDComm OOB links. The same routing the
       // scanner and the paste screen use, and the person is told what
       // happened: nothing on screen used to say a link had failed.
-      if (keyringAgentLinkKind(deepLink)) {
+      if (openvtiClientAgentLinkKind(deepLink)) {
         try {
           if (agent) {
-            await openKeyringLink(
+            await openOpenVTIClientLink(
               deepLink,
               agent,
               // Through the main stack, as the scanner does: navigating to the
@@ -243,7 +247,7 @@ const TabStack: React.FC = () => {
                   Stacks.TabStack,
                   { screen: TabStacks.MyAgentStack, params: myAgentLinkParams(destination) }
                 ),
-              (notice: KeyringLinkNotice) => {
+              (notice: OpenVTIClientLinkNotice) => {
                 if (notice.kind === 'unusable') logger.warn(`agent link not usable: ${notice.message ?? 'unreadable'}`)
                 const toast = linkNoticeToast(notice, t, toastBottomOffset)
                 if (toast === 'hide') Toast.hide()

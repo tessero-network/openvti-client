@@ -30,7 +30,7 @@ const config = { mediatorDid: 'did:peer:2:mediator', communityDid }
 type Rec = { tags: Record<string, string>; content: Record<string, unknown> }
 const records: Rec[] = [
   {
-    tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
     content: {
       communityDid,
       vtaDid: 'did:webvh:example:linked-vta',
@@ -43,7 +43,7 @@ const records: Rec[] = [
   },
   {
     // A vetter grant for the persona, so the screen seats it at the desk.
-    tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
+    tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
     content: {
       kind: 'vetter-grant',
       communityDid,

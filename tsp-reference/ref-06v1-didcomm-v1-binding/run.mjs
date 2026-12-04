@@ -9,7 +9,7 @@
 //      and the document rides connection-encrypted end to end; the receiver
 //      recovers it from the `~attach` decorator byte-identically.
 //
-// The same @credo-ts/* 0.6.3 the Keyring app ships. Node runtime only — Hermes
+// The same @credo-ts/* 0.6.3 the OpenVTI Client app ships. Node runtime only — Hermes
 // is ref-08's job.
 
 import { readFileSync } from "node:fs";

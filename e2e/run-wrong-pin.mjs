@@ -25,7 +25,7 @@ import { byTestId, ensureAppium, existsTestId, screenshot, sleep, stopAppium, ta
 import { buildLacks } from "./lib/buildHas.js";
 import { PIN } from "./lib/config.js";
 import { unlockIfLocked } from "./lib/flows.js";
-import { makeDriver, textOf } from "./lib/keyringRoles.js";
+import { makeDriver, textOf } from "./lib/openvtiClientRoles.js";
 import { createRows, selectedRows } from "./lib/rows.js";
 
 export const ROW = "wrong-pin-clears";

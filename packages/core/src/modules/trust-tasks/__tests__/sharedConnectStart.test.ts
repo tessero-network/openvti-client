@@ -11,7 +11,7 @@ import type { VtiMediatorEndpoints } from '../module/VtiMediatorTransport'
 
 import {
   ENCOUNTER_ID,
-  KEYRING_STYLE_DID,
+  OPENVTI_CLIENT_STYLE_DID,
   MEDIATOR_DID,
   NOW,
   REFERENCE_STYLE_DID,
@@ -54,8 +54,8 @@ describe('previewSharedConnect', () => {
       kind: 'ready',
       endpoint: MEDIATOR_DID,
       preview: {
-        inviterDid: KEYRING_STYLE_DID,
-        didShort: `${KEYRING_STYLE_DID.slice(0, 24)}…`,
+        inviterDid: OPENVTI_CLIENT_STYLE_DID,
+        didShort: `${OPENVTI_CLIENT_STYLE_DID.slice(0, 24)}…`,
         label: 'Ada',
         carriage: 'tsp',
         exp: NOW + 600,
@@ -114,7 +114,7 @@ describe('startSharedConnect', () => {
       encounter: {
         enactment: ENCOUNTER_ID,
         myVid: 'did:peer:2.mine',
-        theirVid: KEYRING_STYLE_DID,
+        theirVid: OPENVTI_CLIENT_STYLE_DID,
         carriage: 'tsp',
         relay: MEDIATOR_DID,
         exp: NOW + 600,
@@ -195,7 +195,7 @@ describe('startSharedConnect', () => {
     const logged = JSON.stringify(logger.debug.mock.calls)
     expect(logged).toContain('RangeError')
     expect(logged).not.toContain(SENTINEL)
-    expect(logged).not.toContain(KEYRING_STYLE_DID)
+    expect(logged).not.toContain(OPENVTI_CLIENT_STYLE_DID)
   })
 
   it('never logs the label across a whole successful run', async () => {

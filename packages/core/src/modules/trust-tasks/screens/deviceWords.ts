@@ -63,8 +63,8 @@ export const deviceStatusOf = (device: {
 
 /**
  * What a person calls an admin of their agent. Every admin is listed, not
- * only Keyring phones: the label when there is one (Keyring's own rows read
- * "Keyring — <device name>"; the browser plugin's "browser-plugin …" reads as
+ * only OpenVTI Client phones: the label when there is one (OpenVTI Client's own rows read
+ * "OpenVTI Client — <device name>"; the browser plugin's "browser-plugin …" reads as
  * "Browser plugin"), otherwise a plain fallback by the kind of key. Never the
  * DID: that sits behind Details.
  */
@@ -73,7 +73,7 @@ export const deviceNameKey = (device: { did: string; label?: string }): { key?: 
   if (label && /browser[- ]plugin/i.test(label)) return { key: 'Devices.BrowserPlugin' }
   if (label) return { label }
   if (device.did.startsWith('did:key:')) return { key: 'Devices.AComputer' }
-  if (device.did.startsWith('did:peer:')) return { key: 'Devices.AKeyringPhone' }
+  if (device.did.startsWith('did:peer:')) return { key: 'Devices.AOpenVTIClientPhone' }
   return { key: 'Devices.Unnamed' }
 }
 
@@ -99,7 +99,7 @@ export interface AgentDeviceLike {
   wipedAt?: string
   accessRevoked: boolean
   wipePending: boolean
-  kind?: 'keyring'
+  kind?: 'openvti-client'
   limitedAccess?: boolean
   /** RFC 3339, when its access lapses; absent when it never does. */
   expiresAt?: string
@@ -109,8 +109,8 @@ type Translate = (key: string, options?: Record<string, unknown>) => string
 
 /**
  * A device as its row shows it: the name it registered, else today's plain
- * names ({@link deviceNameKey}); a phone when it registered as Keyring, or is
- * a Keyring phone from before registration (a did:peer key).
+ * names ({@link deviceNameKey}); a phone when it registered as OpenVTI Client, or is
+ * an OpenVTI Client phone from before registration (a did:peer key).
  */
 /** A device's name as its row shows it: the name it registered, else its label, else a plain name by kind. */
 export const deviceNameOf = (device: { did: string; label?: string; displayName?: string }, t: Translate): string => {
@@ -126,7 +126,7 @@ export const deviceViewOf = (device: AgentDeviceLike, t: Translate): DeviceView 
     ...(device.lastSeenAt ? { lastSeenAt: device.lastSeenAt } : {}),
     status: deviceStatusOf(device),
     thisPhone: device.isThisPhone,
-    phone: device.kind === 'keyring' || device.did.startsWith('did:peer:'),
+    phone: device.kind === 'openvti-client' || device.did.startsWith('did:peer:'),
     // A device that registered a name shows it whatever its label says, so
     // only one that does not is renamed from here (IN-123).
     namesItself: Boolean(readable(device.displayName)),

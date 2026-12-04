@@ -54,7 +54,7 @@ const connection = (
     theirLabel: label,
     connectionTypes: opts.mediator ? [DidCommConnectionType.Mediator] : [],
   })
-const witness = connection('conn-witness', 'keyring-witness')
+const witness = connection('conn-witness', 'openvti-client-witness')
 witness.metadata.set('witnessConnection', { witnessDid: 'did:example:witness' })
 // Zoe first and Bob's two exchanges apart, so the order on screen is the picker's own.
 const records = [

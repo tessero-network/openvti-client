@@ -89,7 +89,7 @@ const verify = (key, bytes, sig) =>
 
 // Reverse DNS of atl.seas.harvard.edu — the Applied Technology Lab at Harvard
 // SEAS, the party that controls the semantics under it (plan §6).
-const NS = "edu.harvard.seas.atl.keyring";
+const NS = "network.tessero.openvti";
 // The framework's own grammar for an ext immediate key (SPEC.md §4.5.1).
 const EXT_KEY_GRAMMAR = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/;
 
@@ -168,7 +168,7 @@ const DOMAIN = "witness.atl.seas.harvard.edu";
 // ======================================================= act 1: the rendezvous
 log("\n— act 1: the rendezvous EID — it LOCATES, it does not prove —");
 
-const EID_SALT = "keyring-locality-eid-v1";
+const EID_SALT = "openvti-client-locality-eid-v1";
 const EID_BYTES = 12;
 const UUID_PREFIX = "4b524c31"; // "KRL1" — leaves 12 bytes of EID in a 128-bit UUID
 function deriveEid(challenge, sessionTaskDigest) {
@@ -218,7 +218,7 @@ log("\n— act 2: the GATT transcript — this is the part that binds —");
 const NONCE = { A: "5a6b7c8d9e0f1a2b3c4d5e6f70819200", B: "0192837465afbecd0192837465afbecd" };
 
 function bindingFor({ taskDigestMultibase, challenge, sensorNonce, sensorDid }) {
-  return jcs({ context: "keyring-locality-v1", taskDigestMultibase, challenge, sensorNonce, sensorDid });
+  return jcs({ context: "openvti-client-locality-v1", taskDigestMultibase, challenge, sensorNonce, sensorDid });
 }
 function makeTranscript(hwKey, { taskDigestMultibase, challenge, sensorNonce, sensorDid }) {
   const bytes = bindingFor({ taskDigestMultibase, challenge, sensorNonce, sensorDid });
@@ -398,7 +398,7 @@ await checkAsync("a peer that does not recognize the namespace still accepts the
 });
 check("the namespace satisfies the framework's reverse-DNS grammar for an ext immediate key", () => {
   ok(EXT_KEY_GRAMMAR.test(NS), `${NS} is not a conforming ext key`);
-  ok(!EXT_KEY_GRAMMAR.test("keyring"), "a bare key must be non-conforming — the grammar is the point");
+  ok(!EXT_KEY_GRAMMAR.test("openvti-client"), "a bare key must be non-conforming — the grammar is the point");
 });
 
 // ==================================================== act 5: the VWC assertion

@@ -8,7 +8,7 @@
  * reach one already in the wild; only this layer can, and the party it must
  * tell is the applicant, who is a stranger to the problem.
  *
- * Measured on keyring-test, 2026-09-22: a vetter re-granted four times signed
+ * Measured on openvti-client-test, 2026-09-22: a vetter re-granted four times signed
  * under a revoked grant while a live one sat beside it.
  */
 const sent: { to: string; type: string; body: unknown }[] = []

@@ -12,7 +12,7 @@ own phone. Write every step assuming that.
 
 **What you need before starting:**
 
-- **`<N>` phones**, each with the Keyring app installed — one **host** phone
+- **`<N>` phones**, each with the OpenVTI Client app installed — one **host** phone
   and `<N-1>` **player** phones. (Say plainly here whether these can be
   emulators too, or must be real phones — e.g. if the game needs Bluetooth
   or camera-based locality, real phones are required.)

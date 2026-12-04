@@ -116,7 +116,7 @@ const roomBase = (id: string, type: string, subject: Record<string, unknown>) =>
 /**
  * The two cards accepting a room offer leaves in the member's agent (`vtc/rooms/offers/accept`). The membership
  * card's types are a community's; the authority card grants room actions at the room's own DID. Shapes as a
- * lab agent holds them (VTA 0.65, community A's "Keyring lab open", 10-27).
+ * lab agent holds them (VTA 0.65, community A's "OpenVTI Client lab open", 10-27).
  */
 export const roomMembershipCard = roomBase('urn:uuid:65ccef05-99bf-46f7-854b-b4f2989c7623', 'MembershipCredential', {})
 export const roomAuthorityCard = roomBase('urn:uuid:4de53d5f-2d7e-4b20-9634-51efcf4456dc', 'AuthorityCredential', {

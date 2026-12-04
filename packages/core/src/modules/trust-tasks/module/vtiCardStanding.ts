@@ -30,7 +30,7 @@ interface RevocationRecord {
   checkedAt: string
 }
 
-const RECORD_TYPE = 'keyring/vti-card-standing'
+const RECORD_TYPE = 'openvti-client/vti-card-standing'
 const KIND = 'revocation'
 const known = new Map<string, RevocationRecord>()
 

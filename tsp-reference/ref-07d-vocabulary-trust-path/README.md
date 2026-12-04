@@ -19,7 +19,7 @@ every request to it is counted.
 ## The subject is the real loader
 
 `createVrcDocumentLoader` (`core/src/modules/vrc/createVrcDocumentLoader.ts`) is
-the document loader the Keyring agent is configured with
+the document loader the OpenVTI Client agent is configured with
 (`app/src/utils/bc-agent-modules.ts:185`). This rung loads the **compiled shipped
 module** and drives it directly — the DID resolver is stubbed because no `did:`
 URL is used here, so every `http(s)` URL takes the real code path.
@@ -37,7 +37,7 @@ with no allowlist.
 ## What it proves
 
 **Check 0.** The five bundled contexts resolve with **0 network requests**. That is
-the design: Keyring bundles contexts so verification works offline.
+the design: OpenVTI Client bundles contexts so verification works offline.
 
 **Check 1 — verification phones home.** One unbundled community context produces
 **one outbound request to that community's server, at verification time**. The
@@ -94,7 +94,7 @@ status quo — an unversioned URL fetched at verification time — and that is w
 
 - **Not a claim that anyone does this.** Check 3 demonstrates a capability, not an
   observed attack. No community vocabulary was harmed.
-- **Not specific to Keyring's loader.** Any RDF-canonicalizing verifier that
+- **Not specific to OpenVTI Client's loader.** Any RDF-canonicalizing verifier that
   resolves contexts at verification time has the same exposure; ours is simply the
   one available to instrument. A verifier with a hard allowlist and no fallback
   fetch has the availability problem instead.

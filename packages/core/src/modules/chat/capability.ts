@@ -1,11 +1,11 @@
 /**
- * Whether a contact speaks `keyring/chat/1.0`.
+ * Whether a contact speaks `openvti-client/chat/1.0`.
  *
- * Keyring has no DIDComm Discover Features exchange. A contact's
+ * OpenVTI Client has no DIDComm Discover Features exchange. A contact's
  * capabilities come from the RCE version it announces in the relationship
  * handshake (`vrc:rceVersion:<n>`), stored on its RelationshipDidRecord, the
  * same check VRC issuance uses (`counterpartyRceVersionAtLeast` in
- * vrc-manager.ts). Version 6 means "speaks keyring/chat/1.0".
+ * vrc-manager.ts). Version 6 means "speaks openvti-client/chat/1.0".
  *
  * Chat events ride DIDComm v1 connections only, for now. Over v2 (and TSP) a
  * message can reach a connection with no authenticated sender, and the
@@ -21,7 +21,7 @@ import type { Agent } from '@credo-ts/core'
 import { RelationshipDidRepository } from '../vrc/repositories/RelationshipDidRepository'
 import { getChatPeerRepository } from './ChatModule'
 
-/** The first RCE protocol version whose peers speak `keyring/chat/1.0`. */
+/** The first RCE protocol version whose peers speak `openvti-client/chat/1.0`. */
 export const CHAT_MIN_RCE_VERSION = 6
 
 /**

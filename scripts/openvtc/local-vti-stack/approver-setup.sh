@@ -15,7 +15,7 @@ VTA_SLUG="${VTA_SLUG:-${RUNNER_VTA:-bob}}"
 # PNM_HOME only when set (pnm since VTI main reads it as its config home).
 [ -n "${PNM_HOME:-}" ] && export PNM_HOME
 PNM="${PNM_BIN:-$HOME/vti-stack/bin/pnm}"   # signed, stable (sign-lab-tool.sh)
-SET="${APPROVER_SET:-keyring-approvers}"
+SET="${APPROVER_SET:-openvti-client-approvers}"
 TASK_DEFAULT="https://trusttasks.org/spec/keys/export-secret/0.1"
 strip() { sed -e 's/\x1b\[[0-9;]*m//g' | grep -v "█\|╗\|╝\|║\|^\s*$" || true; }
 

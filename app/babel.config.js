@@ -13,7 +13,7 @@ const plugins = [
       alias: {
         '@': './src',
         '@assets': './src/assets',
-        '@keyring-theme': './src/keyring-theme',
+        '@openvti-client-theme': './src/openvti-client-theme',
         '@components': './src/components',
         '@events': './src/events',
         '@hooks': './src/hooks',

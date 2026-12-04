@@ -23,7 +23,7 @@ export interface CardConsentSheetProps {
   community: string
   /** The name that would go on the card. */
   name: string
-  /** Who would see it, in words ("all members of Keyring Lab"). */
+  /** Who would see it, in words ("all members of OpenVTI Client Lab"). */
   seenBy: string
   saving: boolean
   onSend: () => void

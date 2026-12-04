@@ -80,9 +80,9 @@ path.
 
 - This is the Hermes VM binary + the RN Babel transform — the app's engine and
   syntax pipeline, but not a full Metro build on a device. **ref-03c** closes
-  that gap by running the same probe inside the real Keyring app on a simulator.
+  that gap by running the same probe inside the real OpenVTI Client app on a simulator.
 - No randomness is exercised (vectors fix the ephemeral key). Production RN
-  still needs `getRandomValues` — Keyring's `app/index.js` already installs
+  still needs `getRandomValues` — OpenVTI Client's `app/index.js` already installs
   `react-native-get-random-values` before anything else.
 
 ## Files

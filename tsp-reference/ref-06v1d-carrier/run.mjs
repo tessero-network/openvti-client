@@ -9,7 +9,7 @@
 //   1  Implementation cost — what a dedicated type actually requires in Credo
 //      (spoiler: a small message class + one handler registration).
 //   2  Chat pollution — what each carriage leaves in the wallet's chat store,
-//      which in Keyring is a real user-facing surface.
+//      which in OpenVTI Client is a real user-facing surface.
 //   3  Graceful degradation — what a Trust-Task-UNAWARE wallet does when it
 //      receives each (the "reach" argument for basic-message, tested).
 

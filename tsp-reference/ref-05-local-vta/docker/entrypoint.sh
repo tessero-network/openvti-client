@@ -5,7 +5,7 @@
 # docs call out for exactly this case):
 #   • data_dir_exists = "reuse" — a mounted volume is not treated as a
 #     conflict, so restarts don't wipe or refuse.
-#   • a non-keyring secrets backend — containers have no OS keyring. This
+#   • a non-openvti-client secrets backend — containers have no OS openvti-client. This
 #     dev image uses "plaintext"; sealed/CI images should use "config_seed".
 set -eu
 

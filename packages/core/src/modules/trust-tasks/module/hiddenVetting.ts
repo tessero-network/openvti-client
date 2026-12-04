@@ -10,9 +10,9 @@
  *    community counts distinct vouchers from the proof.
  *
  * **The proof is built by the user's VTA, not by this phone** (the parent plan's
- * D4, and `keyring_implementation_subtask.md` §0): the agent derives a
+ * D4, and `openvti_client_implementation_subtask.md` §0): the agent derives a
  * per-application PCS key, holds it, verifies each attestation and builds the
- * proof. This module is Keyring's part — which steps are dispatched in what
+ * proof. This module is OpenVTI Client's part — which steps are dispatched in what
  * order, the small record that lets a half-finished application be found again,
  * and what a screen may honestly say about progress.
  *
@@ -40,7 +40,7 @@ import {
   pcsErrorCode,
 } from './pcsVtaPayloads'
 
-const RECORD_TYPE = 'keyring/hidden-vetting'
+const RECORD_TYPE = 'openvti-client/hidden-vetting'
 const KIND = 'application'
 
 /** The capability an identity needs at the agent to run the applicant's round. */
@@ -433,7 +433,7 @@ export async function beginHiddenApplication(
   const usable = await hiddenVettingUsable(client, hiddenParametersOf(criterion))
   if (!usable.usable) {
     throw Object.assign(new Error(`this agent cannot apply privately: ${usable.because}`), {
-      code: `keyring/hidden-vetting/createApplication:${usable.because}`,
+      code: `openvti-client/hidden-vetting/createApplication:${usable.because}`,
     })
   }
   if (!joinDid) throw new Error('no persona to join this community as')

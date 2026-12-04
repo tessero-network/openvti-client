@@ -58,8 +58,8 @@ describe('listing what the phone holds', () => {
     const store = new GenericRecordsCommunityStore(
       agentHolding([
         // What the old key wrote: the same credential under two arrival times.
-        { tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'vetting-statement:c:1' }, content: held(credential, '2026-09-23T10:00:00Z') },
-        { tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'vetting-statement:c:2' }, content: held(credential, '2026-09-23T10:00:09Z') },
+        { tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'vetting-statement:c:1' }, content: held(credential, '2026-09-23T10:00:00Z') },
+        { tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'vetting-statement:c:2' }, content: held(credential, '2026-09-23T10:00:09Z') },
       ])
     )
     const list = await store.listHeldCredentials('vetting-statement', communityDid)
@@ -71,8 +71,8 @@ describe('listing what the phone holds', () => {
   it('keeps two genuinely different statements', async () => {
     const store = new GenericRecordsCommunityStore(
       agentHolding([
-        { tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'a' }, content: held(statement('name.legal'), '2026-09-23T10:00:00Z') },
-        { tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'b' }, content: held(statement('address'), '2026-09-23T10:00:01Z') },
+        { tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'a' }, content: held(statement('name.legal'), '2026-09-23T10:00:00Z') },
+        { tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'b' }, content: held(statement('address'), '2026-09-23T10:00:01Z') },
       ])
     )
     expect(await store.listHeldCredentials('vetting-statement', communityDid)).toHaveLength(2)

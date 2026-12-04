@@ -270,14 +270,14 @@ export const UNSERVED_LISTING_MS = 30 * 60 * 1000
 
 /**
  * The custody tasks that pick the member they act as (vta-service `room_member.rs`, MEMBER_EXT): browse, read, open,
- * file-key, backfill, chain, commit, profile read and seal, at any version (Keyring sends no profile write). Not `read-marker`, `key-package`, `welcome`,
+ * file-key, backfill, chain, commit, profile read and seal, at any version (OpenVTI Client sends no profile write). Not `read-marker`, `key-package`, `welcome`,
  * `list`, `watch` or `act` (which names its member as the document's issuer).
  */
 /** A read of a room's records: what the open room's screen waits for (roomInView). */
 const ROOM_READ_TASK = /\/rooms\/keys\/(browse|read)\/\d/
 const CUSTODY_TASK = /\/rooms\/keys\/((browse|read|open|file-key|backfill|chain|commit|seal)|profile\/read)\/\d/
 
-/** Keyring's and the agent's extension namespace on rooms tasks. */
+/** OpenVTI Client's and the agent's extension namespace on rooms tasks. */
 const ROOMS_EXT = 'org.openvtc.rooms'
 
 /** A member the agent takes: a DID, never a DID URL. */
@@ -314,7 +314,7 @@ export const BUILT: ReadonlySet<RoomsOperation> = new Set<RoomsOperation>([
  * identifier, never a descriptive slug" (room schema `RecordMetadata.key`). It began "note/" before 277.8.
  */
 export function postKey(idempotencyKey: string): string {
-  return bytesToHex(sha256(utf8ToBytes(`keyring.rooms.post|${idempotencyKey}`))).slice(0, 32)
+  return bytesToHex(sha256(utf8ToBytes(`openvti-client.rooms.post|${idempotencyKey}`))).slice(0, 32)
 }
 
 /**
@@ -749,7 +749,7 @@ export class AgentRoomsService implements RoomsService {
     // as `detailsNotLoaded`, and the other communities' rooms are unaffected. Why it did not answer is logged.
     // One skipped because a step keeps the session as another identity is not unreachable: it is read again when the
     // session is free (`onReadable`), and meanwhile its rooms show from custody too. One that answers it has no such
-    // task was reached, and is too old for rooms; `unsupportedVersion` is not read so, as Keyring may be the one behind.
+    // task was reached, and is too old for rooms; `unsupportedVersion` is not read so, as OpenVTI Client may be the one behind.
     const unreachable: string[] = []
     const tooOld: string[] = []
     const kept: RoomsCommunity[] = []
@@ -2239,7 +2239,7 @@ export class AgentRoomsService implements RoomsService {
   // Later phases. Each reports its status, so a screen never reaches these while they are not built.
   private notYet(operation: RoomsOperation): Promise<never> {
     return this.require(operation).then(() => {
-      throw new RoomsUnavailable(operation, 'clientNotBuilt', 'not built in this version of Keyring')
+      throw new RoomsUnavailable(operation, 'clientNotBuilt', 'not built in this version of OpenVTI Client')
     })
   }
 
@@ -2264,7 +2264,7 @@ export class AgentRoomsService implements RoomsService {
     if (draft.attachment) await this.requireUpload(room, draft.attachment.size)
     if (draft.body.trim().length === 0 && !draft.attachment)
       throw new RoomsRefused('write', 'empty', false, 'the note has no text')
-    // A post's limit is its words, not the keyring.chat/1 message around them, whose escaping (quotes, line breaks)
+    // A post's limit is its words, not the openvti-client.chat/1 message around them, whose escaping (quotes, line breaks)
     // would refuse a post the composer allowed, on every retry.
     const words = chatMessageText(draft.body, this.now()) ?? draft.body
     if (words.length > NOTE_BODY_MAX || draft.title.length > NOTE_TITLE_MAX)

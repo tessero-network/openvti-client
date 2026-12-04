@@ -77,7 +77,7 @@ const fileOf = (attachment: RoomsAttachment, fileId: string): RoomFile => ({
 })
 
 /**
- * A chat message in a sample room: a keyring.chat/1 message body, as the composer writes one. The event ids are
+ * A chat message in a sample room: a openvti-client.chat/1 message body, as the composer writes one. The event ids are
  * fixed and dated 2023, so the chat parser's clock window accepts them whatever the run's date.
  */
 const chatPost = (
@@ -158,7 +158,7 @@ function sampleState() {
           pinned: false,
           body: '',
         },
-        // The chat (data rooms mock): keyring.chat/1 messages, as Keyring posts them. Untitled, so they stay in Chat.
+        // The chat (data rooms mock): openvti-client.chat/1 messages, as OpenVTI Client posts them. Untitled, so they stay in Chat.
         chatPost('m1', 5, TERM, '2026-10-21T14:50:00Z', 'Draft agenda is in Files. Can everyone look before Thursday?'),
         { ...chatPost('m2', 6, RIVER, '2026-10-21T15:05:00Z', 'Agenda, Oct 30'), files: [AGENDA] },
         chatPost('m3', 7, ME, '2026-10-22T08:10:00Z', 'Looks good. Item 3 needs a vote.'),

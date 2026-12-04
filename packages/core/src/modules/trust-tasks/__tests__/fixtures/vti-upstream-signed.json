@@ -31,7 +31,7 @@
   },
   "cardDigest": "zQmZdubwrW14GRABWD49GQ6DbRPZDA81uiaD9YDw5ZqVH5c",
   "community": "did:webvh:QmCommunity:dids.example:community",
-  "note": "Signed by upstream code (wallet scripts/openvtc/card-verify sign-fixtures: vta-sdk sign_card, sign_statement). Never re-sign with Keyring's code.",
+  "note": "Signed by upstream code (wallet scripts/openvtc/card-verify sign-fixtures: vta-sdk sign_card, sign_statement). Never re-sign with OpenVTI Client's code.",
   "session": {
     "challenge": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
     "documentId": "urn:uuid:7c9d0e1f-2a3b-4c5d-8e6f-7a8b9c0d1e2f",

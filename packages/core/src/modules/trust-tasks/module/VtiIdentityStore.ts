@@ -129,7 +129,7 @@ export interface VtiIdentityStore {
   clearMintKey?(communityDid: string): Promise<void>
 }
 
-const RECORD_TYPE = 'keyring/vti-identity'
+const RECORD_TYPE = 'openvti-client/vti-identity'
 
 /** A record key per agent and community; the community alone when no agent is known. */
 export const agentScoped = (vtaDid: string | undefined, communityDid: string): string =>

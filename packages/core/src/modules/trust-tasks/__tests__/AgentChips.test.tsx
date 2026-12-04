@@ -1,7 +1,7 @@
 /**
  * The agent chips across the top of "Your agent": the current chip is
  * scrolled into view, and a long name loses its middle, not its end (236,
- * Pixel: two "keyring-runner-…" agents read alike, and the chip switched to
+ * Pixel: two "openvti-client-runner-…" agents read alike, and the chip switched to
  * stayed half off the screen's edge).
  */
 import { act, render } from '@testing-library/react-native'
@@ -16,8 +16,8 @@ const UIUX = 'did:webvh:example:keyring-runner-uiux'
 const OPENVTC = 'did:webvh:example:keyring-runner-openvtc'
 
 const chips = (current: string): AgentChip[] => [
-  { vtaDid: UIUX, name: 'keyring-runner-uiux', current: current === UIUX, waiting: 0 },
-  { vtaDid: OPENVTC, name: 'keyring-runner-openvtc', current: current === OPENVTC, waiting: 0 },
+  { vtaDid: UIUX, name: 'openvti-client-runner-uiux', current: current === UIUX, waiting: 0 },
+  { vtaDid: OPENVTC, name: 'openvti-client-runner-openvtc', current: current === OPENVTC, waiting: 0 },
 ]
 
 const layout = (x: number) => ({ nativeEvent: { layout: { x, y: 0, width: 220, height: 44 } } })

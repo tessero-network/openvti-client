@@ -60,7 +60,7 @@ export async function platformPushRegistration(): Promise<PushRegistration | und
     throw e
   }
   if (Platform.OS === 'ios') {
-    // The gateway sends to APNs directly with Keyring's own key, so it needs
+    // The gateway sends to APNs directly with OpenVTI Client's own key, so it needs
     // the APNs device token, not Firebase's. On a first registration it can
     // arrive just after registering returns: wait for it.
     const startedAt = Date.now()
@@ -127,7 +127,7 @@ export function whenPlatformTokenArrives(arrived: () => void): () => void {
   )
 }
 
-const HANDLE_KEY_PREFIX = 'keyring.push.handle.'
+const HANDLE_KEY_PREFIX = 'openvti-client.push.handle.'
 
 /** Each agent's wake handle, kept on this phone (see {@link WakeHandleStore}). */
 export const appWakeHandles: WakeHandleStore & { count(): Promise<number> } = {
@@ -221,7 +221,7 @@ export async function notificationPermissionStatus(): Promise<PermissionState> {
 }
 
 /**
- * Whether the phone lets Keyring show notifications right now, for a person
+ * Whether the phone lets OpenVTI Client show notifications right now, for a person
  * who has already turned them on. Not {@link notificationPermissionStatus}:
  * on Android, react-native-permissions' `checkNotifications` never answers
  * BLOCKED — it reads `areNotificationsEnabled()` and answers GRANTED or DENIED

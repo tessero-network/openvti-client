@@ -24,7 +24,7 @@ const queues = new Map<string, Promise<unknown>>()
  * outside it puts back a copy it read before another's write, and that write is lost.
  */
 export const membershipLockKey = (communityDid: string, personaDid: string): string =>
-  `keyring/vti-membership:${communityDid}:${personaDid}`
+  `openvti-client/vti-membership:${communityDid}:${personaDid}`
 
 /** Run `work` after every earlier piece of work for the same `lockKey` has settled. */
 export function withKeyLock<T>(lockKey: string, work: () => Promise<T>): Promise<T> {

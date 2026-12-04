@@ -1,7 +1,7 @@
 /**
  * Single-device: joining a community that serves join 0.3
  * (`vtc/join-requests/manifest/0.3`, `submit/0.3`) through the Join screen's
- * "ways in" card (keyring-bifold #251 on the model of #252).
+ * "ways in" card (openvti-client-bifold #251 on the model of #252).
  *
  * The phone is already linked to its agent (run-vta-link.js with E2E_KEEP_APP=1).
  *
@@ -19,8 +19,8 @@
  * nothing in hand the suggested way is `review`, and meeting it means an
  * administrator decides — never that the person is admitted.
  *
- * Usage: PLATFORM=ios UDID=… KEYRING_COMMUNITY_DID=… KEYRING_COMMUNITY_REST=…
- *        KEYRING_COMMUNITY_ADMIN_CRED=… [KEYRING_COMMUNITY_NAME=…] MODE=plain node run-vti-join03.js
+ * Usage: PLATFORM=ios UDID=… OPENVTI_CLIENT_COMMUNITY_DID=… OPENVTI_CLIENT_COMMUNITY_REST=…
+ *        OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED=… [OPENVTI_CLIENT_COMMUNITY_NAME=…] MODE=plain node run-vti-join03.js
  */
 import "./lib/cli-guard.js";
 import { execFileSync } from "node:child_process";
@@ -29,7 +29,7 @@ import path from "node:path";
 
 import { dumpSource, ensureAppium, existsTestId, screenshot, scrollToTestId, sleep, stopAppium, tapTestIdByCoordinates, waitForTestId } from "./lib/driver.js";
 import { CONFIRM_APPEARS_WITHIN_MS, handleBiometricConfirmIfPresent, pasteLinkFromHome } from "./lib/flows.js";
-import { makeDriver, textOf, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, textOf, unlockToHome } from "./lib/openvtiClientRoles.js";
 import { printFailure, printSuccess } from "./lib/banner.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -37,12 +37,12 @@ const ADMIN = path.resolve(here, "../tsp-reference/ref-20-local-vetting/vtc-admi
 const PLATFORM = process.env.PLATFORM || "ios";
 const UDID = PLATFORM === "android" ? process.env.ANDROID_UDID || process.env.UDID : process.env.UDID;
 const MODE = process.env.MODE || "view";
-const DID = process.env.KEYRING_COMMUNITY_DID;
-const REST = process.env.KEYRING_COMMUNITY_REST;
-const CRED = process.env.KEYRING_COMMUNITY_ADMIN_CRED;
-const NAME = process.env.KEYRING_COMMUNITY_NAME || "Join 03 test";
+const DID = process.env.OPENVTI_CLIENT_COMMUNITY_DID;
+const REST = process.env.OPENVTI_CLIENT_COMMUNITY_REST;
+const CRED = process.env.OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED;
+const NAME = process.env.OPENVTI_CLIENT_COMMUNITY_NAME || "Join 03 test";
 const TAG = process.env.SHOT_TAG || MODE;
-if (!DID || !REST || !CRED) throw new Error("KEYRING_COMMUNITY_DID, KEYRING_COMMUNITY_REST and KEYRING_COMMUNITY_ADMIN_CRED are required");
+if (!DID || !REST || !CRED) throw new Error("OPENVTI_CLIENT_COMMUNITY_DID, OPENVTI_CLIENT_COMMUNITY_REST and OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED are required");
 
 const utc = () => new Date().toISOString().slice(11, 23) + "Z";
 const log = (s) => console.log(`[e2e] ${utc()} ${s}`);
@@ -90,7 +90,7 @@ try {
   d = await makeDriver({ platform: PLATFORM, udid: UDID, deviceName: process.env.IOS_DEVICE_NAME, keepState: true });
   await unlockToHome(d);
   const t0 = Date.now();
-  await pasteLinkFromHome(d, `keyring://vti/community?d=${encodeURIComponent(DID)}&n=${encodeURIComponent(NAME)}`);
+  await pasteLinkFromHome(d, `openvti://vti/community?d=${encodeURIComponent(DID)}&n=${encodeURIComponent(NAME)}`);
   await waitForTestId(d, "JoinWaysTitle", 90000);
   log(`"what it asks" shown after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const card = await readCard(d);
@@ -152,7 +152,7 @@ try {
     log(`community: request ${request.id} ${request.status}`);
     await tapTestIdByCoordinates(d, "Contacts").catch(() => undefined);
     await sleep(2000);
-    await pasteLinkFromHome(d, `keyring://vti/community?d=${encodeURIComponent(DID)}&n=${encodeURIComponent(NAME)}`);
+    await pasteLinkFromHome(d, `openvti://vti/community?d=${encodeURIComponent(DID)}&n=${encodeURIComponent(NAME)}`);
     await waitForTestId(d, "JoinWaysTitle", 90000);
     const again = await readCard(d);
     await scrollToTestId(d, "JoinWaysTitle", 6, ABOVE_BUTTONS).catch(() => undefined);

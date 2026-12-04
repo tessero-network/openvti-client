@@ -86,11 +86,11 @@ function fakeAgent(records: { tags: Record<string, string>; content: Record<stri
 }
 
 const manager = {
-  tags: { recordType: 'keyring/vti-identity', kind: 'manager', key: config.vtaDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'manager', key: config.vtaDid },
   content: { vtaDid: config.vtaDid, did: 'did:key:z6MkManager', createdAt: '2026-09-18T00:00:00Z' },
 }
 const persona = {
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: config.communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: config.communityDid },
   content: {
     communityDid: config.communityDid,
     vtaDid: config.vtaDid,
@@ -102,7 +102,7 @@ const persona = {
   },
 }
 const vetterGrant = {
-  tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'g1' },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'g1' },
   content: {
     kind: 'vetter-grant',
     communityDid: config.communityDid,
@@ -592,7 +592,7 @@ describe('My Agent — the connected gate', () => {
     })
     expect(tree.queryByTestId(testIdWithKey('MyAgentMembershipCard'))).toBeNull()
     records.push({
-      tags: { recordType: 'keyring/vti-community', kind: 'membership', key: config.communityDid },
+      tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: config.communityDid },
       content: {
         communityDid: config.communityDid,
         personaDid,
@@ -619,7 +619,7 @@ describe('My Agent — the connected gate', () => {
       manager,
       persona,
       {
-        tags: { recordType: 'keyring/vti-community', kind: 'invitation', key: 'inv-1' },
+        tags: { recordType: 'openvti-client/vti-community', kind: 'invitation', key: 'inv-1' },
         content: {
           id: 'inv-1',
           communityDid: config.communityDid,

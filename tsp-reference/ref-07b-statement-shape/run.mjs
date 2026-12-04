@@ -3,7 +3,7 @@
 // cred-spec #45 proposes folding the VWC into a `StatementCredential` profile
 // (predicate `dtg:witnessed`, object `digestMultibase`). This rung asks what
 // that costs an implementer who has WD02-shaped VWCs in the field, using
-// Keyring's real artifacts and real code.
+// OpenVTI Client's real artifacts and real code.
 //
 // Four acts:
 //   1. verifier battery parity      — does the profile change any check?
@@ -156,7 +156,7 @@ line(
 )
 console.log('\n   The cost of B is not in these four. It is everywhere else that reads')
 console.log('   credentialSubject.id: holder binding, correlation scope, and the "two')
-console.log('   credentials share a subject" ZK predicate. Keyring reads it in the display')
+console.log('   credentials share a subject" ZK predicate. OpenVTI Client reads it in the display')
 console.log('   layer and in contact matching, so B is a wider change for us than C —')
 console.log('   which is the same conclusion #45 reaches from the spec side.')
 line(
@@ -252,7 +252,7 @@ for (const [file, re] of readSites) {
 }
 line(sites > 0 && sites <= 5, `${sites} read site(s) hard-code taskContext's position inside credentialSubject`)
 console.log('\n   WD02 already puts taskContext at the credential top level, so these sites are')
-console.log('   a WD02-alignment fix Keyring owes regardless of #45 — not a cost of the profile.')
+console.log('   a WD02-alignment fix OpenVTI Client owes regardless of #45 — not a cost of the profile.')
 
 // ---------------------------------------------------------------- Act 4 ----
 head(4, 'cross-implementation: what does the DTG reference implementation accept?')
@@ -270,7 +270,7 @@ if (!cargoOk) {
   mkdirSync(outDir, { recursive: true })
 
   // Start from the one shape the reference implementation accepts, then re-add
-  // each Keyring member in isolation so every verdict has exactly one cause.
+  // each OpenVTI Client member in isolation so every verdict has exactly one cause.
   const accepted = clone(taskVwc)
   accepted.issuer = taskVwc.issuer.id
   accepted.taskContext = accepted.credentialSubject.taskContext
@@ -294,7 +294,7 @@ if (!cargoOk) {
   }
   const cases2 = [
     ['00-reference-accepted-form', accepted],
-    ['01-issuer-as-object', mut((v) => (v.issuer = { id: v.issuer, name: 'Keyring Witness' }))],
+    ['01-issuer-as-object', mut((v) => (v.issuer = { id: v.issuer, name: 'OpenVTI Client Witness' }))],
     ['02-witnessContext-hardwareAttestationIncluded', mut((v) => (v.credentialSubject.witnessContext.hardwareAttestationIncluded = false))],
     ['03-witnessContext-localityVerification', mut((v) => (v.credentialSubject.witnessContext.localityVerification = { type: 'proximity', confirmed: true }))],
     ['04-credentialSubject-parties', mut((v) => (v.credentialSubject.parties = ['did:example:a', 'did:example:b']))],
@@ -321,7 +321,7 @@ if (!cargoOk) {
     console.log(`   ${verdict.padEnd(9)} ${file.replace('.json', '').padEnd(46)} ${(detail ?? '').slice(0, 60)}`)
   }
   const accepted0 = rows.find((r) => r.startsWith('00-'))
-  line(accepted0?.includes('ACCEPTED'), 'a WD02-conformant Keyring VWC IS accepted by the reference implementation')
+  line(accepted0?.includes('ACCEPTED'), 'a WD02-conformant OpenVTI Client VWC IS accepted by the reference implementation')
   const rejects = rows.filter((r) => !r.startsWith('00-') && r.includes('REJECTED')).length
   line(rejects === cases2.length - 1, `every other variant is rejected — ${rejects} independently fatal divergences`)
 }

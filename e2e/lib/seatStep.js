@@ -1,5 +1,5 @@
 // The vetting seat's first step, waited for (UI smoothness: Vetting draws VettingSeatLoading until its reads finish).
-// Dependency-free, so its test runs in CI; keyringRoles.awaitSeatStep wires it to a real session.
+// Dependency-free, so its test runs in CI; openvtiClientRoles.awaitSeatStep wires it to a real session.
 
 /**
  * Wait until the seat shows a step of `role`, whichever it is, and return it. Until the seat's reads finish (persona,

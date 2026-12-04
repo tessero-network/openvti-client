@@ -79,7 +79,12 @@ function identities() {
   return store as unknown as VtiIdentityStore & { setPersona: jest.Mock }
 }
 
-const listed = { did: PERSONA_DID, contextId: 'keyring', scid: 'Qm', serverId: 'serverless' } as unknown as VtaMintedDid
+const listed = {
+  did: PERSONA_DID,
+  contextId: 'openvti-client',
+  scid: 'Qm',
+  serverId: 'serverless',
+} as unknown as VtaMintedDid
 
 const adopt = async (vault: ReturnType<typeof fakeVault>, store: VtiIdentityStore) =>
   adoptAgentIdentities({

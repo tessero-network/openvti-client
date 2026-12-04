@@ -296,7 +296,7 @@ Matching outcome evidence is a Trust Task document whose `threadId` equals the
 credential's `taskContext`, whose `type` is either the request's Type URI with
 `#response` or `trust-task-error`, and whose `proof` verifies.
 
-**Keyring does not retain these today.** A VWC in our wallet is currently a
+**OpenVTI Client does not retain these today.** A VWC in our wallet is currently a
 standalone credential; the witness ceremony's messages are transient. To present
 a VWC as evidence that the ceremony completed — which is the entire point of a
 witnessed exchange — we must:
@@ -335,7 +335,7 @@ VerifiableCredential
 All six share the normative **Base Structure** of [[DTG-CRED]] §Base Structure,
 and VRC and VMC are both *edge credentials* forming a complete DTG edge from a
 bidirectional pair. The functional categories are "descriptive aids only; they
-do not appear in credential schemas." Keyring already mints exactly this shape —
+do not appear in credential schemas." OpenVTI Client already mints exactly this shape —
 `vrc-manager.ts:249` emits
 `['VerifiableCredential', 'DTGCredential', 'RelationshipCredential']`, byte-identical
 to the reference implementation's.
@@ -481,7 +481,7 @@ OID4VCI objects — the snake_case `credential_response` is the tell that they
 carry a foreign vocabulary verbatim — and DTG credentials do not travel that
 idiom: every DTG credential in OpenVTC uses the signed-VC-in-payload form. The
 issuance legs are also unimplemented upstream ("Handlers … land in later Phase 3
-slices"), so adopting them would make Keyring the only implementation wrapping a
+slices"), so adopting them would make OpenVTI Client the only implementation wrapping a
 DTG credential in an OID4VCI envelope, against handlers nobody has written.
 
 **Capability negotiation moves to `trust-task-discovery`** ([[TT-SPEC]] §11),
@@ -625,7 +625,7 @@ section hands it to the DTG Core Credentials task force — us — "to take over
 and amend". Its shape, confirmed against Credo by
 [`tsp-reference/ref-06v1-didcomm-v1-binding`](../../../tsp-reference/ref-06v1-didcomm-v1-binding/)
 and [`ref-06v1b-mediated`](../../../tsp-reference/ref-06v1b-mediated/)
-(19 checks; agent-to-agent and through the production Keyring mediator):
+(19 checks; agent-to-agent and through the production OpenVTI Client mediator):
 
 - **Carriage:** the document rides an `~attach` decorator (reserved id
   `trust-task`) on a basic message, `content` staying a human-readable summary
@@ -765,7 +765,7 @@ cost to this workstream.
 
 ### 8.5 The ecosystem has the same gap — which reframes the contribution
 
-The parent plan's §7.6 frames the witnessed-exchange spec as making Keyring's
+The parent plan's §7.6 frames the witnessed-exchange spec as making OpenVTI Client's
 protocol "legible to the whole VTI world." Upstream's own VRC exchange is
 mid-migration: the registry now carries `vtc/relationships/request` (VRC
 request/issue as Trust Tasks — worked examples of the DTG idiom for our
@@ -823,7 +823,7 @@ Trust Tasks as the operation layer → migrate newer flows onto it (VMC, June;
 **Consequences for this workstream:**
 
 - The contribution case is stronger than §7.6 states. We would not be
-  translating a Keyring-specific protocol for others' benefit; we would be
+  translating an OpenVTI Client-specific protocol for others' benefit; we would be
   supplying a family the reference implementation is missing too.
 - We should expect to have to justify the family against `openvtc`'s existing
   bespoke types, and ideally get their buy-in to converge — otherwise the
@@ -860,7 +860,7 @@ So the position is:
 That is a materially stronger basis for parent §7.6 than "upstream has not got
 to it yet". We would be filling a **named dependency of a published normative
 specification**, along a governance path that specification itself lays out. It
-also means the work is not optional for us: Keyring issues VWCs, and without a
+also means the work is not optional for us: OpenVTI Client issues VWCs, and without a
 qualifying ceremony specification our VWCs cannot carry a conformant
 `taskContext`.
 
@@ -929,7 +929,7 @@ out-of-scope, and states:
 > bilateral VRC counter-signing**, etc.; none in scope for this plan).
 
 Upstream names all three of **witness credentials, RCard credentials, and
-bilateral VRC counter-signing** as post-MVP Phase 6+ work, unstarted. Keyring
+bilateral VRC counter-signing** as post-MVP Phase 6+ work, unstarted. OpenVTI Client
 ships all three today. This is a deliberate deferral, not neglect — which
 sharpens the framing: the gap is scheduled, we are ahead of it, and the window
 to define the family is open rather than contested.
@@ -945,7 +945,7 @@ reading that code or naming our slugs.
 Each step names what makes it **done**. A step without a completion test is a
 step an implementer either stops short of or gold-plates.
 
-**Where this stands (Keyring, `feat/trust-tasks-integration`):** the
+**Where this stands (OpenVTI Client, `feat/trust-tasks-integration`):** the
 relationship-and-witness recast — steps 5, 6 and 7 — is **complete for
 current wallets and proven on attended real devices**: one-tap proposal
 consent, hardware-attested signed issue legs with digest receipts, per-party
@@ -963,7 +963,7 @@ proof-set migration (parent §4.6, parked on the working group). Reasoning and
 evidence per day: the dated companions, latest
 [`2026-09-01-bam.md`](./2026-09-01-bam.md).
 
-**Step 1 is now resolved in code** (Keyring, `feat/trust-tasks-over-didcomm-v1`,
+**Step 1 is now resolved in code** (OpenVTI Client, `feat/trust-tasks-over-didcomm-v1`,
 forked from `fix/mediator-pickup-strategy`; the Carriage/TSP-envelope portion
 of that branch is split out and PR'd separately, `feat/trust-tasks-carriage-vrc-witnessed`,
 [PR #27](https://github.com/berkmancenter/keyring-wallet/pull/27)) — see step 1
@@ -974,7 +974,7 @@ done, the `eddsa-jcs-2022` signer and DIDComm-v1 trust-task client it once also
 named already shipped (step 1's `Carriage` resolution), and a real
 `bifold/packages/credo-tsp-adapter` package plus a `TspCarriage` now exist —
 the parent plan's stage-4 "gated on `vta-service`" note applies to ecosystem
-interop, not to this wallet-to-wallet carriage between two Keyring wallets,
+interop, not to this wallet-to-wallet carriage between two OpenVTI Client wallets,
 which is built, dev-flag-gated, and unit/integration-tested against real Askar
 custody. **Now verified** (2026-09-03): `yarn e2e:vrc:tsp` passes clean on a
 real device, including the Developer-toggle navigation. Getting there required
@@ -991,7 +991,7 @@ resolves to the wrong key once a real `VidResolver` is involved), and
 [`2026-09-03-bam.md`](./2026-09-03-bam.md) for this bug and the
 witness-over-TSP work below.
 
-**Step 4 is done except for the Node reference-adapter fixtures** (Keyring,
+**Step 4 is done except for the Node reference-adapter fixtures** (OpenVTI Client,
 `feat/trust-tasks-vta-credential-exchange`, forked from the Carriage branch
 above) — see step 4 below and
 [`2026-09-01-bam.md`](./2026-09-01-bam.md).
@@ -1023,7 +1023,7 @@ Precondition for everything below. The trust-task model must depend on a carriag
 port, not on TSP envelope orchestration, or layer C has to carry its own task
 spine (§8.1).
 
-**Resolved in code** (Keyring, `feat/trust-tasks-over-didcomm-v1`, forked from
+**Resolved in code** (OpenVTI Client, `feat/trust-tasks-over-didcomm-v1`, forked from
 `fix/mediator-pickup-strategy`). No separate `tsp-core` package was built — one
 already exists in effect as `@bifold/trust-tasks`, and building a second task
 spine now would be exactly the duplicated work §8.1 warns against. The
@@ -1105,7 +1105,7 @@ Over that binding, against `vta-service`. No spec authorship and a genuinely liv
 counterparty, so a failure is unambiguously ours. Also the consent-gating path
 the parent plan's Phase E demo depends on.
 
-**Started, query round-trip proven** (Keyring, `feat/trust-tasks-over-didcomm-v1`)
+**Started, query round-trip proven** (OpenVTI Client, `feat/trust-tasks-over-didcomm-v1`)
 — the "needs a running VTA" blocker this step carried is gone: `e2e/lib/vta.js`
 (new) non-interactively provisions a real, disposable `vta-service` behind a
 cloudflared tunnel. Reasoning: [`2026-09-01-bam.md`](./2026-09-01-bam.md).
@@ -1137,7 +1137,7 @@ non-empty (`vta-vault`'s consent record is default-deny on an empty reveal
 set). Reasoning: [`2026-09-01-bam.md`](./2026-09-01-bam.md).
 
 **The wallet itself now answers a `credential-exchange/query` — the happy
-path, in the app** (Keyring, `feat/trust-tasks-vta-credential-exchange`):
+path, in the app** (OpenVTI Client, `feat/trust-tasks-vta-credential-exchange`):
 `ceremony.ts`'s existing dispatch table (the same one `propose`/`issue`/
 `witnessShare` already ride) gains a handler that checks the query's DCQL
 against the wallet's stored credentials (Credo's `DcqlService`, the same
@@ -1192,7 +1192,7 @@ On `tsp-core`'s task model, including **outcome-evidence retention** (§4, Layer
 C). Retention is the item with a silent failure mode: without it the VWCs still
 verify as credentials and simply fail to prove what they exist to prove.
 
-**Core done, live-proven (Keyring, `feat/trust-tasks-integration`): a
+**Core done, live-proven (OpenVTI Client, `feat/trust-tasks-integration`): a
 witnessed exchange completed over the new tasks against a running
 witness-server — both per-party sessions, challenge-bound VPs, VWCs with
 `taskContext` bound and `taskDigestMultibase` binding the session document,
@@ -1248,7 +1248,7 @@ and `e2e:vrc:devices` stays green.
 
 With `trust-task-discovery` replacing the `rceVersion` ladder.
 
-**In progress, sliced (Keyring, `feat/trust-tasks-integration`).** Landed and
+**In progress, sliced (OpenVTI Client, `feat/trust-tasks-integration`).** Landed and
 e2e-proven on the production mediator: the propose exchange (deterministic
 proposer, binding-0.2 carriage, gated on `rceVersion` v4 for now) and the
 issue leg in **shadow mode** — signed VRC delivered on the exchange thread
@@ -1339,7 +1339,7 @@ The spec module is local until the `vrc/*` batch upstreams (step 2 owns
 that), where it joins as a third relationship task.
 
 **Built and live-proven — simulator pair and attended real devices
-(Keyring, `feat/trust-tasks-integration`): both contact screens show the
+(OpenVTI Client, `feat/trust-tasks-integration`): both contact screens show the
 Witnessed indicator (and, on devices, Secure Exchange) from a bundle each
 wallet verified itself, gated by markers and UI assertion; reasoning and
 the e2e findings in [`2026-08-20-al.md`](./2026-08-20-al.md).**
@@ -1389,7 +1389,7 @@ exactly as today.
    against a shape that changes.
 
 7. **Already-issued VWCs are legacy-tolerated** *(decided; recorded here because
-   it constrains implementation)*. Keyring is not in
+   it constrains implementation)*. OpenVTI Client is not in
    production, so no VWC issued to date has a relying party. Already-issued VWCs
    carry no `taskContext` and will not be re-issued or migrated; they are simply
    never presentable as completion evidence. No compatibility shim is needed, and
@@ -1404,7 +1404,7 @@ exactly as today.
 we hold the pen. Tracked here because they follow directly from the design in
 this document and from the framework editor's response on
 [#173](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues/173#issuecomment-5189686547).
-Nothing in Keyring depends on them landing; the spec text and our
+Nothing in OpenVTI Client depends on them landing; the spec text and our
 implementation simply disagree until they do.*
 
 | # | Edit | Gated on | Why it matters here |

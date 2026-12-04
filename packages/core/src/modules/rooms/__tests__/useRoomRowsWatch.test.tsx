@@ -55,7 +55,7 @@ const room = (roomId: string, over: Partial<RoomSummary> = {}): RoomSummary => (
   nameFrom: 'community',
   source: 'community',
   communityDid: LAB,
-  communityName: toInertText('Keyring Lab'),
+  communityName: toInertText('OpenVTI Client Lab'),
   tier: 'open',
   standing: 'member',
   ...over,

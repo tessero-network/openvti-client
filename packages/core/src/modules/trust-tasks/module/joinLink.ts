@@ -21,7 +21,7 @@
  * from the link: Join shows what the community publishes.
  *
  * Reading a link by reference tells its host that someone scanned it. So a link is fetched only from the routing a
- * scan, a paste or an opened link runs (`routeKeyringAgentLink`), never in the background, and without cookies. The
+ * scan, a paste or an opened link runs (`routeOpenVTIClientAgentLink`), never in the background, and without cookies. The
  * one further step a VCALM answer may ask for stays on the first link's own origin, so the host that was scanned
  * cannot send the phone to ask somewhere else. One thing is not limited here: the platform follows a redirect the
  * host answers with, as it does for every link the app fetches.
@@ -126,7 +126,7 @@ export type JoinLinkRead =
   | { kind: 'join'; communityDid: string; manifest?: Json }
   /** A join code past its `expires_time`. */
   | { kind: 'expired' }
-  /** A join code, from something Keyring joins nothing at (not a did:webvh or did:webs). */
+  /** A join code, from something OpenVTI Client joins nothing at (not a did:webvh or did:webs). */
   | { kind: 'unusable' }
   /** Read, and not a join code. */
   | { kind: 'notJoin' }

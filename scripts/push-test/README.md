@@ -1,6 +1,6 @@
 # Push-test builds
 
-The push-test variant of Keyring, for testing push notifications on our own
+The push-test variant of OpenVTI Client, for testing push notifications on our own
 phones before anything reaches testers
 ([push notifications plan](../../docs/plans/push-notifications-plan.md), §6).
 It installs beside the release app:
@@ -9,22 +9,22 @@ It installs beside the release app:
 | --- | --- | --- |
 | iOS bundle ID / Android application ID | `asml.bkc.harvard.wallet` | `asml.bkc.harvard.wallet.pushtest` |
 | iOS entitlements | `AriesBifold.entitlements` (associated domains, App Attest) | `AriesBifold-PushTest.entitlements` (push only) |
-| iOS signing | Automatic, or the release profile in CI | Manual, "Keyring Push Test Dev" (development push) |
-| Firebase | the committed `google-services.json` | the Keyring project's, copied in for the build |
+| iOS signing | Automatic, or the release profile in CI | Manual, "OpenVTI Client Push Test Dev" (development push) |
+| Firebase | the committed `google-services.json` | the OpenVTI Client project's, copied in for the build |
 | Push gateway | none | `PUSH_GATEWAY_URL` from `app/.env.pushtest` |
 
 The release build is unchanged, and these scripts leave the tree as they found
 it:
-- The Android suffix applies only to a build run with `-PkeyringPushTest`.
+- The Android suffix applies only to a build run with `-PopenvtiClientPushTest`.
 - The iOS script switches the app target's settings for one build and restores
   the project file on exit. Command-line build settings would reach the Pods
   targets too, and a provisioning profile fails those.
 
 ## Needs
 
-- `~/.keyring-push/app/google-services.json`, with a client for the pushtest
-  package (Android), and `~/.keyring-push/app/Keyring_Push_Test_Dev.mobileprovision`
-  (iOS). Set `KEYRING_PUSH_DIR` to use another folder. Neither goes in the repo.
+- `~/.openvti-client-push/app/google-services.json`, with a client for the pushtest
+  package (Android), and `~/.openvti-client-push/app/OpenVTIClient_Push_Test_Dev.mobileprovision`
+  (iOS). Set `OPENVTI_CLIENT_PUSH_DIR` to use another folder. Neither goes in the repo.
 - `app/.env.pushtest` (gitignored): a copy of `app/.env` with `PUSH_GATEWAY_URL`
   set, and, for iOS, `PUSH_APNS_ENVIRONMENT` left empty (sandbox, which the
   development profile needs).

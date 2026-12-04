@@ -1,6 +1,6 @@
 # ref-04r-rev3-long-frame — a Rev 3 message past the short-form limit, through a real mediator
 
-Closes the one R7 item of [`tsp_rev3_subtask.md`](../../docs/plans/keyring-on-the-vta-farm/tsp_rev3_subtask.md)
+Closes the one R7 item of [`tsp_rev3_subtask.md`](../../docs/plans/openvti-client-on-the-vta-farm/tsp_rev3_subtask.md)
 that the two-device ceremony cannot reach: *"a message above 12,285 bytes
 survives the mediator"* (§3.3).
 
@@ -42,4 +42,4 @@ Two things this settles:
 The receiving side needs a classifier that knows both prefixes.
 `vti-didcomm-js` 0.7.0 routes only `-E` to its TSP callback (upstream fixed it
 in 0.10.0), so the rung puts the `--` case in front of it — the same two
-prefixes Keyring's `VtiMediatorSession` accepts, which its own tests assert.
+prefixes OpenVTI Client's `VtiMediatorSession` accepts, which its own tests assert.

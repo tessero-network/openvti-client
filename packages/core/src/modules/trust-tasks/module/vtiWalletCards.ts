@@ -1,6 +1,6 @@
 /**
  * A persona's community cards, shown in the Wallet (226, option (a) on
- * keyring-bifold#167).
+ * openvti-client-bifold#167).
  *
  * The Wallet lists W3cCredentialRecords; a community's cards live in
  * VtiCommunityStore, which stays the source of truth. Each held card
@@ -53,7 +53,7 @@ import { GenericRecordsCommunityStore, type VtiCommunityStore } from './VtiCommu
 import { GenericRecordsIdentityStore, type VtiIdentityStore } from './VtiIdentityStore'
 import { vtaAgent } from './vtaAgent'
 
-const LOCK = 'keyring/vti-wallet-cards'
+const LOCK = 'openvti-client/vti-wallet-cards'
 
 type Json = Record<string, unknown>
 
@@ -85,7 +85,7 @@ export function isCommunityCard(vc: Json): boolean {
 export function walletCardKey(vc: Json): string | undefined {
   if (typeof vc.id === 'string' && vc.id) return vc.id
   if (vc.proof === undefined || vc.proof === null) return undefined
-  return `urn:keyring:card:${bytesToHex(sha256(utf8ToBytes(JSON.stringify(sortKeys(vc.proof)))))}`
+  return `urn:openvti-client:card:${bytesToHex(sha256(utf8ToBytes(JSON.stringify(sortKeys(vc.proof)))))}`
 }
 
 /**
@@ -155,7 +155,7 @@ function mirrorKey(vc: Json): string | undefined {
   const badge = isBadgeCredential(vc) ? badgeKeyOf(vc) : undefined
   if (badge) {
     const subject = vc.credentialSubject as { id?: unknown } | undefined
-    return `urn:keyring:badge:${String(subject?.id ?? '')}|${badge}`
+    return `urn:openvti-client:badge:${String(subject?.id ?? '')}|${badge}`
   }
   return walletCardKey(vc)
 }

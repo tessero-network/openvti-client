@@ -13,7 +13,7 @@
 
 1. **The plan was re-baselined from 49f5f1be to `main` at fc157f76** (vta-service 0.65.0,
    vta-sdk 0.73.0), read from `/srv/dev/code/seas/verifiable-trust-infrastructure`.
-   `scripts/openvtc/PINS.json` is Keyring's pin and still named 49f5f1be; the plan states that it
+   `scripts/openvtc/PINS.json` is OpenVTI Client's pin and still named 49f5f1be; the plan states that it
    is measured ahead of the pin until the pin is bumped. The git author date of fc157f76 is
    2026-10-25; 2026-10-26 is the date it was measured. The `external/` clone is checked out at
    an older commit and does not hold fc157f76, so every claim below was read from the sibling
@@ -61,7 +61,7 @@
 
 ## What was left alone, and why
 
-- B4 (room-credential acceptance, `issuerScope`) stayed unverified on the Keyring side; room-side
+- B4 (room-credential acceptance, `issuerScope`) stayed unverified on the OpenVTI Client side; room-side
   issuance is `issuerScope: public` (`vta-service/src/trust_tasks/room_owner.rs:113,222`).
   B6 (admission policy) still waits on upstream.
 - The integration plan's §5.2 was not edited. It is a three-package diagram, not a module list, so
@@ -87,7 +87,7 @@ Each is marked applied in the files named.
   `K_file` in the manifest, and cross-room linking. Replaced by the shape in item 4. §8.2, §8.3,
   §8.7, §9.3 and §9.4 were rewritten; the sections that still use "unlink" for library removal
   were noted in the subtask's baseline. The messaging profile's `org.openvtc.msg/1` remains a
-  Keyring design only (§5.3 there), which `rich-messaging-plan.md` D3 relies on.
+  OpenVTI Client design only (§5.3 there), which `rich-messaging-plan.md` D3 relies on.
 - Group messaging "prune verb not specced": `rooms/epoch/prune` and
   `rooms/records/{prune,retention/set}` exist.
 - S3 subtask Option C "needs an upstream spec change" and the claim that no S3 support exists:
@@ -107,7 +107,7 @@ this session unless marked **inferred** or **unproven**.
 
 ## What was concluded
 
-1. **The sprint extends an existing rooms module instead of adding a layer.** keyring-bifold has
+1. **The sprint extends an existing rooms module instead of adding a layer.** openvti-client-bifold has
    draft PRs, all unmerged: #595 (`RoomsService` interface, capabilities and sample;
    `packages/core/src/modules/rooms/types.ts:311-351`), #600 (`AgentRoomsService`, stacked on
    #595; offers, writes, files and agent access report `clientNotBuilt`; not live-proven, "no lab
@@ -136,7 +136,7 @@ this session unless marked **inferred** or **unproven**.
    `LargeDocumentBudget` (5 per minute per address); whether DIDComm chunks hit it is unknown.
    That a 256 KiB chunk fits the mediator's 1 MiB default `message_size` is inferred. These
    became spikes S0.7-S0.9, with the cut line that files slip if S0.8 fails.
-4. **Messages use `keyring.chat/1`.** Chat already has events, an inline-image cap and checks;
+4. **Messages use `openvti-client.chat/1`.** Chat already has events, an inline-image cap and checks;
    a wallet-owned shape would be a third vocabulary. Rooms need a hosted-attachment variant, and
    optimistic-send and retry states that chat lacks. Only the schema, pure checks and four leaf
    components are shared; the Credo-coupled screen and stores are not.
@@ -161,7 +161,7 @@ Each is marked applied in the files named.
 - Sprint "Notifications": each offers poll costs a VTA round trip through `act/0.6`. Replaced by
   phone-signed community reads; the 60 s interval is kept as a starting value pending S0.6.
 - Sprint decision "the message record shape is wallet-owned for now" with
-  `{kind:"message", body, replyTo?, file?}`. Replaced by `keyring.chat/1`. The 16 KiB text cap
+  `{kind:"message", body, replyTo?, file?}`. Replaced by `openvti-client.chat/1`. The 16 KiB text cap
   became 16384 UTF-16 code units, equal to chat's; the group-messaging subtask's 32 KiB was not
   adopted.
 - Sprint S0.3 "room host in the lab" as the primary host. It is now the fallback.

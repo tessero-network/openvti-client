@@ -1,5 +1,5 @@
 /**
- * ChatEventMessage — the `keyring/chat/1.0` DIDComm message
+ * ChatEventMessage — the `openvti-client/chat/1.0` DIDComm message
  * (rich-messaging-plan.md §4.1): one chat event per message.
  *
  * One class for both DIDComm versions, the way Credo's own BasicMessage 2.0

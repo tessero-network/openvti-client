@@ -57,7 +57,7 @@ try {
 
   // Everything below reads operator-panel ids (MyAgentCard, MyAgentHost,
   // MyAgentCommunityRow); a linked phone lands on the agent home instead
-  // (keyring-bifold#11), so walk the extra screen first.
+  // (openvti-client-bifold#11), so walk the extra screen first.
   await openMyAgentPanel(driver);
   // The session outlives a screen but not the app process, so a run that
   // follows another one in the same process opens straight onto the agent card.

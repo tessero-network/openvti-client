@@ -39,7 +39,7 @@ const config = { mediatorDid: 'did:peer:2:mediator', communityDid }
 type Rec = { tags: Record<string, string>; content: Record<string, unknown> }
 const seatedVetter: Rec[] = [
   {
-    tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
     content: {
       communityDid,
       vtaDid: 'did:webvh:example:linked-vta',
@@ -51,7 +51,7 @@ const seatedVetter: Rec[] = [
     },
   },
   {
-    tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
+    tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
     content: {
       kind: 'vetter-grant',
       communityDid,
@@ -63,7 +63,7 @@ const seatedVetter: Rec[] = [
 ]
 /** A request whose card has arrived, as the desk stored it. */
 const cardIn = (extra: Record<string, unknown> = {}): Rec => ({
-  tags: { recordType: 'keyring/vti-vetting', kind: 'desk', key: 'r1' },
+  tags: { recordType: 'openvti-client/vti-vetting', kind: 'desk', key: 'r1' },
   content: {
     requestId: 'r1',
     applicantDid: 'did:key:z6MkApplicant',

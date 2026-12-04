@@ -33,7 +33,7 @@ const config = { mediatorDid: 'did:peer:2:mediator', communityDid }
 
 type Rec = { tags: Record<string, string>; content: Record<string, unknown> }
 const persona: Rec = {
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: {
     communityDid,
     vtaDid: 'did:webvh:example:linked-vta',
@@ -45,7 +45,7 @@ const persona: Rec = {
   },
 }
 const grant: Rec = {
-  tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'urn:uuid:grant' },
   content: {
     kind: 'vetter-grant',
     communityDid,
@@ -56,7 +56,7 @@ const grant: Rec = {
 }
 /** A request on the desk whose card has arrived: the vetter's step is "check", never Step 1. */
 const cardIn: Rec = {
-  tags: { recordType: 'keyring/vti-vetting', kind: 'desk', key: 'r1' },
+  tags: { recordType: 'openvti-client/vti-vetting', kind: 'desk', key: 'r1' },
   content: {
     requestId: 'r1',
     applicantDid: 'did:key:z6MkApplicant',
@@ -77,7 +77,7 @@ const cardIn: Rec = {
   },
 }
 const application: Rec = {
-  tags: { recordType: 'keyring/vti-vetting', kind: 'application', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-vetting', kind: 'application', key: communityDid },
   content: {
     communityDid,
     joinDid: personaDid,

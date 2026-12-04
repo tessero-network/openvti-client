@@ -36,7 +36,7 @@ describe('a screen reading the community it is working on', () => {
   it('does not loop once the community has published a name', () => {
     communityTarget.set({ communityDid: did })
     communityTarget.choose(did)
-    communityTarget.publishedName(did, 'Keyring Lab Community')
+    communityTarget.publishedName(did, 'OpenVTI Client Lab Community')
     expect(() => render(<Reader />)).not.toThrow()
   })
 
@@ -67,11 +67,11 @@ describe('a phone that was already stuck', () => {
     communityTarget.clear()
     // Exactly what the trapped build wrote: chosen, with its published name.
     await AsyncStorage.setItem(
-      'keyring.vti.communityTarget',
-      JSON.stringify({ communityDid: did, name: 'Keyring Lab Community', published: true })
+      'openvti-client.vti.communityTarget',
+      JSON.stringify({ communityDid: did, name: 'OpenVTI Client Lab Community', published: true })
     )
     await communityTarget.restore()
-    expect(communityTarget.getChosen()).toMatchObject({ name: 'Keyring Lab Community' })
+    expect(communityTarget.getChosen()).toMatchObject({ name: 'OpenVTI Client Lab Community' })
     expect(() => render(<Reader />)).not.toThrow()
     // And the restored value is stable, which is the whole of the fix.
     expect(communityTarget.getChosen()).toBe(communityTarget.getChosen())

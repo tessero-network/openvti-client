@@ -103,7 +103,7 @@ async function vettingStepOf(driver) {
 /**
  * The gate's per-step check on the vetting screen: exactly one filled button,
  * the step's next action. Off unless E2E_ONE_FILLED=1 — builds before the
- * one-primary change (keyring-bifold#143) fill several.
+ * one-primary change (openvti-client-bifold#143) fill several.
  */
 export async function checkVettingStep(driver, where) {
   if (process.env.E2E_ONE_FILLED !== "1") return;

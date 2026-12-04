@@ -1,6 +1,6 @@
 #!/bin/bash
-# P1 + approvals. The openvtc TUI, seated as a vetter of C, vets a fresh Keyring applicant (Android emulator,
-# push-on build, linked to the main runner): the TUI writes the statement and Keyring must take it. Then the same
+# P1 + approvals. The openvtc TUI, seated as a vetter of C, vets a fresh OpenVTI Client applicant (Android emulator,
+# push-on build, linked to the main runner): the TUI writes the statement and OpenVTI Client must take it. Then the same
 # phone approves a request held for its consent: #317 owner check (Approve asks; a cancelled check leaves it
 # waiting; Decline does not ask), #321 card words, and pushCapable kept through Approve.
 # The approvals driver runs from this tree (never another checkout): the 236 gate lost three runs to that.
@@ -53,10 +53,10 @@ elif [ -z "${P1_BLOCKED:-}" ]; then row p1-tui-vets SKIP "not selected"; fi
 
 # Approvals on the same linked phone (run-vta-approvals.js reads artifacts/last-link.json from the link).
 t=$(date +%s)
-# ANDROID-NOTIF-CHANNEL (wallet #421): only on a build whose dex declares the keyring_wake channel (native code: the
+# ANDROID-NOTIF-CHANNEL (wallet #421): only on a build whose dex declares the openvti_client_wake channel (native code: the
 # JS-bundle markers cannot see it).
-WCC=; unzip -p "$APK" 'classes*.dex' 2>/dev/null | grep -aq keyring_wake && WCC=1
-[ -n "$WCC" ] || row ANDROID-NOTIF-CHANNEL SKIP "build lacks the keyring_wake channel (wallet #421)"
+WCC=; unzip -p "$APK" 'classes*.dex' 2>/dev/null | grep -aq openvti_client_wake && WCC=1
+[ -n "$WCC" ] || row ANDROID-NOTIF-CHANNEL SKIP "build lacks the openvti_client_wake channel (wallet #421)"
 row ANDROID-NOTIF-MESSAGE-WAKE SKIP "tracked: a message wake (a peer's message over a VRC connection) needs infra PR #12 (gateway -p4 + webhook secret) and the mediator's webhook URL; push lane"
 DEVICE_PIN=1234 OWNER_ROWS=1 CARD_ROWS=1 WAKE_CHANNEL_CHECK=$WCC galarm 1200 node run-vta-approvals.js > "$LEG_DIR/approvals.out" 2>&1; rc=$?
 grep -E '^\[e2e\] [0-9]|^PUSH-CAPABLE|^RATE-LIMITED' "$LEG_DIR/approvals.out" | cut -c1-200

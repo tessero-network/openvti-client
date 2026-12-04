@@ -45,7 +45,7 @@ export const isRoomsListing = (type: string): boolean => /\/vtc\/rooms\/[a-z-]+\
 const isSessionKept = (e: unknown): boolean => e instanceof Error && e.name === 'VtiSessionHeld'
 
 /** This phone's own rooms records: today only the offers the person hid, which no community is told of. */
-const RECORD_TYPE = 'keyring/rooms'
+const RECORD_TYPE = 'openvti-client/rooms'
 
 /** An upload's legs off the session: the picked file on disk, and the room host's HTTPS Trust Task door. */
 function createUploadBackend(agent: Agent): RoomsUploadBackend {
@@ -223,7 +223,7 @@ export function createAgentRoomsBackend(agent: Agent, options: { mediatorDid?: s
     },
     departedPersonas: async () => {
       const held = new Set((await identityStore.listPersonas()).map((p) => p.did))
-      const left = await listKeyed<{ personaDid?: unknown }>(agent, 'keyring/vti-community', 'departure')
+      const left = await listKeyed<{ personaDid?: unknown }>(agent, 'openvti-client/vti-community', 'departure')
       // An identity left one community and still held for another keeps its rooms.
       const forgotten = left.flatMap((d) =>
         typeof d.personaDid === 'string' && !held.has(d.personaDid) ? [d.personaDid] : []
@@ -231,7 +231,7 @@ export function createAgentRoomsBackend(agent: Agent, options: { mediatorDid?: s
       // A removal keeps the identity, and the rooms listing skips its community (`communities`), so its rooms came
       // back from the agent's keys: "Rooms · 3 rooms" after First VTC removed the member (277.7, 11-03). The keys name
       // the identity, not the community, so an identity still a member of another community keeps all its rooms: never
-      // one Keyring makes (one per community, VtaClient `ensurePersona`), possibly one another client made and adopted.
+      // one OpenVTI Client makes (one per community, VtaClient `ensurePersona`), possibly one another client made and adopted.
       const memberships = await communityStore.listMemberships()
       const member = new Set(memberships.filter((m) => !m.removal).map((m) => m.personaDid))
       const removed = memberships.filter((m) => m.removal && !member.has(m.personaDid)).map((m) => m.personaDid)

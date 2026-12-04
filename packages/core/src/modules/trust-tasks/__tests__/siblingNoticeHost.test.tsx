@@ -33,7 +33,7 @@ const device = (did: string, displayName: string): AgentDevice => ({
   isThisPhone: false,
   accessRevoked: false,
   wipePending: false,
-  kind: 'keyring',
+  kind: 'openvti-client',
   platform: 'ios',
   displayName,
 })

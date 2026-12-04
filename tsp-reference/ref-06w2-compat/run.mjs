@@ -14,7 +14,7 @@
 //          submit under the SAME challenge, both receive VWCs built by the
 //          same real function, sharing one session identifier.
 //
-// Signal-level compatibility (Keyring is pre-production): this proves the
+// Signal-level compatibility (OpenVTI Client is pre-production): this proves the
 // levers work; it does not productionize them.
 
 // Native binding first — askar-shared snapshots its export for ESM importers.

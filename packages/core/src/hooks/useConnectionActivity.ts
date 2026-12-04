@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react'
 import { useAllChatEvents } from '../modules/chat/chatEventsStore'
 
 /**
- * Each connection's newest activity, in ms: its newest message of either kind (a BasicMessage, or a keyring/chat
+ * Each connection's newest activity, in ms: its newest message of either kind (a BasicMessage, or a openvti-client/chat
  * message), else when the connection was made. Only messages: a reaction or a timer change is no reason to open that
  * chat over another. One rule for the Messages row and a contact's Message action, so the two open the same chat
  * (vrc/contacts/messageRows' connectionToOpen).

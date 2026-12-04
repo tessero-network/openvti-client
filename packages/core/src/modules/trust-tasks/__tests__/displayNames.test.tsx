@@ -38,8 +38,8 @@ describe('a community, named in passing', () => {
   beforeEach(() => communityTarget.clear())
 
   it('by its published name, when it has one', () => {
-    communityTarget.publishedName(webvh, 'Keyring Lab Community')
-    expect(communityLabelOf(webvh, t)).toBe('Keyring Lab Community')
+    communityTarget.publishedName(webvh, 'OpenVTI Client Lab Community')
+    expect(communityLabelOf(webvh, t)).toBe('OpenVTI Client Lab Community')
   })
 
   it("by a link's name only as a claim, in words — anyone can write a link", () => {
@@ -49,8 +49,8 @@ describe('a community, named in passing', () => {
 
   it('the published name beats what a link claims', () => {
     communityTarget.set({ communityDid: webvh, name: 'Totally Official' })
-    communityTarget.publishedName(webvh, 'Keyring Lab Community')
-    expect(communityLabelOf(webvh, t)).toBe('Keyring Lab Community')
+    communityTarget.publishedName(webvh, 'OpenVTI Client Lab Community')
+    expect(communityLabelOf(webvh, t)).toBe('OpenVTI Client Lab Community')
   })
 
   it('unnamed, in a sentence: the end of its SCID, plain — never its host, which merged communities on one host (IN-26)', () => {
@@ -67,9 +67,9 @@ describe('a community, named in passing', () => {
     const did = 'did:webvh:QmCommunity:vtc.example.org:keyring-test-vtc'
     expect(communityLabelAloneOf(did, t)).toBe('Community.UnnamedRef(ref=keyring-test-vtc)')
     expect(communityTitle(communityLabelOf(did, t), did, t)).toBe('Community.UnnamedRef(ref=keyring-test-vtc)')
-    communityTarget.publishedName(did, 'Keyring Lab')
-    expect(communityLabelAloneOf(did, t)).toBe('Keyring Lab')
-    expect(communityTitle(communityLabelOf(did, t), did, t)).toBe('Keyring Lab')
+    communityTarget.publishedName(did, 'OpenVTI Client Lab')
+    expect(communityLabelAloneOf(did, t)).toBe('OpenVTI Client Lab')
+    expect(communityTitle(communityLabelOf(did, t), did, t)).toBe('OpenVTI Client Lab')
   })
 
   it('unnamed and without a host: words, never the DID', () => {
@@ -137,8 +137,8 @@ describe('an agent', () => {
 describe('anyone else', () => {
   beforeEach(() => communityTarget.clear())
   it('by a published name when the DID is a community\'s, else "Someone at <host>", else "Someone"', () => {
-    communityTarget.publishedName(webvh, 'Keyring Lab Community')
-    expect(partyLabelStartOf(webvh, t)).toBe('Keyring Lab Community')
+    communityTarget.publishedName(webvh, 'OpenVTI Client Lab Community')
+    expect(partyLabelStartOf(webvh, t)).toBe('OpenVTI Client Lab Community')
     expect(partyLabelStartOf('did:webvh:QmX:other.example.org', t)).toBe('Community.SomeoneAt(host=other.example.org)')
     expect(partyLabelStartOf(peer, t)).toBe('Community.Someone')
   })

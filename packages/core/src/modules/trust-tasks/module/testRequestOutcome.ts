@@ -24,7 +24,7 @@ export interface TestRequestOutcome {
   dismissed?: boolean
 }
 
-const RECORD_TYPE = 'keyring.vta-test-request'
+const RECORD_TYPE = 'openvti-client.vta-test-request'
 
 /** Each agent's last test outcome, in the wallet's encrypted store. */
 export class GenericRecordsTestRequestStore {

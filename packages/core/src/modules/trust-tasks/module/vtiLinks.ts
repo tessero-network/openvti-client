@@ -58,7 +58,7 @@ import { VettingTicketError } from './vtiVetting'
  * A link of ours that cannot be used, said in words for the person: the
  * scanner shows its message as the headline rather than "Invalid QR code".
  */
-export class KeyringLinkError extends Error {
+export class OpenVTIClientLinkError extends Error {
   constructor(
     message: string,
     /** For a vetter's ticket that cannot be used here: why, typed, so a screen can word it. */
@@ -76,8 +76,8 @@ export class KeyringLinkError extends Error {
  */
 export class LinkNotOurs extends Error {}
 
-/** A KeyringLinkError in the person's language where the screen can translate it, else as written. */
-export const keyringLinkErrorText = (e: KeyringLinkError, t?: (key: string) => string): string =>
+/** An OpenVTIClientLinkError in the person's language where the screen can translate it, else as written. */
+export const openvtiClientLinkErrorText = (e: OpenVTIClientLinkError, t?: (key: string) => string): string =>
   e.messageKey && t ? t(e.messageKey) : e.message
 
 /**
@@ -85,7 +85,7 @@ export const keyringLinkErrorText = (e: KeyringLinkError, t?: (key: string) => s
  * opens it: the notification carries no content, so a tap can only say "go to
  * where approvals wait", and the approval itself is fetched after unlocking.
  */
-export const APPROVALS_LINK = 'keyring://vta/approvals'
+export const APPROVALS_LINK = 'openvti://vta/approvals'
 
 /**
  * The app's own link to the Messages tab. A push notification for a message
@@ -93,12 +93,12 @@ export const APPROVALS_LINK = 'keyring://vta/approvals'
  * carries no content, so a tap can only say "go to where messages are". Not
  * one of the agent links below: it leads to a tab, not to My Agent.
  */
-export const MESSAGES_LINK = 'keyring://messages'
+export const MESSAGES_LINK = 'openvti://messages'
 
 /** Whether `text` is {@link MESSAGES_LINK}, exactly. */
 export const isMessagesLink = (text: string): boolean => text.trim() === MESSAGES_LINK
 
-export type KeyringAgentLinkKind =
+export type OpenVTIClientAgentLinkKind =
   | 'agentHost'
   | 'triggerLink'
   | 'approvals'
@@ -116,15 +116,15 @@ export type KeyringAgentLinkKind =
  * Which of our links this is, if any: cheap, with no parsing beyond the prefix, but for a link with an inline
  * invitation (`_oob`), which is decoded to see whether it is a join code.
  */
-export function keyringAgentLinkKind(text: string): KeyringAgentLinkKind | undefined {
+export function openvtiClientAgentLinkKind(text: string): OpenVTIClientAgentLinkKind | undefined {
   const trimmed = text.trim()
   // An agent host's automatic connection: JSON with a callback. Claimed even
   // when it fails its checks, so the scanner says why rather than "invalid".
   if (looksLikeAgentHostQr(trimmed)) return 'agentHost'
-  // A state office's Guardian card link (keyring://guardian-card?u=…): claimed by its prefix even with the SEDI
+  // A state office's Guardian card link (openvti://guardian-card?u=…): claimed by its prefix even with the SEDI
   // switches off, so it is answered in words rather than handed to the connection flow.
   if (isGuardianCardLink(trimmed)) return 'guardianCard'
-  // A one-scan trigger link (a community sign-in, an agent claim). Keyring
+  // A one-scan trigger link (a community sign-in, an agent claim). OpenVTI Client
   // reads none of its flows yet, so it is claimed here to be answered in
   // words instead of reaching the connection handler, which reported it as
   // an invalid DIDComm invitation (`_oob`, `oob`, `c_i` or `d_m`).
@@ -163,13 +163,13 @@ export function keyringAgentLinkKind(text: string): KeyringAgentLinkKind | undef
 const TRIGGER_NAMES = ['_from', '_id', '_exp', '_type']
 
 /**
- * Whether `text` is a trigger link: an `https` (or `http`, or Keyring's own
- * `keyring:`) URL whose fragment carries one of the reserved names. Only the
+ * Whether `text` is a trigger link: an `https` (or `http`, or OpenVTI Client's own
+ * `openvti:`) URL whose fragment carries one of the reserved names. Only the
  * fragment is read, as a trigger is never in the query. Nothing is checked
- * beyond that: it is enough to know the code is one Keyring can't use yet.
+ * beyond that: it is enough to know the code is one OpenVTI Client can't use yet.
  */
 export function isTriggerLink(text: string): boolean {
-  if (!/^(https?|keyring):\/\//i.test(text)) return false
+  if (!/^(https?|openvti):\/\//i.test(text)) return false
   const hash = text.indexOf('#')
   if (hash < 0) return false
   const names = new URLSearchParams(text.slice(hash + 1))
@@ -199,13 +199,13 @@ export function linkForLog(text: string): string {
  * deep link alike and is not told which, and the reader's result never
  * depends on it.
  */
-function triggerLinkError(text: string): KeyringLinkError {
+function triggerLinkError(text: string): OpenVTIClientLinkError {
   let ui: Exclude<TriggerUi, 'pass-on'> = 'update'
   if (triggerLinkSignInEnabled()) {
     const action = triggerAction(readTrigger(text))
     if (action.kind === 'say' && action.ui !== 'pass-on') ui = action.ui
   }
-  return new KeyringLinkError(TRIGGER_UI_MESSAGES[ui], undefined, TRIGGER_UI_MESSAGE_KEYS[ui])
+  return new OpenVTIClientLinkError(TRIGGER_UI_MESSAGES[ui], undefined, TRIGGER_UI_MESSAGE_KEYS[ui])
 }
 
 /**
@@ -254,7 +254,7 @@ export function invitationOfferMessage(error: unknown): string {
     case 'busy':
       return 'The community is busy right now. Try again in a minute.'
     case 'unreachable':
-      return "Keyring couldn't reach the community. Check your connection and try again."
+      return "OpenVTI Client couldn't reach the community. Check your connection and try again."
     case 'cannotSign':
       return "This phone can't sign for that identity yet. Open My Agent and try again."
     default:
@@ -310,7 +310,7 @@ async function makeRoomForAgent(vtaDid: string): Promise<boolean> {
   // Checked whatever the link is now (IN-132): after an "Add" the current
   // agent has been left, and the agent named may be the one left.
   if (vtaAgent.hasAgent(vtaDid)) {
-    throw new KeyringLinkError(
+    throw new OpenVTIClientLinkError(
       'This phone already has that agent. Switch to it on Your agent.',
       undefined,
       'VtaLink.FailedAlreadyLinked'
@@ -333,14 +333,14 @@ async function routeBareDid(
   navigate: (destination: MyAgentDestination) => void
 ): Promise<void> {
   // Resolved and classified in one call, never longer than its 15 s cap, with
-  // why it could not be read when it could not (keyring-bifold#80).
+  // why it could not be read when it could not (openvti-client-bifold#80).
   const kind = await classifyDid(agent, did)
-  // A did:webs is reached as a community only: nothing in Keyring links to an agent by one yet, so anything else it
+  // A did:webs is reached as a community only: nothing in OpenVTI Client links to an agent by one yet, so anything else it
   // turns out to be is said, in words, as any other DID is.
   if (did.startsWith('did:webs:') && kind.kind !== 'community') {
     if (kind.kind === 'unresolvable' && kind.reason === 'offline')
-      throw new KeyringLinkError("This code couldn't be read. Check your connection and try again.")
-    throw new KeyringLinkError(otherDidMessage(did))
+      throw new OpenVTIClientLinkError("This code couldn't be read. Check your connection and try again.")
+    throw new OpenVTIClientLinkError(otherDidMessage(did))
   }
   switch (kind.kind) {
     case 'community':
@@ -352,8 +352,8 @@ async function routeBareDid(
       // through a mediator the way an agent linked by its address is: tried as
       // one. A mediator's own code is classified as a relay, never this.
       if (!kind.reachable) {
-        throw new KeyringLinkError(
-          "Keyring can't tell what this code is. If it's your agent, link it with “No code? Use your agent's address” on My Agent.",
+        throw new OpenVTIClientLinkError(
+          "OpenVTI Client can't tell what this code is. If it's your agent, link it with “No code? Use your agent's address” on My Agent.",
           undefined,
           'Scan.UnknownCodeUseAddress'
         )
@@ -379,22 +379,22 @@ async function routeBareDid(
       return
     }
     case 'ambiguous':
-      throw new KeyringLinkError(
+      throw new OpenVTIClientLinkError(
         'This code belongs to both an agent and a community. Ask whoever gave it to you which one it is.',
         undefined,
         'Scan.BothAgentAndCommunity'
       )
     case 'relay':
-      throw new KeyringLinkError(
+      throw new OpenVTIClientLinkError(
         "This is a mediator's code. It relays messages; there is nothing here to link to or join."
       )
     case 'unresolvable':
       // Why, in words: the network, a code no host knows, or not a code at all.
-      throw new KeyringLinkError(
+      throw new OpenVTIClientLinkError(
         kind.reason === 'notFound'
           ? 'No agent or community has this code.'
           : kind.reason === 'invalid'
-            ? "This isn't a code Keyring can read."
+            ? "This isn't a code OpenVTI Client can read."
             : "This code couldn't be read. Check your connection and try again."
       )
   }
@@ -402,10 +402,10 @@ async function routeBareDid(
 
 /** What a join code that cannot be used says, each in words. */
 export const JOIN_LINK_WORDS = {
-  cantUse: "Keyring can't use this code yet.",
+  cantUse: "OpenVTI Client can't use this code yet.",
   unreadable: "This code couldn't be read. Check your connection and try again.",
   expired: 'This join code has expired. Ask the community for a new one.',
-  notACommunity: "This join code doesn't lead to a community Keyring can join.",
+  notACommunity: "This join code doesn't lead to a community OpenVTI Client can join.",
 } as const
 
 /**
@@ -422,21 +422,21 @@ async function routeJoinLink(
   navigate: (destination: MyAgentDestination) => void
 ): Promise<void> {
   const shape = joinLinkShape(text)
-  if (!shape) throw new KeyringLinkError(JOIN_LINK_WORDS.cantUse)
+  if (!shape) throw new OpenVTIClientLinkError(JOIN_LINK_WORDS.cantUse)
   const read = await readJoinLink(shape)
   // The kind alone: a link's id and host are whoever made it.
   agent?.config?.logger?.info(`[Join link] ${shape.via}: ${read.kind}`)
   if (read.kind === 'notJoin' || read.kind === 'unreadable') {
     if (shape.via === 'fetch' && shape.passOn) throw new LinkNotOurs()
-    throw new KeyringLinkError(read.kind === 'unreadable' ? JOIN_LINK_WORDS.unreadable : JOIN_LINK_WORDS.cantUse)
+    throw new OpenVTIClientLinkError(read.kind === 'unreadable' ? JOIN_LINK_WORDS.unreadable : JOIN_LINK_WORDS.cantUse)
   }
-  if (read.kind === 'expired') throw new KeyringLinkError(JOIN_LINK_WORDS.expired)
-  if (read.kind === 'unusable') throw new KeyringLinkError(JOIN_LINK_WORDS.notACommunity)
+  if (read.kind === 'expired') throw new OpenVTIClientLinkError(JOIN_LINK_WORDS.expired)
+  if (read.kind === 'unusable') throw new OpenVTIClientLinkError(JOIN_LINK_WORDS.notACommunity)
   // The DID is whatever the link says. It is joined only when its own document says it is a community: a code that
   // both an agent and a community answer to is a community here, since the code asked to join.
   const kind = await classifyDid(agent, read.communityDid)
   if (kind.kind !== 'community' && kind.kind !== 'ambiguous') {
-    throw new KeyringLinkError(
+    throw new OpenVTIClientLinkError(
       kind.kind === 'unresolvable' && kind.reason === 'offline'
         ? JOIN_LINK_WORDS.unreadable
         : JOIN_LINK_WORDS.notACommunity
@@ -472,7 +472,7 @@ export type ScannedCodeDestination = {
 }
 
 /** What a Guardian card link says on a phone where it cannot be used (switches off, kill set, no office configured). */
-export const GUARDIAN_CARD_LINK_OFF = "Keyring can't take a Guardian card on this phone."
+export const GUARDIAN_CARD_LINK_OFF = "OpenVTI Client can't take a Guardian card on this phone."
 
 /** Where a link lands, inside the My Agent stack. */
 export type MyAgentDestination = MyAgentScreenName | ScannedCodeDestination
@@ -578,27 +578,27 @@ export const pendingVettingTicket = {
  * kept and shown on My Agent. Throws with a plain message on a link it cannot
  * use, so the scanner can say why instead of reporting a parse error.
  */
-export async function routeKeyringAgentLink(
+export async function routeOpenVTIClientAgentLink(
   text: string,
   agent: Agent,
   navigate: (destination: MyAgentDestination) => void
 ): Promise<void> {
   const trimmed = text.trim()
-  switch (keyringAgentLinkKind(trimmed)) {
+  switch (openvtiClientAgentLinkKind(trimmed)) {
     case 'agentHost': {
       let offer
       try {
         offer = parseAgentHostQr(trimmed)
       } catch (error) {
         if (error instanceof AgentHostConnectionError && error.reason === 'hostNotAllowed') {
-          throw new KeyringLinkError(
-            "This code is from a site Keyring doesn't connect to, so nothing was sent. Use the Admin DID option on your agent host's page instead."
+          throw new OpenVTIClientLinkError(
+            "This code is from a site OpenVTI Client doesn't connect to, so nothing was sent. Use the Admin DID option on your agent host's page instead."
           )
         }
         throw error
       }
       if (!offer)
-        throw new KeyringLinkError("This agent host's code couldn't be read. Make a new one and scan it again.")
+        throw new OpenVTIClientLinkError("This agent host's code couldn't be read. Make a new one and scan it again.")
       await makeRoomForAgent(offer.vtaDid)
       vtaAgent.scanHostOffer(offer)
       navigate('VtaLink')
@@ -606,7 +606,7 @@ export async function routeKeyringAgentLink(
     }
     case 'approvals':
       // Look at the other agents as well: the request a notification is for
-      // may wait at one that is not current, and a tap made while Keyring is
+      // may wait at one that is not current, and a tap made while OpenVTI Client is
       // open (the foreground banner) brings no return to the foreground to
       // look for it. With Requests already open, navigating again changes
       // nothing, so without this its row never came (IN-329).
@@ -619,9 +619,9 @@ export async function routeKeyringAgentLink(
         offer = parseEnrolmentLink(trimmed)
       } catch (error) {
         if (error instanceof EnrolmentOfferError && error.reason === 'expired') {
-          throw new KeyringLinkError('This link has expired. Ask for a new one.')
+          throw new OpenVTIClientLinkError('This link has expired. Ask for a new one.')
         }
-        throw new KeyringLinkError('This link could not be read.')
+        throw new OpenVTIClientLinkError('This link could not be read.')
       }
       vtaAgent.scanOffer(offer)
       navigate('VtaLink')
@@ -645,7 +645,7 @@ export async function routeKeyringAgentLink(
       }
       const chosen = communityTarget.getChosen()?.communityDid
       if (ticketCommunity && chosen && ticketCommunity !== chosen && (await joinUnderWay(agent, chosen))) {
-        throw new KeyringLinkError(
+        throw new OpenVTIClientLinkError(
           "This vetter's code is for a different community than the one you're joining.",
           new VettingTicketError('otherCommunity', ticketCommunity)
         )
@@ -668,7 +668,7 @@ export async function routeKeyringAgentLink(
     }
     case 'invitationOffer': {
       const offer = parseInvitationOfferLink(trimmed)
-      if (!offer) throw new KeyringLinkError('This invitation could not be read.')
+      if (!offer) throw new OpenVTIClientLinkError('This invitation could not be read.')
       // The community binds the offer to the identity it invited, the one
       // this phone made for that community on "I was invited".
       const persona = await new GenericRecordsIdentityStore(agent).getPersona(offer.communityDid)
@@ -676,7 +676,7 @@ export async function routeKeyringAgentLink(
       try {
         invitation = await redeemInvitationOffer(agent, offer, persona)
       } catch (e) {
-        throw new KeyringLinkError(invitationOfferMessage(e))
+        throw new OpenVTIClientLinkError(invitationOfferMessage(e))
       }
       communityTarget.set({ communityDid: offer.communityDid })
       await new GenericRecordsCommunityStore(agent).saveInvitation(invitation)
@@ -688,7 +688,7 @@ export async function routeKeyringAgentLink(
       try {
         link = parseCommunityLink(trimmed)
       } catch {
-        throw new KeyringLinkError('This community link could not be read.')
+        throw new OpenVTIClientLinkError('This community link could not be read.')
       }
       communityTarget.set(link)
       navigate(communityLinkReturn.take() ? 'VtiInvited' : 'VtiJoin')
@@ -699,10 +699,10 @@ export async function routeKeyringAgentLink(
     case 'did':
       return routeBareDid(bareDid(trimmed) as string, agent, navigate)
     case 'otherDid':
-      throw new KeyringLinkError(otherDidMessage(bareDid(trimmed) as string))
+      throw new OpenVTIClientLinkError(otherDidMessage(bareDid(trimmed) as string))
     case 'guardianCard':
       // Nothing opens with the switches off, the SEDI/KERI kill set, or no state office configured on this build.
-      if (!phoneCodesOn() || !k1Root()) throw new KeyringLinkError(GUARDIAN_CARD_LINK_OFF)
+      if (!phoneCodesOn() || !k1Root()) throw new OpenVTIClientLinkError(GUARDIAN_CARD_LINK_OFF)
       navigate({ screen: 'GuardianCardReceive', link: trimmed, scanId: newScanId() })
       return
     case 'triggerLink':
@@ -720,6 +720,6 @@ export async function routeKeyringAgentLink(
       }
       throw triggerLinkError(trimmed)
     default:
-      throw new Error('not a Keyring agent link')
+      throw new Error('not an OpenVTI Client agent link')
   }
 }

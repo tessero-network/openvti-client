@@ -1,14 +1,14 @@
 /**
  * The member's half of the membership pair (vtc/members/vmc/0.1, 241).
  *
- * Before: a community admitted a Keyring member, issued its grant, and never
- * received the member's acknowledgement — Keyring sent none, so every Keyring
+ * Before: a community admitted an OpenVTI Client member, issued its grant, and never
+ * received the member's acknowledgement — OpenVTI Client sent none, so every OpenVTI Client
  * member's edge stayed half formed (`member_vmc_received_at` unset,
  * `credentialsDelivered` false).
  *
  * Golden parity: `fixtures/member-vmc-golden.json` is what dtg-credentials
  * 0.13.0 — the library VTI 49f5f1be verifies member acknowledgements with —
- * mints for a fixed grant (`fixtures/member-vmc-golden.rs.txt`). Keyring's
+ * mints for a fixed grant (`fixtures/member-vmc-golden.rs.txt`). OpenVTI Client's
  * builder must produce the same credential, and the same digest, byte for byte.
  */
 const mockApply = jest.fn()
@@ -380,7 +380,7 @@ describe('the acknowledgement and a role card, writing one membership', () => {
   it('the lock is the key the card, role and renewal writers took before it had one name', () => {
     // The two tests below prove the role card and the acknowledgement share a key. Nothing else would show the renewal
     // drifting off it, so the key itself is pinned, as vtiInbox and vtiCardRenewal each spelled it out before.
-    expect(membershipLockKey(COMMUNITY, PERSONA)).toBe(`keyring/vti-membership:${COMMUNITY}:${PERSONA}`)
+    expect(membershipLockKey(COMMUNITY, PERSONA)).toBe(`openvti-client/vti-membership:${COMMUNITY}:${PERSONA}`)
   })
 
   it('a role card filed while the acknowledgement waits for the community: both are kept', async () => {

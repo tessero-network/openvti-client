@@ -15,7 +15,7 @@
  *
  * That the native loader makes no network request at app start when this wrapper
  * stays idle was checked for @hot-updater/react-native 0.36.18 only: a version
- * bump re-checks it (deploy/keyring-ota/README.md, "Upgrading hot-updater").
+ * bump re-checks it (deploy/openvti-client-ota/README.md, "Upgrading hot-updater").
  */
 import { onReturnLocked, otaApplyBlockerReasons } from '@bifold/core'
 import { HotUpdater } from '@hot-updater/react-native'

@@ -33,7 +33,7 @@ import { openChallenge, sameChallenge, sealChallenge } from './continuityCrypto'
 import { RESPONSE_SPEC, SPEC, TYPE_URI } from './continuitySpec'
 
 /** genericRecords recordType of a challenge this phone sent and is waiting for. */
-export const CONTINUITY_ASK = 'keyring.contact-continuity-ask'
+export const CONTINUITY_ASK = 'openvti-client.contact-continuity-ask'
 
 const HOUR = 60 * 60 * 1000
 /** How long an unanswered ask shows as asked. A Not now is silent by design, so an ask cannot wait for an answer. */
@@ -41,7 +41,7 @@ export const ASK_SHOWN_FOR = 24 * HOUR
 export const ATTEMPTS_PER_CONNECTION_PER_HOUR = 5
 export const PROMPTS_PER_HOUR = 3
 /** genericRecords recordType of a prompt waiting for this phone's person. */
-export const CONTINUITY_PROMPT = 'keyring.contact-continuity-prompt'
+export const CONTINUITY_PROMPT = 'openvti-client.contact-continuity-prompt'
 /** As long as the asking phone shows its ask as asked; after that its question has lapsed there too. */
 export const PROMPT_KEPT_FOR = ASK_SHOWN_FOR
 

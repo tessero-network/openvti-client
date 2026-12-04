@@ -17,7 +17,7 @@ import type { ConfirmOwner, DeviceCanOwn, OwnerConfirmation, OwnerNotConfirmedRe
 /** Why a confirmation did not happen, so the screen can say it (§7). */
 export type OwnerConfirmFailure = OwnerNotConfirmedReason
 
-const SERVICE = 'keyring.owner-confirm'
+const SERVICE = 'openvti-client.owner-confirm'
 const SENTINEL_USER = 'owner'
 
 /**

@@ -6,7 +6,7 @@
  * Uses @openvtc/vti-didcomm-js's connectVtaViaMediator/sendAndWait — the
  * real ecosystem's own DIDComm v2 client, not a hand-rolled encryption
  * layer (unlike run.mjs's Data-Integrity proof, which deliberately mirrors
- * the Rust construction by hand to prove Keyring's signer independently;
+ * the Rust construction by hand to prove OpenVTI Client's signer independently;
  * there is no equivalent reason to hand-roll ECDH-1PU here).
  *
  * Usage: node run-messaging.mjs <vtaConfigPath> <vtaDid> <mediatorDid>

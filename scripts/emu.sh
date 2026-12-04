@@ -17,7 +17,7 @@
 #
 # Thresholds (env): EMU_MIN_FREE_GB (macOS 3, Linux 8), EMU_MIN_PRESSURE_FREE
 # (25 %), EMU_MAX_SWAP_GB (macOS 8, Linux 16). State: $EMU_STATE_DIR
-# (~/.cache/keyring-e2e/emu).
+# (~/.cache/openvti-client-e2e/emu).
 #
 # Linux (KVM): the same contract, plus what a headless host needs. Memory comes
 # from /proc/meminfo (MemAvailable; "pressure-free" is MemAvailable/MemTotal;
@@ -31,7 +31,7 @@
 set -u
 
 OS=$(uname -s)
-STATE_DIR=${EMU_STATE_DIR:-$HOME/.cache/keyring-e2e/emu}
+STATE_DIR=${EMU_STATE_DIR:-$HOME/.cache/openvti-client-e2e/emu}
 PID_FILE=$STATE_DIR/emulator.pid
 if [ "$OS" = Linux ]; then DEFAULT_SDK=$HOME/Android/Sdk; else DEFAULT_SDK=$HOME/Library/Android/sdk; fi
 EMULATOR=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$DEFAULT_SDK}}/emulator/emulator

@@ -4,7 +4,7 @@
 // common predicates, "or is that a governance-framework matter?" The natural
 // implementer answer is "the JSON-LD context already does this". This rung
 // measures what actually happens when a wallet meets a predicate whose
-// vocabulary it does not bundle — using the REAL shipped Keyring document
+// vocabulary it does not bundle — using the REAL shipped OpenVTI Client document
 // loader, driven directly.
 //
 // The subject is createVrcDocumentLoader (core/src/modules/vrc): five bundled
@@ -56,7 +56,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r))
 const PORT = server.address().port
 const COMMUNITY_CONTEXT_URL = `http://127.0.0.1:${PORT}/vocab/v1`
 
-// --------------------------------------------- the real Keyring loader -----
+// --------------------------------------------- the real OpenVTI Client loader -----
 const { createVrcDocumentLoader } = require(
   '../../bifold/packages/core/lib/commonjs/modules/vrc/createVrcDocumentLoader.js'
 )
@@ -103,7 +103,7 @@ try {
   offlineErr = e
 }
 line(offlineErr !== null, `with the host unreachable the loader throws: ${String(offlineErr?.message ?? '').slice(0, 58)}`)
-console.log('   Keyring bundles contexts precisely so that verification works offline.')
+console.log('   OpenVTI Client bundles contexts precisely so that verification works offline.')
 console.log('   A community predicate opts that credential out of the guarantee.')
 
 // =============================================================== Check 3 ====

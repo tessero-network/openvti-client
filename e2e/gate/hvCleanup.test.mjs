@@ -1,6 +1,6 @@
 // node --test e2e/gate/hvCleanup.test.mjs
 // The hv leg's cleanup ends what its Appium started (the iOS vetter's WebDriverAgent) by PID, and shuts the vetter
-// simulator down by UDID on the Keyring-vetter path only: never a pattern kill, never a delete or an erase.
+// simulator down by UDID on the OpenVTI Client-vetter path only: never a pattern kill, never a delete or an erase.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -23,12 +23,12 @@ echo "$kids"`], { encoding: 'utf8' }).trim();
   assert.equal(out, '2');
 });
 
-test('fin ends Appium\'s descendants by PID and shuts the vetter down by UDID, keyring path only', () => {
+test('fin ends Appium\'s descendants by PID and shuts the vetter down by UDID, openvti-client path only', () => {
   const fin = fn('fin');
   assert.ok(fin, 'fin is defined');
   assert.match(fin, /pid_tree "\$AP"/, 'Appium\'s descendants, by PID');
   assert.doesNotMatch(fin, /\bpkill\b|\bkillall\b|pgrep -f/, 'never by pattern');
   assert.match(fin, /\*emulator\*\|\*qemu\*\) ;;/, 'an emulator is left to emu.sh');
-  assert.match(fin, /"\$\{VETTER:-keyring\}" = keyring \] && \[ -n "\$\{HV_VETTER_UDID:-\}" \] && xcrun simctl shutdown "\$HV_VETTER_UDID"/);
+  assert.match(fin, /"\$\{VETTER:-openvti-client\}" = openvti-client \] && \[ -n "\$\{HV_VETTER_UDID:-\}" \] && xcrun simctl shutdown "\$HV_VETTER_UDID"/);
   assert.doesNotMatch(hv, /simctl (delete|erase)/, 'the vetter simulator is never deleted or erased');
 });

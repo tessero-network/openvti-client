@@ -65,7 +65,7 @@ export const MY_ROOMS_RETRY_MS = 30_000
 
 type Listing = Pick<MyRooms, 'capabilities' | 'rooms' | 'offers'>
 /** Emitted with a community's DID once the phone has left it (roomsLeave): every rooms list drops its rooms now. */
-export const ROOMS_LEFT_EVENT = 'keyring.rooms.communityLeft'
+export const ROOMS_LEFT_EVENT = 'openvti-client.rooms.communityLeft'
 
 // The last listing each screen read, by service and community, so that opening it again shows it at once while it
 // is read again (in memory only; another service, another agent, starts with none). Forgotten when the wallet locks,

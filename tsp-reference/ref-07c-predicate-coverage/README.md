@@ -9,7 +9,7 @@ question 2 asks whether the predicate should be *"an IRI or a CURIE resolvable
 through the DTG JSON-LD context"* or *"a plain string namespaced by the governing
 community"*.
 
-This rung answers that by measurement, using the two proof suites Keyring ships.
+This rung answers that by measurement, using the two proof suites OpenVTI Client ships.
 
 ```sh
 npm install && node run.mjs
@@ -17,9 +17,9 @@ npm install && node run.mjs
 
 No network. Deterministic keys. Six checks, all computed in-run.
 
-## Why Keyring can answer this
+## Why OpenVTI Client can answer this
 
-Both suites a Keyring VWC is ever signed with are **RDF-canonicalized**:
+Both suites an OpenVTI Client VWC is ever signed with are **RDF-canonicalized**:
 `witness-server` mirrors the observed VRC's proof family
 (`WitnessService.ts:274`), giving either `Ed25519Signature2018` or
 `DataIntegrityProof`/`eddsa-rdfc-2022`. Both run JSON-LD expansion before hashing,
@@ -53,7 +53,7 @@ with it:                        <https://acme.example/vocab#observedDocument>
 
 **Check 2 — the plain-string option is not signed at all.** `acme-observedDocument`
 is neither an IRI nor a resolvable CURIE; under `@vocab` typing it expands to
-**zero quads**. JSON-LD safe mode — which the Keyring DI signing path uses —
+**zero quads**. JSON-LD safe mode — which the OpenVTI Client DI signing path uses —
 catches this one at signing time. It does **not** catch Check 1's case, because
 nothing was dropped there.
 
@@ -68,7 +68,7 @@ canonical N-Quads, signature intact.
 |---|---|---|
 | `object.digestMultibase` | **signed** | defined by `credentials/v2` itself, and `@protected` |
 | `predicate` (`dtg:witnessed`) | **signed** | term in the statement context |
-| `witnessContext.event` | **signed** | term in the shipped Keyring context |
+| `witnessContext.event` | **signed** | term in the shipped OpenVTI Client context |
 | `witnessContext.localityVerification.challenge` | **not signed** | no term, one level below a defined one |
 | `observationContext.documentType` | **not signed** | no term — the shape a community profile adds |
 
@@ -100,7 +100,7 @@ The rule is right; the reason is not. The `credentials/v2` context defines **no
 `@vocab`**, and the string `issuer-dependent` appears nowhere in it — verified
 against both `https://www.w3.org/ns/credentials/v2` as served and
 `w3c/vc-data-model` `contexts/credentials/v2` on GitHub, which are byte-identical
-to each other **and to the copy Keyring bundles**. Geoff's own worked example
+to each other **and to the copy OpenVTI Client bundles**. Geoff's own worked example
 expands to:
 
 ```
@@ -138,7 +138,7 @@ question 3's subject.
   identically, but it is not exercised here — only `eddsa-rdfc-2022` and
   `eddsa-jcs-2022` are.
 - **Not that any implementation verifies with safe mode off.** Check 3 is what
-  happens *if* one does. Keyring's own signing path uses safe mode; what other
+  happens *if* one does. OpenVTI Client's own signing path uses safe mode; what other
   verifiers do is unmeasured.
 - **Nothing about whether #45 should be adopted.** The shape is assumed, not
   argued. This rung measures one property of one member.

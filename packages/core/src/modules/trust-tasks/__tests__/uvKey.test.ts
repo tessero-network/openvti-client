@@ -60,7 +60,7 @@ describe('the UV key', () => {
     expect(did).toMatch(/^did:key:z6Mk/)
     expect(didKeyVerificationMethod(did)).toBe(`${did}#${did.slice(8)}`)
 
-    const secretItem = mock.__items.get('keyring.signin-uv-key')!
+    const secretItem = mock.__items.get('openvti-client.signin-uv-key')!
     expect(secretItem.options).toMatchObject({
       accessControl: 'BiometryCurrentSet',
       accessible: 'AccessibleWhenPasscodeSetThisDeviceOnly',
@@ -68,14 +68,14 @@ describe('the UV key', () => {
     })
     expect(secretItem.password).toMatch(/^[0-9a-f]{64}$/)
     // The DID is kept apart, with no access control: naming the key reads only that.
-    expect(mock.__items.get('keyring.signin-uv-key.did')!.options).not.toHaveProperty('accessControl')
+    expect(mock.__items.get('openvti-client.signin-uv-key.did')!.options).not.toHaveProperty('accessControl')
 
     mock.getGenericPassword.mockClear()
     await expect(getUvDid()).resolves.toBe(did)
     expect(mock.setGenericPassword).toHaveBeenCalledTimes(2)
-    expect(mock.getGenericPassword).toHaveBeenCalledWith({ service: 'keyring.signin-uv-key.did' })
+    expect(mock.getGenericPassword).toHaveBeenCalledWith({ service: 'openvti-client.signin-uv-key.did' })
     expect(mock.getGenericPassword).not.toHaveBeenCalledWith(
-      expect.objectContaining({ service: 'keyring.signin-uv-key' })
+      expect.objectContaining({ service: 'openvti-client.signin-uv-key' })
     )
   })
 
@@ -84,7 +84,7 @@ describe('the UV key', () => {
     const bytes = new Uint8Array(64).fill(1)
     const signature = await uvSign(bytes, 'Approve signing in')
     expect(mock.getGenericPassword).toHaveBeenCalledWith({
-      service: 'keyring.signin-uv-key',
+      service: 'openvti-client.signin-uv-key',
       accessControl: 'BiometryCurrentSet',
       authenticationPrompt: { title: 'Approve signing in' },
     })
@@ -94,7 +94,7 @@ describe('the UV key', () => {
   it('says cancelled when the person cancels the prompt', async () => {
     await getUvDid()
     mock.getGenericPassword.mockImplementation(async (options: { service: string }) => {
-      if (options.service === 'keyring.signin-uv-key') throw new Error('User canceled the operation.')
+      if (options.service === 'openvti-client.signin-uv-key') throw new Error('User canceled the operation.')
       const item = mock.__items.get(options.service)
       return item ? { username: item.username, password: item.password } : false
     })
@@ -104,13 +104,13 @@ describe('the UV key', () => {
   it('says lost when biometrics changed and the item no longer reads, or there is no key', async () => {
     await expect(uvSign(new Uint8Array(64), 'Approve')).rejects.toBeInstanceOf(UvKeyError)
     await getUvDid()
-    mock.__items.delete('keyring.signin-uv-key')
+    mock.__items.delete('openvti-client.signin-uv-key')
     await expect(uvSign(new Uint8Array(64), 'Approve')).rejects.toMatchObject({ reason: 'lost' })
   })
 
   it('says lost when the stored key is not the one its DID names', async () => {
     await getUvDid()
-    mock.__items.get('keyring.signin-uv-key')!.password = '11'.repeat(32)
+    mock.__items.get('openvti-client.signin-uv-key')!.password = '11'.repeat(32)
     await expect(uvSign(new Uint8Array(64), 'Approve')).rejects.toMatchObject({ reason: 'lost' })
   })
 

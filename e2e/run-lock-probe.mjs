@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * A REAL lock and unlock, no relaunch (#10; keyring-bifold #183). Every release
+ * A REAL lock and unlock, no relaunch (#10; openvti-client-bifold #183). Every release
  * gate runs it on both platforms.
  *
  * Locking shuts the wallet's agent down, which drops every identity's
@@ -37,7 +37,7 @@ import "./lib/cli-guard.js";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { ensureAppium, existsTestId, screenshot, sleep, stopAppium } from "./lib/driver.js";
-import { makeDriver, unlockToHome } from "./lib/keyringRoles.js";
+import { makeDriver, unlockToHome } from "./lib/openvtiClientRoles.js";
 
 const PLATFORM = process.env.PLATFORM ?? "ios";
 const UDID = process.env.UDID;

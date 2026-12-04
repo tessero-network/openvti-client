@@ -31,7 +31,7 @@ import TierBadge from './TierBadge'
 export const ROOM_MARK_FILL = '#EDE3EE'
 
 /**
- * "in Keyring Lab · until 26 Jan 2027": either part alone when the other is not known. A room whose record names no
+ * "in OpenVTI Client Lab · until 26 Jan 2027": either part alone when the other is not known. A room whose record names no
  * community is said to be in the community's published name, when this phone knows it.
  */
 export const roomWhere = (

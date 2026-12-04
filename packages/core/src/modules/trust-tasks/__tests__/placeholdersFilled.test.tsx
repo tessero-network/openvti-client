@@ -45,7 +45,7 @@ const approval = {
   matchCode: '0af466',
   payloadDigest: 'zQmP5QwFGQirRyDYDwAtFoKdEEhF7zFHVhWbeWhepszs3Qm',
   taskType: `${SPEC}vta/contexts/create/1.0`,
-  subject: 'keyring-demo',
+  subject: 'openvti-client-demo',
 }
 const forSam = { ...approval, forAgent: { agentDid: 'did:webvh:sams-agent.example', asker: 'Sam' } }
 

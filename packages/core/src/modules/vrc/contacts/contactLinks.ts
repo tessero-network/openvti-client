@@ -13,7 +13,7 @@
 import type { Agent } from '@credo-ts/core'
 
 /** genericRecords recordType of a contact link. */
-export const CONTACT_LINK = 'keyring.contact-link'
+export const CONTACT_LINK = 'openvti-client.contact-link'
 
 /** What reading and writing links needs of an agent: its generic record store. */
 export type ContactLinkStore = Pick<Agent, 'genericRecords'>

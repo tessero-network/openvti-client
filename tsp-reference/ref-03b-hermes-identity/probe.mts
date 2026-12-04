@@ -11,7 +11,7 @@ if (typeof console === "undefined") {
 import { seal, open, authEncap, authDecap } from "@pr-branch/hpke-noble";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { x25519 } from "@noble/curves/ed25519.js";
-import vectorFile from "/Users/albertoleon/Documents/keyring-wallet/tsp-reference/ref-03-noble-crypto/vectors/cfrg-auth-x25519-chacha.json";
+import vectorFile from "/Users/albertoleon/Documents/openvti-client-wallet/tsp-reference/ref-03-noble-crypto/vectors/cfrg-auth-x25519-chacha.json";
 
 const HEX = "0123456789abcdef";
 const toHex = (u: Uint8Array) => Array.from(u, (b) => HEX[b >> 4] + HEX[b & 15]).join("");
@@ -38,7 +38,7 @@ async function main() {
       : "node";
   console.log(`# engine: ${engine}`);
   // Report the runtime's WebCrypto surface — evidence for the partial-subtle hazard
-  // (Keyring's index.js polyfills subtle with digest ONLY). Not part of the transcript hash.
+  // (OpenVTI Client's index.js polyfills subtle with digest ONLY). Not part of the transcript hash.
   const subtle = (globalThis as any).crypto?.subtle;
   console.log(
     `# webcrypto surface: subtle=${typeof subtle} digest=${typeof subtle?.digest} importKey=${typeof subtle?.importKey} deriveBits=${typeof subtle?.deriveBits}`,

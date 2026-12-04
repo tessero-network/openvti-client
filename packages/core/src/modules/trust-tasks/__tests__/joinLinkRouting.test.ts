@@ -6,17 +6,17 @@
 import { JsonEncoder } from '@credo-ts/core'
 
 import { connectFromScanOrDeepLink } from '../../../utils/helpers'
-import { openKeyringLink, type KeyringLinkNotice } from '../module/keyringLinkOpen'
+import { openOpenVTIClientLink, type OpenVTIClientLinkNotice } from '../module/openvtiClientLinkOpen'
 import { vtaAgent } from '../module/vtaAgent'
 import { vtiAgent } from '../module/vtiAgent'
 import { communityTarget } from '../module/vtiCommunityLink'
 import {
   JOIN_LINK_WORDS,
-  KeyringLinkError,
+  OpenVTIClientLinkError,
   LinkNotOurs,
   communityLinkReturn,
-  keyringAgentLinkKind,
-  routeKeyringAgentLink,
+  openvtiClientAgentLinkKind,
+  routeOpenVTIClientAgentLink,
 } from '../module/vtiLinks'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))
@@ -101,24 +101,24 @@ afterEach(() => {
 
 describe('recognising a join code', () => {
   it('claims a link to ask, an inline join invitation and anything under web+interaction:', () => {
-    expect(keyringAgentLinkKind(joinLink)).toBe('joinLink')
-    expect(keyringAgentLinkKind('https://vtc.example.org/join?_oobid=abc')).toBe('joinLink')
-    expect(keyringAgentLinkKind(`web+interaction:${joinLink}`)).toBe('joinLink')
-    expect(keyringAgentLinkKind('web+interaction:whatever')).toBe('joinLink')
-    expect(keyringAgentLinkKind(inline(invitation()))).toBe('joinLink')
+    expect(openvtiClientAgentLinkKind(joinLink)).toBe('joinLink')
+    expect(openvtiClientAgentLinkKind('https://vtc.example.org/join?_oobid=abc')).toBe('joinLink')
+    expect(openvtiClientAgentLinkKind(`web+interaction:${joinLink}`)).toBe('joinLink')
+    expect(openvtiClientAgentLinkKind('web+interaction:whatever')).toBe('joinLink')
+    expect(openvtiClientAgentLinkKind(inline(invitation()))).toBe('joinLink')
     // Recognising a link asks nobody.
     expect(asked).not.toHaveBeenCalled()
   })
 
   it('control: an inline invitation with any other goal, and every other invitation link, is not claimed', () => {
-    expect(keyringAgentLinkKind(inline(otherGoal()))).toBeUndefined()
-    expect(keyringAgentLinkKind('didcomm://invite?_oob=eyJ0')).toBeUndefined()
-    expect(keyringAgentLinkKind('https://mediator.example/?oob=eyJ0')).toBeUndefined()
-    expect(keyringAgentLinkKind('https://wallet.asml.berkmancenter.org/i/abc123')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind(inline(otherGoal()))).toBeUndefined()
+    expect(openvtiClientAgentLinkKind('didcomm://invite?_oob=eyJ0')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind('https://mediator.example/?oob=eyJ0')).toBeUndefined()
+    expect(openvtiClientAgentLinkKind('https://invite.openvti.tessero.network/i/abc123')).toBeUndefined()
   })
 
   it('control: a trigger link stays a trigger link, whatever its query says', () => {
-    expect(keyringAgentLinkKind(`${joinLink}#_from=did:webvh:Qm:host&_id=abc&_type=sign-in`)).toBe('triggerLink')
+    expect(openvtiClientAgentLinkKind(`${joinLink}#_from=did:webvh:Qm:host&_id=abc&_type=sign-in`)).toBe('triggerLink')
   })
 })
 
@@ -127,7 +127,7 @@ describe('a join code, routed', () => {
     answer = invitation()
     const { agent, parseInvitation } = agentResolving(COMMUNITY_DOC)
     const navigate = jest.fn()
-    await routeKeyringAgentLink(joinLink, agent, navigate)
+    await routeOpenVTIClientAgentLink(joinLink, agent, navigate)
     expect(navigate).toHaveBeenCalledTimes(1)
     expect(navigate).toHaveBeenCalledWith('VtiJoin')
     expect(communityTarget.get()?.communityDid).toBe(community)
@@ -142,7 +142,7 @@ describe('a join code, routed', () => {
     answer = otherGoal()
     const { agent, resolve } = agentResolving(COMMUNITY_DOC)
     const navigate = jest.fn()
-    await expect(routeKeyringAgentLink(joinLink, agent, navigate)).rejects.toBeInstanceOf(LinkNotOurs)
+    await expect(routeOpenVTIClientAgentLink(joinLink, agent, navigate)).rejects.toBeInstanceOf(LinkNotOurs)
     expect(navigate).not.toHaveBeenCalled()
     expect(communityTarget.get()).toBeUndefined()
     // Nothing was looked up for it either.
@@ -151,35 +151,35 @@ describe('a join code, routed', () => {
 
   it('a link that could not be read is handed on too: whatever read it before says what it always said', async () => {
     const { agent } = agentResolving(COMMUNITY_DOC)
-    await expect(routeKeyringAgentLink(joinLink, agent, jest.fn())).rejects.toBeInstanceOf(LinkNotOurs)
+    await expect(routeOpenVTIClientAgentLink(joinLink, agent, jest.fn())).rejects.toBeInstanceOf(LinkNotOurs)
   })
 
   it('the same code under web+interaction: opens Join; with another goal it is answered in words', async () => {
     answer = invitation()
     const { agent } = agentResolving(COMMUNITY_DOC)
     const navigate = jest.fn()
-    await routeKeyringAgentLink(`web+interaction:${joinLink}`, agent, navigate)
+    await routeOpenVTIClientAgentLink(`web+interaction:${joinLink}`, agent, navigate)
     expect(navigate).toHaveBeenCalledWith('VtiJoin')
     expect(asked.mock.calls[0][0]).toBe(joinLink)
 
     answer = otherGoal()
-    const failure = await routeKeyringAgentLink(`web+interaction:${joinLink}`, agent, jest.fn()).catch((e) => e)
-    expect(failure).toBeInstanceOf(KeyringLinkError)
+    const failure = await routeOpenVTIClientAgentLink(`web+interaction:${joinLink}`, agent, jest.fn()).catch((e) => e)
+    expect(failure).toBeInstanceOf(OpenVTIClientLinkError)
     expect(failure.message).toBe(JOIN_LINK_WORDS.cantUse)
 
     answer = undefined
-    const unread = await routeKeyringAgentLink(`web+interaction:${joinLink}`, agent, jest.fn()).catch((e) => e)
-    expect(unread).toBeInstanceOf(KeyringLinkError)
+    const unread = await routeOpenVTIClientAgentLink(`web+interaction:${joinLink}`, agent, jest.fn()).catch((e) => e)
+    expect(unread).toBeInstanceOf(OpenVTIClientLinkError)
     expect(unread.message).toBe(JOIN_LINK_WORDS.unreadable)
 
-    const nothing = await routeKeyringAgentLink('web+interaction:whatever', agent, jest.fn()).catch((e) => e)
+    const nothing = await routeOpenVTIClientAgentLink('web+interaction:whatever', agent, jest.fn()).catch((e) => e)
     expect(nothing.message).toBe(JOIN_LINK_WORDS.cantUse)
   })
 
   it('an inline join invitation opens Join with nobody asked', async () => {
     const { agent } = agentResolving(COMMUNITY_DOC)
     const navigate = jest.fn()
-    await routeKeyringAgentLink(inline(invitation()), agent, navigate)
+    await routeOpenVTIClientAgentLink(inline(invitation()), agent, navigate)
     expect(navigate).toHaveBeenCalledWith('VtiJoin')
     expect(communityTarget.get()?.communityDid).toBe(community)
     expect(asked).not.toHaveBeenCalled()
@@ -189,16 +189,16 @@ describe('a join code, routed', () => {
     answer = invitation()
     communityLinkReturn.toInvited()
     const navigate = jest.fn()
-    await routeKeyringAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, navigate)
+    await routeOpenVTIClientAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, navigate)
     expect(navigate).toHaveBeenCalledWith('VtiInvited')
   })
 
   it('an expired join code says so, and is not handed on', async () => {
     answer = invitation({ expires_time: Math.floor(Date.now() / 1000) - 60 })
-    const failure = await routeKeyringAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, jest.fn()).catch(
+    const failure = await routeOpenVTIClientAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, jest.fn()).catch(
       (e) => e
     )
-    expect(failure).toBeInstanceOf(KeyringLinkError)
+    expect(failure).toBeInstanceOf(OpenVTIClientLinkError)
     expect(failure.message).toBe(JOIN_LINK_WORDS.expired)
   })
 
@@ -207,13 +207,17 @@ describe('a join code, routed', () => {
     answer = invitation()
     for (const document of [AGENT_DOC, doc(['DIDCommMessaging'])]) {
       const navigate = jest.fn()
-      const failure = await routeKeyringAgentLink(joinLink, agentResolving(document).agent, navigate).catch((e) => e)
-      expect(failure).toBeInstanceOf(KeyringLinkError)
+      const failure = await routeOpenVTIClientAgentLink(joinLink, agentResolving(document).agent, navigate).catch(
+        (e) => e
+      )
+      expect(failure).toBeInstanceOf(OpenVTIClientLinkError)
       expect(failure.message).toBe(JOIN_LINK_WORDS.notACommunity)
       expect(navigate).not.toHaveBeenCalled()
     }
     answer = invitation({ from: 'did:peer:2.Ez6LSabc' })
-    const peer = await routeKeyringAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, jest.fn()).catch((e) => e)
+    const peer = await routeOpenVTIClientAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, jest.fn()).catch(
+      (e) => e
+    )
     expect(peer.message).toBe(JOIN_LINK_WORDS.notACommunity)
     expect(startManualLink).not.toHaveBeenCalled()
     expect(communityTarget.get()).toBeUndefined()
@@ -222,7 +226,7 @@ describe('a join code, routed', () => {
   it('a code both an agent and a community answer to is joined: the code asked to join', async () => {
     answer = invitation()
     const navigate = jest.fn()
-    await routeKeyringAgentLink(joinLink, agentResolving(doc(['VTARest', 'VTCRest'])).agent, navigate)
+    await routeOpenVTIClientAgentLink(joinLink, agentResolving(doc(['VTARest', 'VTCRest'])).agent, navigate)
     expect(navigate).toHaveBeenCalledWith('VtiJoin')
   })
 })
@@ -234,7 +238,7 @@ describe('the manifest a join code brings, routed', () => {
     const handed = jest.spyOn(vtiAgent, 'manifestFromLink')
     answer = withManifest()
     const { agent } = agentResolving(COMMUNITY_DOC)
-    await routeKeyringAgentLink(joinLink, agent, jest.fn())
+    await routeOpenVTIClientAgentLink(joinLink, agent, jest.fn())
     expect(mockVerify).toHaveBeenCalledWith(agent, expect.objectContaining({ issuer: community }), community)
     expect(handed).toHaveBeenCalledTimes(1)
     expect(handed.mock.calls[0][0]).toBe(community)
@@ -247,7 +251,7 @@ describe('the manifest a join code brings, routed', () => {
     mockVerify.mockResolvedValue(false)
     answer = withManifest()
     const navigate = jest.fn()
-    await routeKeyringAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, navigate)
+    await routeOpenVTIClientAgentLink(joinLink, agentResolving(COMMUNITY_DOC).agent, navigate)
     expect(handed).not.toHaveBeenCalled()
     expect(navigate).toHaveBeenCalledWith('VtiJoin')
     expect(communityTarget.get()?.name).toBeUndefined()
@@ -255,7 +259,7 @@ describe('the manifest a join code brings, routed', () => {
 
   it('none is looked at for a DID that is not a community', async () => {
     answer = withManifest()
-    await routeKeyringAgentLink(joinLink, agentResolving(AGENT_DOC).agent, jest.fn()).catch(() => undefined)
+    await routeOpenVTIClientAgentLink(joinLink, agentResolving(AGENT_DOC).agent, jest.fn()).catch(() => undefined)
     expect(mockVerify).not.toHaveBeenCalled()
   })
 })
@@ -289,7 +293,7 @@ describe('the scanner and the paste screen', () => {
     answer = invitation({ from: 'did:peer:2.Ez6LSabc' })
     const { agent, parseInvitation } = agentResolving(COMMUNITY_DOC)
     await expect(connectFromScanOrDeepLink(joinLink, agent, logger, navigation, false)).rejects.toBeInstanceOf(
-      KeyringLinkError
+      OpenVTIClientLinkError
     )
     expect(parseInvitation).not.toHaveBeenCalled()
   })
@@ -297,9 +301,9 @@ describe('the scanner and the paste screen', () => {
 
 describe('a join code opened from outside the app', () => {
   async function open(link: string, agent: never) {
-    const notices: KeyringLinkNotice[] = []
+    const notices: OpenVTIClientLinkNotice[] = []
     const navigate = jest.fn()
-    await openKeyringLink(link, agent, navigate, (n) => notices.push(n))
+    await openOpenVTIClientLink(link, agent, navigate, (n) => notices.push(n))
     return { notices, navigate }
   }
 

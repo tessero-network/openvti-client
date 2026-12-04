@@ -41,10 +41,10 @@ import { Role } from '../types/chat'
 import { BifoldError } from '../types/error'
 import { Screens, Stacks, TabStacks } from '../types/navigators'
 import {
-  keyringAgentLinkKind,
+  openvtiClientAgentLinkKind,
   LinkNotOurs,
   myAgentLinkParams,
-  routeKeyringAgentLink,
+  routeOpenVTIClientAgentLink,
 } from '../modules/trust-tasks/module/vtiLinks'
 import {
   CredentialDataForProof,
@@ -1311,9 +1311,9 @@ export const connectFromScanOrDeepLink = async (
 
   // An agent enrolment offer or a community invitation: ours, not DIDComm, and
   // needing no mediator — routed before the transport wait below.
-  if (keyringAgentLinkKind(uri)) {
+  if (openvtiClientAgentLinkKind(uri)) {
     try {
-      await routeKeyringAgentLink(uri, agent, (destination) =>
+      await routeOpenVTIClientAgentLink(uri, agent, (destination) =>
         navigation.navigate(Stacks.TabStack as any, {
           screen: TabStacks.MyAgentStack,
           params: myAgentLinkParams(destination),
@@ -1556,7 +1556,7 @@ export function getSecondaryBackgroundColor(
   }
 }
 
-// Re-export VRC module functions (Keyring)
+// Re-export VRC module functions (OpenVTI Client)
 export {
   getOrCreateRelationshipDid,
   setRelationshipDidOnConnection,

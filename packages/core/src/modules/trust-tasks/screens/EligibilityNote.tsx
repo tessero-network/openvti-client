@@ -1,6 +1,6 @@
 /**
  * Whether the vetter's eligibility could be checked, on the applicant's
- * request card (keyring-bifold#125).
+ * request card (openvti-client-bifold#125).
  *
  * Advisory, as the spec makes the check: the step goes on and the statement
  * can still count, but the person is told this vetter could not be confirmed,

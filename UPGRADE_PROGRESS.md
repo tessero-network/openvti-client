@@ -1,4 +1,4 @@
-# Keyring Wallet — Upstream Sync & Upgrade Progress
+# OpenVTI Client Wallet — Upstream Sync & Upgrade Progress
 
 > **Purpose of this file**: hand-off document so any agent/human can resume the upgrade
 > effort with zero conversation context. Update it at every phase gate and whenever a
@@ -10,9 +10,9 @@ Last updated: 2026-09-16 (Phase 6 — credo-ts 0.7 + DIDComm v2 + TSP-over-v2 la
 
 ## 1. Goal
 
-Bring Keyring Wallet (fork of bcgov/bc-wallet-mobile + openwallet-foundation/bifold-wallet)
+Bring OpenVTI Client Wallet (fork of bcgov/bc-wallet-mobile + openwallet-foundation/bifold-wallet)
 as close to upstream as possible: React Native, React, native toolchains, credo-ts, and all
-major dependencies. The VRC (Verifiable Relationship Credential) module is Keyring's unique
+major dependencies. The VRC (Verifiable Relationship Credential) module is OpenVTI Client's unique
 contribution and must keep working (its tests are the contract). Proof of success = app
 bundles AND runs on both platforms, verified by an Appium E2E script that does full
 onboarding + a VRC exchange between two devices/emulators.
@@ -28,12 +28,12 @@ credo-ts cuts one.
 | Topic                             | Decision                                                                                                                                                                                                    |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | App upstream reference            | `bcgov/bc-wallet-mobile` (NOT BC-Wallet-Demo, that's a web demo)                                                                                                                                            |
-| BCSC (BC Services Card) code      | **Drop it** (`react-native-bcsc-core` pkg, bcsc API code) — but **keep the Keyring theme** (`app/src/keyring-theme/`, which lives alongside the bcsc-theme scaffolding it was derived from)                 |
+| BCSC (BC Services Card) code      | **Drop it** (`react-native-bcsc-core` pkg, bcsc API code) — but **keep the OpenVTI Client theme** (`app/src/openvti-client-theme/`, which lives alongside the bcsc-theme scaffolding it was derived from)                 |
 | Storybook                         | Drop it (Storybook 5.3 won't survive React 19; user doesn't care)                                                                                                                                           |
 | VC 2.0 old-credential migration   | Not needed (~0 users). Bump RCE protocol version so old/new wallets fail cleanly                                                                                                                            |
 | E2E devices                       | Emulators/simulators first; fall back to real devices (user has both) if attestation/biometrics block simulators                                                                                            |
 | Mediator + witness-server for E2E | Already hosted; endpoints configured in `app/.env`                                                                                                                                                          |
-| Bifold sync strategy              | "Branch swap": new branch in `berkmancenter/keyring-bifold` starting from upstream 3.0.16 content, port Keyring delta onto it. Same repo, no new repo. Gives shared git history with upstream going forward |
+| Bifold sync strategy              | "Branch swap": new branch in `tessero-network/openvti-client` starting from upstream 3.0.16 content, port OpenVTI Client delta onto it. Same repo, no new repo. Gives shared git history with upstream going forward |
 | RN upgrade path                   | Two hops: 0.73→0.77 (last React-18 RN) first, then 0.81+React 19 together with bifold 3.x/credo 0.6                                                                                                         |
 
 ## 3. Current versions vs upstream targets
@@ -56,9 +56,9 @@ patch, animo pex + sphereon pex patches (same ones we carry).
 
 ## 4. Repo topology & baselines
 
-- Parent repo: `berkmancenter/keyring-wallet` (this repo). Yarn 4 workspaces: `app`, `packages/*`
+- Parent repo: `tessero-network/openvti-client` (this repo). Yarn 4 workspaces: `app`, `packages/*`
   (only `packages/bcsc-core` — to be dropped). `bifold/` is a nested git repo
-  (gitlink in parent) → `berkmancenter/keyring-bifold`.
+  (gitlink in parent) → `tessero-network/openvti-client`.
 - `@bifold/*` deps resolve via `portal:bifold/packages/*` in root package.json resolutions.
 - Branches at baseline: parent on `feat/configurable-mediator-v2-batch-pickup`; bifold on
   `fix/disable-native-build-triggers` (1 commit ahead of its origin/main).
@@ -69,12 +69,12 @@ patch, animo pex + sphereon pex patches (same ones we carry).
 
 ## 5. Delta extraction results (Phase 0)
 
-### 5.1 keyring-bifold vs upstream `v2.7.4` (exact diff: `git diff v2.7.4 HEAD` inside `bifold/`)
+### 5.1 openvti-client-bifold vs upstream `v2.7.4` (exact diff: `git diff v2.7.4 HEAD` inside `bifold/`)
 
 Fork point is exact: upstream tag `v2.7.4`. 457 files changed (excl. lockfiles):
 290 added / 158 modified / 9 deleted.
 
-**Added (the Keyring contribution — ports cleanly, upstream never touches these paths):**
+**Added (the OpenVTI Client contribution — ports cleanly, upstream never touches these paths):**
 
 - `packages/core/src/modules/vrc/` — 67 files, the VRC module (managers, protocol, types, tests)
 - `packages/witness-server/` — 66 files (server component; not an RN package)
@@ -98,12 +98,12 @@ Fork point is exact: upstream tag `v2.7.4`. 457 files changed (excl. lockfiles):
   localization en/fr/pt-br, `utils/agent.ts`, `hooks/useBifoldAgentSetup.ts`
 - Native: `packages/react-native-attestation/` — heavily customized
   (`AttestationModule.kt` ~1.5k lines, `Attestation.mm` ~1.5k lines, build.gradle, podspec,
-  `NativeAttestation.ts`) — hardware-backed VRC signing lives here. Treat as Keyring-owned;
+  `NativeAttestation.ts`) — hardware-backed VRC signing lives here. Treat as OpenVTI Client-owned;
   diff upstream's 3.0.16 version for template changes (New Arch!) and port ours onto it.
 - Total modified-src churn: ~5.2k insertions / 1.3k deletions across 80 core src files.
 
 **Deleted upstream files (9)**: `ListContacts.tsx`, `ContactDetails.tsx` (+ their tests/snaps),
-`InfoIcon.tsx`, CODEOWNERS, MAINTAINERS.md — Keyring replaced contacts UI with its own.
+`InfoIcon.tsx`, CODEOWNERS, MAINTAINERS.md — OpenVTI Client replaced contacts UI with its own.
 
 Full list: regenerate anytime with
 `cd bifold && git diff --name-status v2.7.4 HEAD -- . ':!yarn.lock' ':!package-lock.json'`
@@ -113,11 +113,11 @@ Full list: regenerate anytime with
 Fork point: bc-wallet-mobile commit **`f628bb23`** (2025-09-17, "feat: update address #2452",
 bifold 2.7.4 / credo 0.5.17 era; `e12ca6d1` scores identically — either works as reference).
 
-**Keyring-only (added) in `app/`:**
+**OpenVTI Client-only (added) in `app/`:**
 
-- `src/keyring-theme/` — THE KEEPER (user decision)
+- `src/openvti-client-theme/` — THE KEEPER (user decision)
 - `src/types/`, `src/components/SetupCard.tsx`, `src/screens/Biometry.tsx`
-- Keyring branding assets (fonts GT-America/SourceSans3, Keyring/ASML logos, onboarding/tab SVGs)
+- OpenVTI Client branding assets (fonts GT-America/SourceSans3, OpenVTI Client/ASML logos, onboarding/tab SVGs)
 - `universal-link-site/`, `witness-link-site/`, `patches/` (jsonld-signatures, rdf-canonize),
   `__mocks__/@bifold`, `.jest/`, extra tests (`__tests__/navigation`, `__tests__/utils`)
 
@@ -161,7 +161,7 @@ babel/metro/jest configs, `.env.sample`.
   - [x] Android debug APK builds (`cd app/android && ./gradlew assembleDebug`)
   - [x] iOS simulator app builds (`cd app/ios && xcodebuild -workspace AriesBifold.xcworkspace
 -scheme AriesBifold -configuration Debug -sdk iphonesimulator -derivedDataPath build/e2e-dd build`)
-        → product is `KeyRing.app`. DO NOT pass CODE_SIGNING_ALLOWED=NO: it strips the keychain
+        → product is `OpenVTIClient.app`. DO NOT pass CODE_SIGNING_ALLOWED=NO: it strips the keychain
         entitlements and the app fails onboarding with "Error code 1001 … required entitlement".
   - [x] **Android onboarding smoke passes** (fresh install → GetStarted → PIN explainer →
         PIN → biometry Continue → wallet naming → R-Card form → main tabs).
@@ -246,10 +246,10 @@ babel/metro/jest configs, `.env.sample`.
     `assembleDebug` BUILD SUCCESSFUL, iOS simulator `xcodebuild` BUILD SUCCEEDED.
   - BCSC removal DONE (2026-07-04): deleted `packages/bcsc-core` workspace,
     `app/src/bcsc-theme/`, `useSetupSteps`, bcsc tests. `store.tsx` stripped of
-    BCSCState/BCSCDispatchAction/Mode (KeyRing is the only mode now; Root always renders
-    KeyRingRootStack). Removed `BCSCApiClientProvider` from App, BCSC/KeyRingSC theme
+    BCSCState/BCSCDispatchAction/Mode (OpenVTIClient is the only mode now; Root always renders
+    OpenVTIClientRootStack). Removed `BCSCApiClientProvider` from App, BCSC/OpenVTIClientSC theme
     names + Developer screen theme/mode toggles, `@bcsc-theme` aliases
-    (babel/tsconfig/metro), bcsc-core refs in package.jsons. keyring-theme KEPT.
+    (babel/tsconfig/metro), bcsc-core refs in package.jsons. openvti-client-theme KEPT.
     Unused BCSC localization strings left in place (inert; prune later).
     Post-removal gate: typecheck PASS, eslint PASS, app jest 14 suites/27 tests PASS
     (Developer snapshot updated), Android assembleDebug PASS (gradle locks regenerated),
@@ -265,7 +265,7 @@ babel/metro/jest configs, `.env.sample`.
        bottom controls (marginTop:'auto') off-screen. Fixed by `flex:1` on both the
        SafeAreaView and the ScrollView in: CredentialOfferAccept, ProofRequestAccept,
        CameraDisclosureModal, MobileVerifierLoading, CommonRemoveModal (bifold) and
-       PersonCredentialLoading (app keyring-theme). Snapshots updated.
+       PersonCredentialLoading (app openvti-client-theme). Snapshots updated.
   - PHASE 2 GATE PASSED: app jest 14/27 PASS, bifold core jest 134 suites / 1242 PASS,
     Android + iOS build PASS, two-device E2E VRC exchange PASS on Android and iOS.
 - [x] **Phase 3 — Big hop: bifold 3.0.16 + credo 0.6.3 + React 19 + RN 0.81**
@@ -289,7 +289,7 @@ babel/metro/jest configs, `.env.sample`.
         NOTE: branch-swap made history disjoint from fork main; fixed with a signed
         tie-merge commit (`git commit-tree -S` with two parents, tree = Phase 3 tree).
         DO NOT merge without Alberto's approval.
-  - [x] Attestation package: rebuilt from upstream 3.0.16 base, Keyring crypto re-applied.
+  - [x] Attestation package: rebuilt from upstream 3.0.16 base, OpenVTI Client crypto re-applied.
   - [x] App JS layer: RN 0.81.5 + React 19.1.0 wired, bifold 3.0.16 portals (incl. new
         `@bifold/react-hooks` — `@credo-ts/react-hooks` is gone), credo 0.6.3 deps,
         askar → `@openwallet-foundation/askar-react-native` 0.6.0, Storybook dropped
@@ -302,7 +302,7 @@ babel/metro/jest configs, `.env.sample`.
       `agent.modules.didcomm.registerOutboundTransport`; indy-vdr pool warm-up
       guards the BC-patch-only methods (`refreshPoolConnections`).
     - DRPC-based BC attestation flow REMOVED (`@credo-ts/drpc` has no stable 0.6.x;
-      Keyring doesn't run BC's attestation service). `AttestationMonitor` keeps the
+      OpenVTI Client doesn't run BC's attestation service). `AttestationMonitor` keeps the
       bifold interface; `requestAttestationCredential` now emits FailedRequestCredential.
       `app/src/utils/drpc.ts` deleted.
     - proofs/credentials API options renamed: `proofRecordId`→`proofExchangeRecordId`,
@@ -405,9 +405,9 @@ babel/metro/jest configs, `.env.sample`.
   - [x] Gate: VRC conformance tests green (bifold side done), two-device E2E green.
 - [x] **Phase 4 (lite) — App-layer upstream sync** (2026-07-07). Analysis first: most
       upstream churn since the fork is BCSC product work (bcsc-theme/, variants build
-      system, dual-mode store) that Keyring does NOT adopt. Ported the generic pieces:
+      system, dual-mode store) that OpenVTI Client does NOT adopt. Ported the generic pieces:
   - [x] Error-handling framework (`app/src/errors/`): AppError + ErrorRegistry
-        (registry trimmed to Keyring-relevant codes, ranges kept aligned with upstream
+        (registry trimmed to OpenVTI Client-relevant codes, ranges kept aligned with upstream
         so support references stay comparable) + errorHandler utils + ErrorInfoCard/
         AppErrorModal/ErrorBoundary components + `ErrorAlertProvider`/`useErrorAlert`
         context. Upstream's Snowplow analytics coupling DROPPED — errors report to
@@ -570,7 +570,7 @@ babel/metro/jest configs, `.env.sample`.
         native leaf-parse failure could report a non-empty chain with no key).
   - [x] **e2e**: new `yarn e2e:vrc:didcomm-v2` / `:witnessed:didcomm-v2` /
         `:didcomm-v2:tsp` suites and a two-iOS-device runner.
-  - Gates: see keyring-wallet PR #54 / keyring-bifold PR #54 for the code-review
+  - Gates: see openvti-client-wallet PR #54 / openvti-client-bifold PR #54 for the code-review
     record (7 bugs + 2 process gaps found and fixed 2026-09-16, this doc update
     among them) and this phase's e2e results.
 

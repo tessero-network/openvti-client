@@ -121,7 +121,7 @@ async function logIssuedCredentialSnapshot(
  *       that block signable. A pre-v5 peer has no bundled copy of the new
  *       context, so it still gets the legacy entry. v5 implies v4.
  *
- * - v6: `keyring/chat/1.0` (rich-messaging-plan.md §4.5). A v6 peer is sent
+ * - v6: `openvti-client/chat/1.0` (rich-messaging-plan.md §4.5). A v6 peer is sent
  *       chat events instead of plain BasicMessages for chat
  *       (`counterpartySpeaksChat` in modules/chat). Announced only by a build
  *       that shows chat events in the timeline; contacts made earlier learn
@@ -351,7 +351,7 @@ export async function buildVrcCredential(
   // DataIntegrityProof terms, nothing is appended during signing —
   // docs/CRYPTO_SUITE_FOLLOWUP.md, Level 0 spike check 4).
   // An explicit profile (the shared-connect path) selects the shape by path,
-  // not by the RCE version a peer announced: peers outside Keyring never announce one.
+  // not by the RCE version a peer announced: peers outside OpenVTI Client never announce one.
   const useVc20 = profile ? profile.vc20 : await counterpartySpeaksVc20(agent, counterpartyRelationshipDid)
   const useDi = profile ? profile.dataIntegrity : useVc20
 
@@ -1092,7 +1092,7 @@ export async function isWitnessingPreferred(): Promise<boolean> {
  * The `useLocalityConfirmation` preference (locality-plan.md §8.1) — default
  * TRUE, matching the store's own default. Deliberately `?? true` here, not
  * `?? false`: the divergence between this read path and the store default
- * is exactly the bug keyring-bifold#38 reports for `useHardwareAttestation`.
+ * is exactly the bug openvti-client-bifold#38 reports for `useHardwareAttestation`.
  */
 export async function isLocalityConfirmationPreferred(): Promise<boolean> {
   const preferences = await PersistentStorage.fetchValueForKey<Preferences>(LocalStorageKeys.Preferences)

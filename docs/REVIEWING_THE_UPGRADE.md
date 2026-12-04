@@ -1,8 +1,8 @@
 # Reviewing the consolidated upgrade PR
 
 A runbook for reviewing [`upgrade/consolidated-vc2-di`](https://github.com/berkmancenter/keyring-wallet/pull/17)
-(keyring) and its paired branch of the same name in
-[keyring-bifold PR #31](https://github.com/berkmancenter/keyring-bifold/pull/31).
+(openvti-client) and its paired branch of the same name in
+[openvti-client-bifold PR #31](https://github.com/berkmancenter/keyring-bifold/pull/31).
 
 This PR is large by design — it consolidates a framework upgrade and three
 credential features into one reviewable unit. This guide is meant to turn that
@@ -28,7 +28,7 @@ not introduced blindly here.
 **Why one PR:** the framework bump and the features are entangled (credo 0.6's KMS
 and DIDComm module split touch the same code the DI/witness work lands in), so
 splitting them would create branches that don't independently build or pass CI.
-The two repos move together: keyring pins bifold via the submodule pointer, so
+The two repos move together: openvti-client pins bifold via the submodule pointer, so
 review them as a pair.
 
 ---
@@ -162,7 +162,7 @@ is gone.
 
 - **DIDComm perf regression since 0.6.** Exchanges run a few seconds slower than pre-
   upgrade, localized to credo 0.6's per-message KMS path (not the mediator). Tracked in
-  **keyring-wallet #16**; non-blocking for this PR.
+  **openvti-client-wallet #16**; non-blocking for this PR.
 - **Attestation needs real devices.** Emulators fall back to plain exchange (see §4).
 
 ---
@@ -174,7 +174,7 @@ is gone.
 2. **bifold PR #31, VRC module** (`bifold/packages/core/src/modules/vrc`) — the
    substance of RCE v3, the DI suite, and the witnessed manager live here; the
    `core` test suite is the contract.
-3. **keyring agent wiring** — `app/src/utils/bc-agent-modules.ts` and
+3. **openvti-client agent wiring** — `app/src/utils/bc-agent-modules.ts` and
    `app/src/hooks/useBCAgentSetup.ts` (module config, pickup strategy).
 4. **Attestation** — `app/src/services/attestation.ts` +
    `docs/HARDWARE_ATTESTATION_FLOW.md`, cross-checked against §6.

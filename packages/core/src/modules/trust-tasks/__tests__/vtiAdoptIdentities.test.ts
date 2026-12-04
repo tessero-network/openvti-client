@@ -35,7 +35,7 @@ const NOW = Date.parse('2026-10-13T12:00:00Z')
 // What `dids/list` answers: the agent's DID record (vta-sdk `WebvhDidRecord`), which carries no key ids.
 const listed = (did: string, contextId: string) =>
   ({ did, contextId, scid: 'Qm', serverId: 'serverless' }) as unknown as VtaMintedDid
-const ofPersona = listed(PERSONA_DID, 'keyring')
+const ofPersona = listed(PERSONA_DID, 'openvti-client')
 // The key ids the agent keeps an identity's keys under: its published document's verification methods.
 const keysOf = (did: string): AdoptionKeyIds => ({ signing: `${did}#key-0`, keyAgreement: `${did}#key-1` })
 
@@ -95,7 +95,7 @@ describe("taking on the agent's identities", () => {
         communityDid: COMMUNITY,
         vtaDid: VTA,
         did: PERSONA_DID,
-        contextId: 'keyring',
+        contextId: 'openvti-client',
         vtaKeyIds: { signing: `${PERSONA_DID}#key-0`, keyAgreement: `${PERSONA_DID}#key-1` },
         createdAt: new Date(NOW).toISOString(),
       },
@@ -279,7 +279,7 @@ describe("an identity's key ids, from its DID document", () => {
 
 describe('the contexts a grant lets this phone see', () => {
   it('a scoped grant names its contexts; an unrestricted one (no scopes) names none', () => {
-    expect(visibleContextsOf(['ctx:keyring', 'ctx:openvtc-alice'])).toEqual(['keyring', 'openvtc-alice'])
+    expect(visibleContextsOf(['ctx:openvti-client', 'ctx:openvtc-alice'])).toEqual(['openvti-client', 'openvtc-alice'])
     expect(visibleContextsOf([])).toBeUndefined()
     expect(visibleContextsOf(undefined)).toBeUndefined()
   })

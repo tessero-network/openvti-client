@@ -1,8 +1,8 @@
 /**
- * The trigger-link reader against Keyring's conformance vectors.
+ * The trigger-link reader against OpenVTI Client's conformance vectors.
  *
- * `fixtures/trigger-link-vectors.json` is keyring-wallet
- * `docs/specs/keyring-qr-and-links.vectors.json` at commit f49f6838
+ * `fixtures/trigger-link-vectors.json` is openvti-client-wallet
+ * `docs/specs/openvti-client-qr-and-links.vectors.json` at commit f49f6838
  * (f49f68383a3974aa1f5da00dc0259c44d4d179dd, branch
  * docs/vta-pool-claim-evaluation), the file the reference reader
  * (`tsp-reference/ref-21-trigger-link-reader`) runs. Copied with its content
@@ -11,7 +11,7 @@
  */
 import file from './fixtures/trigger-link-vectors.json'
 import {
-  KEYRING_TRIGGER_CONFIG,
+  OPENVTI_CLIENT_TRIGGER_CONFIG,
   TRIGGER_LINK_SIGN_IN,
   TRIGGER_UI_MESSAGES,
   readTrigger,
@@ -41,7 +41,7 @@ describe('reading a trigger link: every conformance vector', () => {
 })
 
 describe('choosing how to reach the sender: every selection vector', () => {
-  // Including the endpoint with userinfo, which #58 would take and Keyring's
+  // Including the endpoint with userinfo, which #58 would take and OpenVTI Client's
   // spec refuses, as the link's own authority already does.
   it.each(file.selectionVectors.map((v) => [v.id, v] as const))('%s', (_, vector) => {
     expect(selectService(vector.input as SelectionDocument, selection)).toEqual(vector.expect)
@@ -54,7 +54,7 @@ describe("the words each outcome shows, from the vectors' own table", () => {
   })
 })
 
-describe("Keyring's own reading", () => {
+describe("OpenVTI Client's own reading", () => {
   const now = 1791460800
   const link = (type: string, exp = now + 120) =>
     `https://link.trustoverip.org/t#_from=did:webvh:QmCommScid:portal.community.example&_id=q3Vn7Zk2Xo9Rt1LwPb4HdA&_exp=${exp}&_type=${type}`
@@ -76,8 +76,8 @@ describe("Keyring's own reading", () => {
     expect(triggerAction(readTrigger(unhinted, { now }))).toEqual({ kind: 'say', ui: 'update' })
   })
 
-  it('reads its own keyring: scheme', () => {
-    const own = link('/vti/flow/sign-in/0.1').replace('https://', 'keyring://')
+  it('reads its own openvti: scheme', () => {
+    const own = link('/vti/flow/sign-in/0.1').replace('https://', 'openvti://')
     expect(triggerAction(readTrigger(own, { now }))).toMatchObject({ kind: 'proceed' })
   })
 
@@ -112,7 +112,9 @@ describe("Keyring's own reading", () => {
         outcome: 'reject',
         reason: 'from-not-allowed',
       })
-      const flows = Object.fromEntries((KEYRING_TRIGGER_CONFIG.flows ?? []).map((f) => [f.flow, f.allowedVidTypes]))
+      const flows = Object.fromEntries(
+        (OPENVTI_CLIENT_TRIGGER_CONFIG.flows ?? []).map((f) => [f.flow, f.allowedVidTypes])
+      )
       expect(flows).toEqual({ 'sign-in': ['did:webvh', 'did:web', 'did:webs'], 'vta-claim': ['did:webvh', 'did:web'] })
     })
 
@@ -157,7 +159,7 @@ describe("Keyring's own reading", () => {
   })
 
   it('implements sign-in and the agent claim', () => {
-    expect(KEYRING_TRIGGER_CONFIG.flows?.filter((f) => f.implemented).map((f) => f.flow)).toEqual([
+    expect(OPENVTI_CLIENT_TRIGGER_CONFIG.flows?.filter((f) => f.implemented).map((f) => f.flow)).toEqual([
       'sign-in',
       'vta-claim',
     ])

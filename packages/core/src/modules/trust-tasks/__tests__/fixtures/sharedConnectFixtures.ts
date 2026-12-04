@@ -11,8 +11,8 @@ export const peer2 = (services: Record<string, unknown>[]): string =>
 
 export const MEDIATOR_DID = 'did:peer:2.Vz6MkMediatorKeyForTests.Ez6LSMediatorAgreementKeyForTests'
 
-/** Keyring's own spelling: `TSPTransport` with a mediator DID, beside `DIDCommMessaging`. */
-export const KEYRING_STYLE_DID = peer2([
+/** OpenVTI Client's own spelling: `TSPTransport` with a mediator DID, beside `DIDCommMessaging`. */
+export const OPENVTI_CLIENT_STYLE_DID = peer2([
   { t: 'dm', s: { uri: MEDIATOR_DID, a: ['didcomm/v2'] } },
   { t: 'TSPTransport', s: MEDIATOR_DID },
 ])
@@ -26,7 +26,7 @@ export const NOW = 1_800_000_000
 export const sharedConnectLink = (
   over: { from?: string; id?: string; exp?: number | null; label?: string; type?: string; host?: string } = {}
 ): string => {
-  const from = over.from ?? KEYRING_STYLE_DID
+  const from = over.from ?? OPENVTI_CLIENT_STYLE_DID
   const exp = over.exp === undefined ? NOW + 600 : over.exp
   const parts = [`_from=${from}`, `_id=${over.id ?? ENCOUNTER_ID}`]
   if (exp !== null) parts.push(`_exp=${exp}`)

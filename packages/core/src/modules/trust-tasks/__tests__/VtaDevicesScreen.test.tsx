@@ -40,12 +40,12 @@ const thisPhone = device(THIS, {
   isThisPhone: true,
   displayName: 'iPhone · added 28 Sep',
   platform: 'ios',
-  kind: 'keyring',
+  kind: 'openvti-client',
 })
 const oldPhone = device(OLD, {
   displayName: 'iPhone · added 2 Aug',
   platform: 'ios',
-  kind: 'keyring',
+  kind: 'openvti-client',
   lastSeenAt: new Date(Date.now() - 5 * 60_000).toISOString(),
 })
 const plugin = device(PLUGIN, { source: 'aclOnly', label: 'browser-plugin onboarding' })
@@ -103,12 +103,14 @@ describe('your devices', () => {
   })
 
   test('every admin gets a plain name: its label, the browser plugin, or the kind of key', () => {
-    expect(deviceNameKey({ did: OLD, label: 'Keyring — Ada’s iPhone' })).toEqual({ label: 'Keyring — Ada’s iPhone' })
+    expect(deviceNameKey({ did: OLD, label: 'OpenVTI Client — Ada’s iPhone' })).toEqual({
+      label: 'OpenVTI Client — Ada’s iPhone',
+    })
     expect(deviceNameKey({ did: 'did:key:z6Mk1', label: 'browser-plugin onboarding' }).key).toBe(
       'Devices.BrowserPlugin'
     )
     expect(deviceNameKey({ did: 'did:key:z6Mk1' }).key).toBe('Devices.AComputer')
-    expect(deviceNameKey({ did: OLD }).key).toBe('Devices.AKeyringPhone')
+    expect(deviceNameKey({ did: OLD }).key).toBe('Devices.AOpenVTIClientPhone')
   })
 
   test('leaves room at its foot for the tab bar, so its last row scrolls clear of it', async () => {

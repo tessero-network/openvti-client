@@ -1,4 +1,4 @@
-// ref-06v1d, mediated variant — the dedicated @type through the REAL Keyring
+// ref-06v1d, mediated variant — the dedicated @type through the REAL OpenVTI Client
 // mediator. Theory says a mediator cannot discriminate by @type (the type is
 // inside the encrypted envelope); this proves it empirically, completing the
 // carrier evidence: both carriages now have the same mediated-path proof.
@@ -89,7 +89,7 @@ async function makeMediatedAgent(name) {
   return agent;
 }
 
-log("ref-06v1d (mediated) — the dedicated @type through the real Keyring mediator");
+log("ref-06v1d (mediated) — the dedicated @type through the real OpenVTI Client mediator");
 log(`  mediator: ${new URL(MEDIATOR_URL).host}`);
 
 // Global watchdog: nothing in this script may take longer than 2 minutes.

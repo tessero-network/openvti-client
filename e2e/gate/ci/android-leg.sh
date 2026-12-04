@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Android half of the CI smoke, run inside reactivecircus/android-emulator-runner's `script:` (which runs
 # each line of its script in a shell of its own, so this is one line there). Expects the APK at
-# $RUNNER_TEMP/build/keyring-release-test.apk, LEG_DIR and CI_MARKS set, and one emulator up on adb.
+# $RUNNER_TEMP/build/openvti-client-release-test.apk, LEG_DIR and CI_MARKS set, and one emulator up on adb.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 "$HERE/mark.sh" emulator-ready
@@ -15,7 +15,7 @@ echo "emulator $serial: $model, Android $rel (API $sdk), $abi; $(adb -s "$serial
 "$HERE/android-settle.sh" "$serial" "${ANDROID_SETTLE_MAX:-90}"
 "$HERE/mark.sh" leg
 rc=0
-bash "$HERE/../legs/smoke-ci.sh" android "$RUNNER_TEMP/build/keyring-release-test.apk" "$serial" "$model $abi API $sdk" "$rel" > "$LEG_DIR/leg.log" 2>&1 || rc=$?
+bash "$HERE/../legs/smoke-ci.sh" android "$RUNNER_TEMP/build/openvti-client-release-test.apk" "$serial" "$model $abi API $sdk" "$rel" > "$LEG_DIR/leg.log" 2>&1 || rc=$?
 cat "$LEG_DIR/leg.log"
 echo "leg rc=$rc"
 "$HERE/mark.sh" machine-snapshot

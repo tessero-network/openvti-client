@@ -1,5 +1,5 @@
 {
-  "_provenance": "Minted and signed by dtg-credentials 0.7.0 via DTGCredential::new_vwc + .sign() — the reference implementation's own wire shape, not Keyring's.",
+  "_provenance": "Minted and signed by dtg-credentials 0.7.0 via DTGCredential::new_vwc + .sign() — the reference implementation's own wire shape, not OpenVTI Client's.",
   "credential": {
     "@context": [
       "https://www.w3.org/ns/credentials/v2",

@@ -387,14 +387,14 @@ const Chat: React.FC<ChatProps> = ({ route }) => {
         basicMessageRepository.update(agent.context, msg)
       }
     })
-    // keyring/chat events too, again whenever the timeline changes (one may have just arrived): only the unseen
+    // openvti-client/chat events too, again whenever the timeline changes (one may have just arrived): only the unseen
     // are written, so this is free once they are.
     if (agent && connectionId) void markChatEventsSeen(agent, connectionId).catch(() => undefined)
   }, [attended, basicMessages, chatMessages, agent, connectionId])
 
   // A chat event to a contact that speaks chat, a plain BasicMessage otherwise (sendChatText decides). gifted-chat
   // attaches the reply target it was showing, and clears it after this.
-  // With disappearing messages on, a contact whose Keyring cannot honour them would get a plain message that never
+  // With disappearing messages on, a contact whose OpenVTI Client cannot honour them would get a plain message that never
   // disappears: the person is asked first, and their text and reply are put back if they would rather not.
   const chatEvents = useChatEvents(connectionId)
   const timerOn = useMemo(() => (chatEvents ? (timerOf(chatEvents)?.expiresIn ?? 0) > 0 : false), [chatEvents])

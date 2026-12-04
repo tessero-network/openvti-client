@@ -36,8 +36,8 @@ import { TypedArrayEncoder } from '@credo-ts/core'
 import { ed25519 } from '@noble/curves/ed25519.js'
 import * as Keychain from 'react-native-keychain'
 
-const SECRET_SERVICE = 'keyring.signin-uv-key'
-const PUBLIC_SERVICE = 'keyring.signin-uv-key.did'
+const SECRET_SERVICE = 'openvti-client.signin-uv-key'
+const PUBLIC_SERVICE = 'openvti-client.signin-uv-key.did'
 const PUBLIC_USER = 'uv-did'
 
 /** Why the UV key could not sign. */

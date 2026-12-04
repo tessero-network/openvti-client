@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the push-test variant of the iOS app for a real device: bundle ID
 # asml.bkc.harvard.wallet.pushtest, the push-only entitlements
-# (AriesBifold-PushTest.entitlements) and the "Keyring Push Test Dev"
+# (AriesBifold-PushTest.entitlements) and the "OpenVTI Client Push Test Dev"
 # development profile. It installs beside the release app. See README.md here
 # and docs/plans/push-notifications-plan.md §6.
 #
@@ -14,8 +14,8 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-KEYS=${KEYRING_PUSH_DIR:-$HOME/.keyring-push}
-PROFILE=$KEYS/app/Keyring_Push_Test_Dev.mobileprovision
+KEYS=${OPENVTI_CLIENT_PUSH_DIR:-$HOME/.openvti-client-push}
+PROFILE=$KEYS/app/OpenVTIClient_Push_Test_Dev.mobileprovision
 ENV_FILE=$ROOT/app/.env.pushtest
 PBX=$ROOT/app/ios/AriesBifold.xcodeproj/project.pbxproj
 DERIVED=${DERIVED_DATA:-$ROOT/app/ios/build/pushtest}
@@ -64,7 +64,7 @@ sed -i '' \
   -e 's/PRODUCT_BUNDLE_IDENTIFIER = asml\.bkc\.harvard\.wallet;/PRODUCT_BUNDLE_IDENTIFIER = asml.bkc.harvard.wallet.pushtest;/' \
   -e 's#CODE_SIGN_ENTITLEMENTS = AriesBifold/AriesBifold\.entitlements;#CODE_SIGN_ENTITLEMENTS = AriesBifold/AriesBifold-PushTest.entitlements;#' \
   -e 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/' \
-  -e 's/PROVISIONING_PROFILE_SPECIFIER = "";/PROVISIONING_PROFILE_SPECIFIER = "Keyring Push Test Dev";/' \
+  -e 's/PROVISIONING_PROFILE_SPECIFIER = "";/PROVISIONING_PROFILE_SPECIFIER = "OpenVTI Client Push Test Dev";/' \
   "$PBX"
 
 cd "$ROOT/app/ios"
@@ -82,6 +82,6 @@ echo "project.pbxproj restored:"
 git -C "$ROOT" diff --stat -- "$PBX"
 echo "  (no changes)"
 
-APP=$DERIVED/Build/Products/Release-iphoneos/KeyRing.app
+APP=$DERIVED/Build/Products/Release-iphoneos/OpenVTIClient.app
 echo "push-test app: $APP"
 echo "install beside the release app: xcrun devicectl device install app --device <udid> \"$APP\""

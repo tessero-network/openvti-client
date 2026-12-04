@@ -10,7 +10,7 @@ function fakeDesk(tickets, { height = 20 } = {}) {
     screen() {
       const head = `│║   Requests (3)  Tickets (${this.t.length})  Issued (3)    ←/→`;
       if (this.confirm) return `${head}\n│║Delete this ticket\n│║Ticket     ${this.confirm}\n│║Enter: delete  Esc: keep it`;
-      const rows = this.t.slice(this.top, this.top + height).map((x, i) => `│║${this.top + i === this.at ? '▸ ' : '  '}${x.code}  Keyring Lab Community  ${x.spent ? 'spent or expired' : `1 left, until 2026-10-20`}`);
+      const rows = this.t.slice(this.top, this.top + height).map((x, i) => `│║${this.top + i === this.at ? '▸ ' : '  '}${x.code}  OpenVTI Client Lab Community  ${x.spent ? 'spent or expired' : `1 left, until 2026-10-20`}`);
       return [head, ...rows, this.msg].join('\n');
     },
     async pressEach([k]) {
@@ -32,7 +32,7 @@ function fakeDesk(tickets, { height = 20 } = {}) {
 const make = (n, spentEvery) => Array.from({ length: n }, (_, i) => ({ code: `T${String(i).padStart(3, '0')}-ABCD`, spent: i % spentEvery !== 0 }));
 
 test('ticketRows and ticketTotal read the Tickets view', () => {
-  const s = '│║   Requests (26)  Tickets (29)  Issued (26)    ←/→\n│║▸ 2V3K-83EV  Keyring Lab Community  spent or expired\n│║  3CXB-P14R  Keyring Lab Community  1 left, until 2026-10-17\n│[10:57] Ticket 4CPB-TAXR for did:x — press ⏎';
+  const s = '│║   Requests (26)  Tickets (29)  Issued (26)    ←/→\n│║▸ 2V3K-83EV  OpenVTI Client Lab Community  spent or expired\n│║  3CXB-P14R  OpenVTI Client Lab Community  1 left, until 2026-10-17\n│[10:57] Ticket 4CPB-TAXR for did:x — press ⏎';
   assert.equal(ticketTotal(s), 29);
   assert.deepEqual(ticketRows(s), [{ code: '2V3K-83EV', spent: true, selected: true }, { code: '3CXB-P14R', spent: false, selected: false }]);
 });

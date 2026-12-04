@@ -24,7 +24,7 @@ import { type ApprovalsModel, versionsOf } from './approvalRules'
 const SPEC = 'https://trusttasks.org/spec/'
 
 /** The one set every trusted approver of this agent is in. */
-export const TRUSTED_SET = 'keyring-trusted-approvers'
+export const TRUSTED_SET = 'openvti-client-trusted-approvers'
 
 /**
  * What a trusted approver can be asked to approve, in the order the screen

@@ -14,7 +14,7 @@
     ],
     "issuer": {
       "id": "did:peer:0z6Mkn1HiMU6BqSPJSR9ydCmDUuNc68foyR7A7V4RugmGy27K",
-      "name": "Keyring Witness"
+      "name": "OpenVTI Client Witness"
     },
     "validFrom": "2026-09-08T18:11:01.132Z",
     "validUntil": "2026-09-15T18:16:01.132Z",

@@ -128,7 +128,7 @@ describe('a retried mint is the same request, not only the same key', () => {
     await vta.mintPersona({
       contextId: 'vta',
       serverId: 'control',
-      label: 'keyring-old',
+      label: 'openvti-client-old',
       idempotencyKey: 'urn:uuid:stuck',
     })
     mint.mockClear()

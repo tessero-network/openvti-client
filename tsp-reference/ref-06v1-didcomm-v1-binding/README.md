@@ -2,7 +2,7 @@
 
 Sibling rung to ref-06 ([plan §6](../../docs/plans/openvtc-integration-plan.md)).
 ref-06 proves the task layer over the DIDComm-v2/TSP legs; this rung proves the
-**DIDComm v1 leg** — the one Keyring's Credo 0.6.3 stack actually speaks — against
+**DIDComm v1 leg** — the one OpenVTI Client's Credo 0.6.3 stack actually speaks — against
 the binding the framework editor drafted and handed to the DTG Core Credentials
 task force *(us)* to take over and amend
 ([`bindings/didcomm-v1/0.1`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/bindings/didcomm-v1),
@@ -67,7 +67,7 @@ npm run check      # quiet pass/fail
 - `package.json` carries an npm override forcing `askar-shared` to 0.6.0 —
   `@credo-ts/askar@0.6.3` declares `^0.4.3`, which otherwise yields two copies
   and an unregistered native handle. This mirrors the app's own root
-  `resolutions` entry, so the rung runs the configuration Keyring ships.
+  `resolutions` entry, so the rung runs the configuration OpenVTI Client ships.
 
 Pinned against: `dtgwg-trust-tasks-tf` @ `fbe196a` (crate `trust-tasks-didcomm-v1`
 0.4.0, binding spec draft 0.1 targeting framework 0.3) and `@credo-ts/*` 0.6.3 —

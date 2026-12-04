@@ -117,9 +117,9 @@ function makeFakeAgent(
       id,
       ...conn,
       metadata: {
-        get: (key: string) => (key === 'keyring:tspCarriage' ? (conn.tspCapability ?? null) : null),
+        get: (key: string) => (key === 'openvti-client:tspCarriage' ? (conn.tspCapability ?? null) : null),
         set: (key: string, value: FakeConnection['tspCapability']) => {
-          if (key === 'keyring:tspCarriage') conn.tspCapability = value
+          if (key === 'openvti-client:tspCarriage') conn.tspCapability = value
         },
       },
     }

@@ -1,4 +1,4 @@
-Below is a list of active contributors to Keyring:
+Below is a list of active contributors to OpenVTI Client:
 
 * **Brendan A. Miller**: Principal Engineer, Applied Social Media Lab
 * **Alberto Leon**: Senior Software Engineer, Applied Social Media Lab

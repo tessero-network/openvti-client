@@ -1,6 +1,6 @@
 /**
  * What the OTA leg (run-ota.mjs) accepts as evidence, kept apart so it can be tested on its own.
- * The server's check log (deploy/keyring-ota, OTA_LOG_CHECKS=1) has one line per request:
+ * The server's check log (deploy/openvti-client-ota, OTA_LOG_CHECKS=1) has one line per request:
  *   <iso time> GET /files/bundles/<id>/manifest.json      an incremental download of bundle <id>
  *   <iso time> GET /files/bundles/<id>/bundle.zip         a full download of bundle <id>
  *   <iso time> GET /hot-updater/fingerprint/<platform>/…  an update check

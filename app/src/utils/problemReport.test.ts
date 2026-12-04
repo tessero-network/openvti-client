@@ -21,7 +21,7 @@ jest.mock('expo-sharing', () => ({
 }))
 
 const env: ReportEnvironment = {
-  app: 'KeyRing',
+  app: 'OpenVTIClient',
   version: '0.2.0',
   build: '205',
   system: 'iOS 26.3',
@@ -81,15 +81,15 @@ describe('problem report', () => {
       env,
       ['l1', 'l2', 'l3']
     )
-    expect(report).toContain('Keyring problem report ABC-123')
-    expect(report).toContain('KeyRing 0.2.0 (205) · iOS 26.3 · iPhone 16')
+    expect(report).toContain('OpenVTI Client problem report ABC-123')
+    expect(report).toContain('OpenVTIClient 0.2.0 (205) · iOS 26.3 · iPhone 16')
     expect(report).toContain('Error chain:\n  Error: outer\n  <- TypeError: inner')
     expect(report).toContain('Recent log (3 of 3 lines, oldest first):\nl1\nl2\nl3')
   })
 
   it('names the over-the-air bundle the phone runs, when the build has OTA', () => {
     const report = buildProblemReport({ referenceCode: 'X' }, { ...env, update: '0192f3a4' }, [])
-    expect(report).toContain('KeyRing 0.2.0 (205) · update 0192f3a4 · iOS 26.3 · iPhone 16')
+    expect(report).toContain('OpenVTIClient 0.2.0 (205) · update 0192f3a4 · iOS 26.3 · iPhone 16')
   })
 
   it('trims the log to the newest lines when asked (email body)', () => {
@@ -194,10 +194,10 @@ describe('sharing the report (IN-15)', () => {
     fullLog()
     await shareReport(input, env)
     const [path, written] = (writeFile as jest.Mock).mock.calls[0]
-    expect(path).toBe('/cache/keyring-report-KR-TEST-1.txt')
+    expect(path).toBe('/cache/openvti-client-report-KR-TEST-1.txt')
     expect(written).toContain('line 1\n')
     expect(written).toContain(`line ${LOG_BUFFER_CAPACITY}`)
-    expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///cache/keyring-report-KR-TEST-1.txt', {
+    expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///cache/openvti-client-report-KR-TEST-1.txt', {
       mimeType: 'text/plain',
       dialogTitle: expect.stringContaining('KR-TEST-1'),
     })
@@ -219,7 +219,7 @@ describe('sharing the report (IN-15)', () => {
     Platform.OS = 'ios'
     await shareReport(input, env)
     expect(Share.share).toHaveBeenCalledWith({
-      url: 'file:///cache/keyring-report-KR-TEST-1.txt',
+      url: 'file:///cache/openvti-client-report-KR-TEST-1.txt',
       title: expect.stringContaining('KR-TEST-1'),
     })
     expect(Sharing.shareAsync).not.toHaveBeenCalled()

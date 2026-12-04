@@ -1,8 +1,8 @@
 # Push notifications — waking a backgrounded phone without telling Apple or Google anything
 
-**Roadmap epic:** [keyring-wallet#697](https://github.com/berkmancenter/keyring-wallet/issues/697)
+**Roadmap epic:** [openvti-client-wallet#697](https://github.com/berkmancenter/keyring-wallet/issues/697)
 
-**Scope.** How Keyring tells a person that something is waiting when the app is
+**Scope.** How OpenVTI Client tells a person that something is waiting when the app is
 in the background or closed. It uses a Signal-style contentless push sent by
 OpenVTC's push wake-up gateway, and the phone composes the notification itself.
 The plan covers the app side (registration, wake handling, notification copy),
@@ -52,11 +52,11 @@ them. A push says only "go check your mailbox".
 1. The person's agent (their VTA) needs their OK: an approval or a step-up.
 2. The agent sends `push/wake` to the gateway for the phone's **opaque handle**.
    The agent never sees the phone's platform push token.
-3. The gateway holds Keyring's APNs and FCM credentials. It sends a push that
-   carries no content. Apple and Google learn only that a Keyring push went to
+3. The gateway holds OpenVTI Client's APNs and FCM credentials. It sends a push that
+   carries no content. Apple and Google learn only that an OpenVTI Client push went to
    this phone at this time (§8 lists the timing metadata that remains).
 4. The phone shows a notification it composes itself. It loads the details from
-   the agent over Keyring's own encrypted channel.
+   the agent over OpenVTI Client's own encrypted channel.
 
 **Why the gateway and not the mediator holds the push token.** The mediator
 already knows which connections deliver to which phone. Handing it the platform
@@ -73,7 +73,7 @@ for the HTTPS transport and for registrations that don't use DIDComm.
 
 ## 2. The locked wallet
 
-Keyring's wallet is locked by the person's PIN or biometrics. A phone woken in
+OpenVTI Client's wallet is locked by the person's PIN or biometrics. A phone woken in
 the background cannot open it, and the design does not weaken that.
 
 **How the lock behaves.** The lock is a timeout, 5 minutes by default and set by
@@ -99,11 +99,11 @@ person's approval cannot.
 
 | App state when the push arrives | What the person sees |
 | --- | --- |
-| Closed, or in the background (locked or not) | A generic notification: "An approval is waiting in Keyring". Tapping it opens Keyring; after unlocking, the request is on screen |
+| Closed, or in the background (locked or not) | A generic notification: "An approval is waiting in OpenVTI Client". Tapping it opens OpenVTI Client; after unlocking, the request is on screen |
 | In the foreground | No push is sent for a request the open app already receives; a push that still arrives is not shown as a notification |
 
 Signal's notification extension can read message content because it holds a
-separate notification key. Keyring has no such key and does not add one.
+separate notification key. OpenVTI Client has no such key and does not add one.
 
 The generic text is the only text, not a fallback, and test plans treat it as
 expected behaviour. The person's auto-lock setting changes nothing about what
@@ -132,7 +132,7 @@ shows a notification reaches a backgrounded app.
 
 The gateway at `e542a9d7` sends only contentless pushes. That is upstream's
 rule, and generic fixed text arguably fits it. The Phase 2 change is proposed
-upstream, but Keyring may have to carry it as its own patch (§8).
+upstream, but OpenVTI Client may have to carry it as its own patch (§8).
 
 ## 4. Phases
 
@@ -152,7 +152,7 @@ commit with the sign-off trailer last (root `CLAUDE.md`).
 | # | Step | Done when |
 | --- | --- | --- |
 | 1.0 | A test variant of both apps, without changing the release configuration (§6): an Xcode configuration and scheme with its own bundle ID; an Android `productFlavor` (or Gradle property override) with its own application ID; a second `google-services.json` and a `GoogleService-Info.plist`, selected per variant | The test variant installs beside the release app. The release build's bundle ID, application ID and Firebase project are byte for byte unchanged |
-| 1.1 | Keyring's own Firebase project replaces the inherited BC Government one (`bc-wallet-mobile` in `app/android/app/google-services.json`) | The test build's `google-services.json` names the Keyring project, and the plan records which of its values are committed. The Firebase BoM and the RNFirebase version resolve to a compatible pair, which is recorded (`app/package.json` has `~21.14.0`; `app/android/app/build.gradle` pins `firebase-bom:26.8.0`). FCM issues a token on an Android device, and a foreground and a background message are received on a New Architecture build (`newArchEnabled=true`) |
+| 1.1 | OpenVTI Client's own Firebase project replaces the inherited BC Government one (`bc-wallet-mobile` in `app/android/app/google-services.json`) | The test build's `google-services.json` names the OpenVTI Client project, and the plan records which of its values are committed. The Firebase BoM and the RNFirebase version resolve to a compatible pair, which is recorded (`app/package.json` has `~21.14.0`; `app/android/app/build.gradle` pins `firebase-bom:26.8.0`). FCM issues a token on an Android device, and a foreground and a background message are received on a New Architecture build (`newArchEnabled=true`) |
 | 1.2 | Remove the inherited BC Wallet push code. In `app/`: `src/utils/PushNotificationsHelper.ts` (it calls `agent.modules.pushNotificationsFcm`, which `bc-agent-modules.ts` does not register), the commented references in `src/hooks/useBCAgentSetup.ts` and `container-imp.ts`, and the `UserDeniedPushNotifications` and `DeviceToken` keys in `src/store.tsx`. In `bifold/`, as its own commit: the `usePushNotifications` preference (`contexts/store.tsx`, `reducers/store.ts`) and the `TogglePushNotifications` screen with its commented Settings entry. The no-op handlers in `app/App.tsx` stay as the starting point for 1.6 | No code path registers a token with the mediator. A repo-wide search for `PushNotificationsHelper`, `pushNotificationsFcm`, `DeviceToken` and `usePushNotifications` finds no live code, and a test or search gate fails if `pushNotificationsFcm` reappears |
 | 1.3 | iOS push entitlement (`aps-environment`, absent from `AriesBifold.entitlements` today), a push-enabled App ID and signing profile; the test app ID first (§6). Confirm that `remote-notification` is set in `Info.plist` (it is), and review the unused `audio` and `voip` modes: `voip` implies PushKit obligations that App Review checks | A test build on a real iPhone obtains an APNs device token. The `audio` and `voip` modes are removed or their use is justified in writing. A sandbox push reaches an iOS simulator (§6) |
 | 1.4 | Notification library, Android notification channel, and permission prompts. The copy is owned by the UI plan | Denying permission leaves the app fully usable; granting it shows a test notification on both platforms. A sandbox push reaches an Android emulator with Google Play services (§6) |
@@ -173,8 +173,8 @@ commit with the sign-off trailer last (root `CLAUDE.md`).
 
 | # | Step | Done when |
 | --- | --- | --- |
-| 3.1 | Message notifications: one per burst ("3 new messages from Alice"), grouped per conversation, none while Keyring is open, with a per-contact mute | Ten messages in quick succession produce one notification |
-| 3.2 | The messaging server wakes the phone when messages queue for it. **Blocked on upstream**: the VTI mediator does not send wake-ups for queued messages yet | Upstream ships it, or Keyring contributes it |
+| 3.1 | Message notifications: one per burst ("3 new messages from Alice"), grouped per conversation, none while OpenVTI Client is open, with a per-contact mute | Ten messages in quick succession produce one notification |
+| 3.2 | The messaging server wakes the phone when messages queue for it. **Blocked on upstream**: the VTI mediator does not send wake-ups for queued messages yet | Upstream ships it, or OpenVTI Client contributes it |
 | 3.3 | Gateway: one wake per burst per phone (collapsing), with a per-phone cap | A burst produces one wake at the gateway's metrics |
 | 3.4 | A setting to turn message notifications on or off, off by default until tested at scale | The setting persists, and off means no message wake-ups are requested |
 
@@ -247,7 +247,7 @@ outside this plan.
 
 ## 5. Server package
 
-A Docker Compose package, `deploy/keyring-messaging/`, sets up the server.
+A Docker Compose package, `deploy/openvti-client-messaging/`, sets up the server.
 
 ### 5.1 Contents
 
@@ -286,7 +286,7 @@ serves.
 
 ### 5.2 What the package leaves out, and why
 
-- **Keyring's mailbox (the Credo DIDComm v1 mediator).** It stays where it runs
+- **OpenVTI Client's mailbox (the Credo DIDComm v1 mediator).** It stays where it runs
   today. Moving phones to a new mailbox changes `MEDIATOR_URL`, and existing
   installs don't follow a new URL on their own. That migration is its own piece
   of work and is not bundled with push.
@@ -347,7 +347,7 @@ doesn't operate, the APNs key and the FCM service account live there. Who can
 read `secrets/` and the backups is then agreed before the keys are handed
 over.
 
-**Not decided: which agents a shared gateway serves.** Each Keyring user has
+**Not decided: which agents a shared gateway serves.** Each OpenVTI Client user has
 their own agent, so each has a different controller DID. A production gateway
 either:
 - lists every user's agent DID in `GATEWAY_ALLOWED_CONTROLLERS`. That is exact
@@ -369,7 +369,7 @@ test infrastructure, until it works end to end on a real device:
   Android application ID, built by the variant step 1.0 creates. The project has
   no switch for it today: both bundle and application IDs are literals and there
   are no flavors. It has its own development provisioning profile and
-  its own entry in the Keyring Firebase project. The release app ID's
+  its own entry in the OpenVTI Client Firebase project. The release app ID's
   capabilities, its signing profile (the `BUILD_PROVISION_PROFILE_BASE64`
   secret) and the committed `google-services.json` stay unchanged until the
   test passes. A capability change on an app ID means regenerating the
@@ -435,7 +435,7 @@ Running it costs little. Nearly all the cost is engineering time.
 | Gateway hosting | $0 on an existing server; $12 a month separately | §5.4 |
 | HTTPS certificate | $0 | Let's Encrypt |
 
-The limits are far above Keyring's use, which is a few approval wake-ups per
+The limits are far above OpenVTI Client's use, which is a few approval wake-ups per
 person per day:
 - FCM allows 600,000 messages a minute per project, and 240 a minute and 5,000
   an hour per device. Collapsible messages burst to 20 per device and refill
@@ -444,7 +444,7 @@ person per day:
 - APNs has no per-message fee. The silent-push limit is in §3.
 
 Phase 3 stays inside these limits by design:
-- no push while Keyring is open;
+- no push while OpenVTI Client is open;
 - one wake per burst;
 - visible notifications for anything a person should see. Apple throttles
   silent pushes, and Android deprioritises high-priority messages that never
@@ -455,7 +455,7 @@ Phase 3 stays inside these limits by design:
 - **Only approvals and step-ups wake the phone.** Agents send wake-ups only for
   those today. Membership cards, vetter grants, invitations and messages wait
   until the person opens the app. They wake the phone once upstream's agents
-  and messaging server send wake-ups for them (3.2), and Keyring is ready for
+  and messaging server send wake-ups for them (3.2), and OpenVTI Client is ready for
   that.
 - **The pin must follow the agents.**
   - The gateway authorises provisions and wakes only by the signed-document
@@ -465,7 +465,7 @@ Phase 3 stays inside these limits by design:
   - A gateway older than PR #32 refuses those documents. An agent older than
     that PR can't reach this one.
   - The pin moves only together with the agents the gateway serves.
-- **The Phase 2 patch may stay Keyring's** (§3).
+- **The Phase 2 patch may stay OpenVTI Client's** (§3).
 - **The shared mediator is a dependency.** The gateway needs a `did:webvh` and
   an account on the shared DIDComm v2 mediator, and agents must be able to
   reach it. Until the hosted stack can create DIDs, the gateway lives on the
@@ -485,12 +485,12 @@ Phase 3 stays inside these limits by design:
   agent-side stop is what ends its wakes.
 - **Push tokens are stored in clear text** in the gateway's store. Its volume
   and backups are protected like credentials.
-- **No unregister at the gateway, so removal is Keyring's job.**
+- **No unregister at the gateway, so removal is OpenVTI Client's job.**
   - The gateway's API has `push/register`, `push/provision` and `push/wake`
     only. A revoked phone's handle and token stay in its store: harmless once
     no trigger uses them, but still a stored token. A provisioned handle is
     never swept.
-  - Keyring's device-removal flow therefore ends a removed device's wakes at
+  - OpenVTI Client's device-removal flow therefore ends a removed device's wakes at
     the agent:
     - **Removing this phone:** it sends `device/set-wake/0.2` with no
       `wakeHandle` (clearing its channel) before it unlinks, then drops its

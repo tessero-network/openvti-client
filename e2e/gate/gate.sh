@@ -34,9 +34,9 @@ LEGS_BY_NAME_ONLY="signin"
 # push2 (push off, then on, with two agents) is out of the default legs until push is fully integrated (Alberto, 10-07); run it with --legs push2.
 # Legs that change a shared runner for every phone (a swap-key rule or policy): run alone, after both platforms.
 LEGS_SOLO="linkfail pnmlink"
-# The core journeys, Keyring to Keyring (Alberto 10-19: "what people will mostly use today is joining, signing in, join
+# The core journeys, OpenVTI Client to OpenVTI Client (Alberto 10-19: "what people will mostly use today is joining, signing in, join
 # by vetting (hidden and non hidden)"), and the legs that prove each. Scoped by the coordinator on 10-19 to exactly these
-# four Keyring-to-Keyring journeys for this release; the 10-14 list's Farm connect and mediator are not in it (their
+# four OpenVTI Client-to-OpenVTI Client journeys for this release; the 10-14 list's Farm connect and mediator are not in it (their
 # legs, e.g. the smoke legs' link rows, stay ordinary verdicts). A full gate (kind=gate) in which one of them did
 # not run, skipped every row, or passed only informationally is not green (run-summary.mjs coreMissing). Sign-in is
 # signin-ios alone: the Android `signin` leg runs by name only (the emulator's fingerprint HAL), so its absence is an
@@ -44,7 +44,7 @@ LEGS_SOLO="linkfail pnmlink"
 # passes while that row SKIPs (or never ran) proves nothing; each journey names its own, so a future SKIP path cannot
 # silently turn it "proven".
 CORE_JOURNEYS="vetting-named:kk@kk-vetting vetting-hidden:hv@hv-admitted signin:signin-ios@signin-approved join:waiting@join-approved-listed"
-# Rows reported apart and never a verdict, while their other side is behind: p1's TUI vetter against keyring-test's VTC
+# Rows reported apart and never a verdict, while their other side is behind: p1's TUI vetter against openvti-client-test's VTC
 # (it refuses openvtc 0.5.0's manifest/0.2). A leg can name more with an INFORMATIONAL rows=a,b line (hv's
 # VETTER=tui: the rows downstream of openvtc's attestation, which is not the published shape).
 INFORMATIONAL_ROWS="p1-tui-vets"

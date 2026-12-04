@@ -39,7 +39,7 @@ type Rec = { tags: Record<string, string>; content: Record<string, unknown> }
 const communityDid = 'did:webvh:QmCommunity:vtc.example.org'
 const personaDid = 'did:webvh:QmPersona:vta.example.org:p'
 const persona: Rec = {
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: {
     communityDid,
     vtaDid: 'did:webvh:example:vta',
@@ -51,11 +51,11 @@ const persona: Rec = {
   },
 }
 const membership: Rec = {
-  tags: { recordType: 'keyring/vti-community', kind: 'membership', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'membership', key: communityDid },
   content: { communityDid, personaDid, role: 'member', vmc: {}, grantedAt: '2026-09-22T00:00:00Z', via: 'vetting' },
 }
 const grant: Rec = {
-  tags: { recordType: 'keyring/vti-community', kind: 'credential', key: 'g1' },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'credential', key: 'g1' },
   content: {
     kind: 'vetter-grant',
     communityDid,
@@ -354,7 +354,7 @@ describe('Your agent — after linking', () => {
 
   it('says an invitation is waiting on the door that accepts it', async () => {
     const invitation: Rec = {
-      tags: { recordType: 'keyring/vti-community', kind: 'invitation', key: 'i1' },
+      tags: { recordType: 'openvti-client/vti-community', kind: 'invitation', key: 'i1' },
       content: { id: 'i1', communityDid, subjectDid: personaDid, role: 'member', status: 'pending' },
     }
     const tree = await renderHome([persona, invitation])

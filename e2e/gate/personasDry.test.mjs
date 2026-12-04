@@ -91,7 +91,7 @@ const ROSTER = {
   openvtc: 'did:webvh:QmbcaD2dFWVzKLT5uZPJ8yHLwqACMAeLGxCuyJeyLkso7d:dids.ic3.dev:keyring-runner-openvtc-vta',
   'runner C': 'did:webvh:QmZpbQaLzwwSWuhfS9MrmiNsLPtRX3ak6MGFHxRwD2hBFW:dids.ic3.dev:keyring-runner-c-vta',
   'polls-p01': 'did:webvh:QmWy3ZADHeCmEMkr422WAJut5HVDhE1g7dC3pgDBUsAuYj:dids.ic3.dev:keyring-polls-p01-vta',
-  'keyring-test community VTA': 'did:webvh:Qmd6ptB4oJndrh1YwSuzK3JRkAJVLS8K7BjFMPM4WW7BaU:dids-keyring-test.ic3.dev:keyring-test-vta',
+  'openvti-client-test community VTA': 'did:webvh:Qmd6ptB4oJndrh1YwSuzK3JRkAJVLS8K7BjFMPM4WW7BaU:dids-keyring-test.ic3.dev:keyring-test-vta',
   'C (lab community)': 'did:webvh:Qmf9RXcxdbXzEwDsTHuQZerCp8UBVe7CpnRAWZTveZBukK:dids-keyring-test.ic3.dev:keyring-lab-community-vtc',
   'HV (hv-lab1)': 'did:webvh:QmWuySqDabSg7g3CpK2jWR6j6UmWkU5DcT8X7aHBY7iHEc:dids-keyring-hv-lab1.ic3.dev:keyring-hv-lab1-vtc',
   'vtc-pass community': 'did:webvh:QmYELqAkeEpMEQyc2BjkTE2mthoWxbT6qGrTDit7tXo36P:dids-keyring-runner-vtc-pass.ic3.dev:keyring-runner-vtc-pass-vtc',
@@ -109,7 +109,7 @@ test('roster, end to end: named in a log and in no fixture, none of them is ever
   assert.equal(counts.agent, Object.keys(ROSTER).length);
 });
 
-test('control: a check by host alone (keyring-test/keyring-stack) would let the dids.ic3.dev runners through', () => {
-  const byHost = (did) => /keyring-test|keyring-stack/.test(did.split(':')[3]);
+test('control: a check by host alone (openvti-client-test/openvti-client-stack) would let the dids.ic3.dev runners through', () => {
+  const byHost = (did) => /openvti-client-test|openvti-client-stack/.test(did.split(':')[3]);
   assert.ok(Object.values(ROSTER).some((did) => !byHost(did)));
 });

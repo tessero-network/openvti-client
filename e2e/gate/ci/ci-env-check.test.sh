@@ -20,7 +20,7 @@ RUNNER_A_DID="did:webvh:QmOther:dids.example:keyring-runner-other-vta"
 RUNNER_MEDIATOR_HOST=mediator.example
 C_DID=did:webvh:QmCommunity:dids.example:community-vtc
 C_NAME="Fake Community"
-FARM_VERSIONS="vta-service 0.60.0 (openapi 0123456789ab, keyring-runner-fake) · checked 2026-10-15"
+FARM_VERSIONS="vta-service 0.60.0 (openapi 0123456789ab, openvti-client-runner-fake) · checked 2026-10-15"
 EOF
 }
 

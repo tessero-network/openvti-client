@@ -35,7 +35,7 @@ import {
 } from '../real/files/tempCopies'
 import { WALLET_LOCKED_EVENT } from '../../../utils/walletLocked'
 
-const COPIES = '/caches/keyring-room-files'
+const COPIES = '/caches/openvti-client-room-files'
 const ID = '[0-9a-f]{32}'
 const PROTECTION = 'NSFileProtectionCompleteUnlessOpen'
 const flush = () => new Promise((resolve) => setImmediate(resolve))

@@ -168,7 +168,7 @@ decision it asks for, from whom. A diagram or mockup only if this changes one.>
 
 ## Precision check   <!-- when this session ran it -->
 
-Checked at Keyring `<sha>`, bifold `<sha>`, external pins `<sha>`. <What was
+Checked at OpenVTI Client `<sha>`, bifold `<sha>`, external pins `<sha>`. <What was
 checked, by whom, and what was fixed.>
 
 ## Findings and decisions

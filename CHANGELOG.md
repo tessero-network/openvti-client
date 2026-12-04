@@ -1,9 +1,9 @@
 # Changelog
 
-What changed in each Keyring release, in plain words.
+What changed in each OpenVTI Client release, in plain words.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Keyring's version is 0.2.0 for every build listed here. Testers know each
+OpenVTI Client's version is 0.2.0 for every build listed here. Testers know each
 release by its build number (for example 276). Over-the-air updates to a build
 add a second number (276.1, 276.2, ...).
 
@@ -32,7 +32,7 @@ add a second number (276.1, 276.2, ...).
   text sizes.
 - 276.4: room tabs fade at their edges and scroll into view.
 - 276.7: a sent message no longer comes back into the composer.
-- 276.8: after the phone locks, Keyring returns to the room you had open.
+- 276.8: after the phone locks, OpenVTI Client returns to the room you had open.
 
 ## Builds 272–275 — 2026-10-25 to 2026-10-26
 
@@ -62,7 +62,7 @@ add a second number (276.1, 276.2, ...).
   after some time away.
 - Contacts are grouped by person. "Same person?" merges two entries, confirmed
   with the other person's phone, and can be undone.
-- Keyring talks to agents and communities in TSP 1.0 as well as the earlier TSP
+- OpenVTI Client talks to agents and communities in TSP 1.0 as well as the earlier TSP
   version, and picks what each one understands.
 
 ### Changed
@@ -87,7 +87,7 @@ add a second number (276.1, 276.2, ...).
 ### Fixed
 
 - After an update, a community identity gets its key back from your agent, or
-  Keyring asks you to reconnect, instead of failing to sign in.
+  OpenVTI Client asks you to reconnect, instead of failing to sign in.
 
 ## Builds 226–241 — 2026-09-28 to 2026-10-07
 
@@ -120,7 +120,7 @@ testers.
   vetted, or vet others at the vetting desk, one step per screen with a match
   code on both phones; leave a community.
 - Edit your R-Card after onboarding, keep more than one profile, and add a photo.
-- Links, codes and credential offers open Keyring from the phone's camera.
+- Links, codes and credential offers open OpenVTI Client from the phone's camera.
 - Send a problem report, with the recent log, from Settings.
 - Errors in plain words, with the details behind "Details".
 - Relationship exchanges and the witness ceremony carried as Trust Tasks, with
@@ -152,7 +152,7 @@ testers.
 
 ### Changed
 
-- Staging CI submodule URL updated from `berkmancenter/bifold` to `berkmancenter/keyring-bifold`
+- Staging CI submodule URL updated from `berkmancenter/bifold` to `tessero-network/openvti-client`
 
 ### Fixed
 
@@ -168,7 +168,7 @@ testers.
 
 ### Added
 
-- Initial public alpha release of Keyring Wallet
+- Initial public alpha release of OpenVTI Client Wallet
 - Verifiable Relationship Credentials (VRC) exchange
 - Optional biometric hardware attestation (Secure Exchange)
 - Witness verification support

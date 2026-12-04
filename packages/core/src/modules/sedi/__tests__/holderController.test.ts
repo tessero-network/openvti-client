@@ -130,13 +130,13 @@ describe('the ward code', () => {
     expect(a).toBe(b)
     expect(a).toMatch(/^B[A-Za-z0-9_-]{43}$/)
     expect(p.genericRecords.records.filter((r) => r.tags.recordType === WARD_IDENTITY)).toHaveLength(1)
-    expect(p.genericRecords.records.some((r) => r.tags.recordType === 'keyring.sedi-state-ward')).toBe(false)
+    expect(p.genericRecords.records.some((r) => r.tags.recordType === 'openvti-client.sedi-state-ward')).toBe(false)
   })
 
   it('W02: becomeOwnWard sets the ward to the code (control: before, no ward record)', async () => {
     const p = phone()
     expect(await becomeOwnWard(p.agent)).toBe('done')
-    const ward = p.genericRecords.records.find((r) => r.tags.recordType === 'keyring.sedi-state-ward')
+    const ward = p.genericRecords.records.find((r) => r.tags.recordType === 'openvti-client.sedi-state-ward')
     expect(ward?.content.ward).toBe(await wardCodeOf(p.agent))
   })
 

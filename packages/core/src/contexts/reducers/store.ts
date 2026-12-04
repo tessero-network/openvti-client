@@ -440,7 +440,7 @@ export const reducer = <S extends State>(state: S, action: ReducerAction<Dispatc
       // Default true (locality-plan.md §8.1) — deliberately NOT the `?? false`
       // pattern used above, which is fine there only because that flag's
       // AsyncStorage read path also defaults false; this one's must default
-      // true everywhere or it repeats keyring-bifold#38.
+      // true everywhere or it repeats openvti-client-bifold#38.
       const choice = (action?.payload ?? []).pop() ?? true
       const preferences = {
         ...state.preferences,

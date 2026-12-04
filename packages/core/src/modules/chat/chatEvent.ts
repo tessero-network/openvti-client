@@ -1,5 +1,5 @@
 /**
- * The `keyring.chat/1` event — the body every `keyring/chat/1.0` message
+ * The `openvti-client.chat/1` event — the body every `openvti-client/chat/1.0` message
  * carries (rich-messaging-plan.md §4.2). The shape follows the rooms
  * subtask's `org.openvtc.msg/1` event without depending on it.
  *
@@ -18,7 +18,7 @@ import { checkImageAttachment } from './media/checkAttachment'
 import type { ImageAttachmentDescriptor, ImageCheckFailure, ImageMediaType } from './media'
 
 /** The profile every event names (plan D3). */
-export const CHAT_PROFILE = 'keyring.chat/1'
+export const CHAT_PROFILE = 'openvti-client.chat/1'
 
 export type ChatEventType = 'message' | 'reaction' | 'redaction' | 'timer'
 

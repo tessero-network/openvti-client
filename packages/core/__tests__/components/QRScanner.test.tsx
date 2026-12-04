@@ -493,7 +493,7 @@ describe('QRScanner — what the codes are', () => {
   const personaDid = 'did:webvh:QmPersona:vta.example.org:p'
   const personaRecord = {
     id: 'p',
-    tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+    tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
     content: { communityDid, vtaDid: 'did:webvh:example:vta', did: personaDid, createdAt: '2026-09-23T00:00:00Z' },
   }
   const withPersona = (records: unknown[]) => ({
@@ -666,7 +666,7 @@ describe('QRScanner — the invitation as a link', () => {
 
   // Build 265: a ~950-character link was cut on its way. A short one, when the links service makes it.
   test('the short link is shared when the links service makes one, for the new invitation', async () => {
-    const SHORT = 'https://wallet.asml.berkmancenter.org/i/AbCdEfGhIjKlMnOpQrStUv'
+    const SHORT = 'https://invite.openvti.tessero.network/i/AbCdEfGhIjKlMnOpQrStUv'
     shorten.mockResolvedValue(SHORT)
     const tree = await renderInvite()
     await act(async () => fireEvent.press(tree.getByTestId(testIdWithKey('MyQRShareLink'))))

@@ -1,14 +1,14 @@
 /**
- * 228 writer (W1): a Keyring vetter writes DTG Credentials v1's vetted/1
+ * 228 writer (W1): an OpenVTI Client vetter writes DTG Credentials v1's vetted/1
  * statement when `setDtgV1WritingEnabled(true)`, and the old endorsement shape
  * otherwise (the default, unchanged).
  *
  * What it writes is held to what an openvtc applicant requires (vta-sdk 0.58
- * verify_statement; dtg-credentials 0.12.0), which is stricter than Keyring's
+ * verify_statement; dtg-credentials 0.12.0), which is stricter than OpenVTI Client's
  * reader: the exact context order, one concrete subtype, issuerScope, the task
  * citation, and an object.value with the registry members only. The statement
  * vta-sdk itself minted (fixtures/dtg-v1-minted.json, VTI 439a0333) is the
- * yardstick for the members; Keyring's own full applicant check then takes
+ * yardstick for the members; OpenVTI Client's own full applicant check then takes
  * what the desk wrote. Upstream judging it is the vti-conformance job (W2).
  */
 const sent: { to: string; type: string; body: Record<string, unknown>; options?: unknown }[] = []
@@ -218,7 +218,7 @@ describe('a vetted/1 statement, as written', () => {
     )
   })
 
-  it("passes Keyring's own shape check", () => {
+  it("passes OpenVTI Client's own shape check", () => {
     expect(vettingStatementShapeProblem(written, Date.parse('2026-10-02T00:00:00Z'))).toBeUndefined()
   })
 })
@@ -243,7 +243,7 @@ describe('the desk with the flag on', () => {
     expect(sent).toHaveLength(0)
   })
 
-  it("is taken by Keyring's applicant, through the full check, digest binding included", async () => {
+  it("is taken by OpenVTI Client's applicant, through the full check, digest binding included", async () => {
     setDtgV1WritingEnabled(true)
     const digest = taskDigestMultibase(sessionDocument)
     await deskWith(digest).attest('r', decision)
@@ -447,7 +447,7 @@ describe('the desk in mode auto', () => {
       .attest('r', decision)
       .then(() => undefined)
       .catch((e: unknown) => (e as { code?: string }).code)
-    expect(code).toBe('keyring/hidden-vetter/attest:rulesUnread')
+    expect(code).toBe('openvti-client/hidden-vetter/attest:rulesUnread')
     expect(sent).toHaveLength(0)
     expect(mockFetchManifest).toHaveBeenCalledTimes(2)
     expect(warn).toHaveBeenCalledWith(
@@ -473,7 +473,7 @@ describe('the desk in mode auto', () => {
       .attest('r', decision)
       .then(() => undefined)
       .catch((e: unknown) => (e as { code?: string }).code)
-    expect(code).toBe('keyring/hidden-vetter/attest:rulesUnusable')
+    expect(code).toBe('openvti-client/hidden-vetter/attest:rulesUnusable')
     expect(sent).toHaveLength(0)
     warn.mockRestore()
   })
@@ -487,7 +487,7 @@ describe('the desk in mode auto', () => {
       .attest('r', decision)
       .then(() => undefined)
       .catch((e: unknown) => (e as { code?: string }).code)
-    expect(code).toBe('keyring/hidden-vetter/attest:rulesUnusable')
+    expect(code).toBe('openvti-client/hidden-vetter/attest:rulesUnusable')
     expect(mockFetchManifest).toHaveBeenCalledTimes(1)
     expect(sent).toHaveLength(0)
     warn.mockRestore()
@@ -518,7 +518,7 @@ describe('the desk in mode auto', () => {
     expect(logger.warn.mock.calls.some((c) => String(c[0]).includes('statement shape'))).toBe(true)
   })
 
-  // 2026-11-03 (277.7): an applicant's Keyring holding an earlier identity's
+  // 2026-11-03 (277.7): an applicant's OpenVTI Client holding an earlier identity's
   // private record sent a request without the private mark to a community that
   // vets only privately; the vetter signed a statement naming them, which could
   // not count there and was refused on arrival.
@@ -533,7 +533,7 @@ describe('the desk in mode auto', () => {
         .attest('r', decision)
         .then(() => undefined)
         .catch((e: unknown) => (e as { code?: string }).code)
-      expect(code).toBe('keyring/hidden-vetter/attest:requestNotPrivate')
+      expect(code).toBe('openvti-client/hidden-vetter/attest:requestNotPrivate')
       expect(sent).toHaveLength(0)
     })
 

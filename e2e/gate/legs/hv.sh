@@ -1,13 +1,13 @@
 #!/bin/bash
-# Hidden vetting (PCS), the applicant side. A fresh Keyring (Android emulator), linked to the main runner with the
-# gate's own admin grant (so its identity derives pcs-applicant), applies to the hv community (HV_C_*, keyring-hv-lab1:
-# a community the gate administers, never keyring-test, whose criteria other rows depend on) by its hidden-vetting
+# Hidden vetting (PCS), the applicant side. A fresh OpenVTI Client (Android emulator), linked to the main runner with the
+# gate's own admin grant (so its identity derives pcs-applicant), applies to the hv community (HV_C_*, openvti-client-hv-lab1:
+# a community the gate administers, never openvti-client-test, whose criteria other rows depend on) by its hidden-vetting
 # criterion: the "Private vetting" badge, the vetting screen, and its own agent creating the PCS application
-# (e2e/openvtc/run-hv.mjs). The vetter is a second Keyring by default (VETTER=keyring: Keyring↔Keyring is the product
+# (e2e/openvtc/run-hv.mjs). The vetter is a second OpenVTI Client by default (VETTER=openvti-client: OpenVTI Client↔OpenVTI Client is the product
 # path), or the openvtc TUI seated there by choice (VETTER=tui, HV_TUI_*), which goes red at hv-attestation-received
 # until openvtc sends the published vetting/attestation/0.1 shape (its storage shape has no suite and a flat token).
 # Without HV_C_* configured, every row is SKIP and nothing starts.
-# hv-refused-bad-ticket (Keyring vetter only): the applicant first presents the vetter's ticket with a wrong secret and
+# hv-refused-bad-ticket (OpenVTI Client vetter only): the applicant first presents the vetter's ticket with a wrong secret and
 # must read "Refused"; the real ticket, left unspent by the refusal, then runs the accept path (run-hv.mjs).
 . "$(dirname "$0")/../lib.sh"; gate_env
 HV_ROWS="hv-private-badge hv-vetting-private-shown hv-application-created hv-refused-bad-ticket hv-ticket hv-card hv-attestation-received hv-proof hv-admitted hv-member-card hv-vetter-anonymous"
@@ -24,9 +24,9 @@ if [ -z "${HV_C_DID:-}" ] || [ -z "${HV_C_REST:-}" ] || [ -z "${HV_C_ADMIN_CRED:
 fi
 # Settled from the environment alone, before any emulator, Appium or runner grant (review on #517): an unconfigured
 # machine skips at once. The reason says a core journey did not run, so an all-SKIP hv leg is not read as green.
-VETTER=${VETTER:-keyring}
-if [ "$VETTER" = keyring ] && { [ -z "${HV_VETTER_UDID:-}" ] || [ -z "${HV_VETTER_DID:-}" ]; }; then
-  for r in $HV_ROWS; do row "$r" SKIP "NOT RUN (core journey: Keyring↔Keyring vetting): no seated Keyring vetter configured (HV_VETTER_UDID, HV_VETTER_DID; seat one with e2e/openvtc/seat-hv-keyring-vetter.mjs), or VETTER=tui for the openvtc vetter"; done
+VETTER=${VETTER:-openvti-client}
+if [ "$VETTER" = openvti-client ] && { [ -z "${HV_VETTER_UDID:-}" ] || [ -z "${HV_VETTER_DID:-}" ]; }; then
+  for r in $HV_ROWS; do row "$r" SKIP "NOT RUN (core journey: OpenVTI Client↔OpenVTI Client vetting): no seated OpenVTI Client vetter configured (HV_VETTER_UDID, HV_VETTER_DID; seat one with e2e/openvtc/seat-hv-openvti-client-vetter.mjs), or VETTER=tui for the openvtc vetter"; done
   exit 0
 fi
 need RUNNER_MAIN_SLUG RUNNER_MAIN_DID RUNNER_MAIN_URL PNM_BIN
@@ -44,9 +44,9 @@ fin() {
   fi
   { [ -n "${LC:-}" ] && kill "$LC" 2>/dev/null; }
   emu_stop
-  # The vetter simulator back to Shutdown, by its UDID and only on the Keyring-vetter path; never deleted or erased (it
+  # The vetter simulator back to Shutdown, by its UDID and only on the OpenVTI Client-vetter path; never deleted or erased (it
   # holds the seated, enrolled vetter).
-  [ "${VETTER:-keyring}" = keyring ] && [ -n "${HV_VETTER_UDID:-}" ] && xcrun simctl shutdown "$HV_VETTER_UDID" 2>/dev/null
+  [ "${VETTER:-openvti-client}" = openvti-client ] && [ -n "${HV_VETTER_UDID:-}" ] && xcrun simctl shutdown "$HV_VETTER_UDID" 2>/dev/null
   echo "== cleanup $(utc)"; keys_since "$RUNNER_MAIN_SLUG" "$T0"; gate_sweep_runner "$RUNNER_MAIN_SLUG"
   # The PCS application the phone's agent made lives on the runner with the phone's grant, and goes with it; the
   # community admits no one in the applicant-only rows, so it has no member to remove yet.
@@ -66,10 +66,10 @@ t=$(date +%s)
 E2E_KEEP_APP=1 LINK_MODE=manual galarm 1800 node run-vta-link.js > "$LEG_DIR/link.out" 2>&1 \
   || broken "applicant link: $(grep -E '✅|❌' "$LEG_DIR/link.out" | tail -1 | cut -c1-120)"
 row hv-link PASS "$(( $(date +%s) - t ))s, admin grant on $RUNNER_MAIN_SLUG"
-# VETTER=keyring: the vetter is a seated Keyring, the iOS simulator HV_VETTER_UDID (named HV_VETTER_NAME), a member of
-# the hv community with a vetter grant and enrolled (e2e/openvtc/seat-hv-keyring-vetter.mjs), DID HV_VETTER_DID.
+# VETTER=openvti-client: the vetter is a seated OpenVTI Client, the iOS simulator HV_VETTER_UDID (named HV_VETTER_NAME), a member of
+# the hv community with a vetter grant and enrolled (e2e/openvtc/seat-hv-openvti-client-vetter.mjs), DID HV_VETTER_DID.
 VK=()
-if [ "$VETTER" = keyring ]; then
+if [ "$VETTER" = openvti-client ]; then
   sim_boot "$HV_VETTER_UDID"
   # The seated vetter keeps its data; the build under test goes over it, as kk's does (simctl install keeps the app
   # container). Without it the vetter ran whatever build it was seated with: 268's hv (1023-0240) passed with a 267

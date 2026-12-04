@@ -3,7 +3,7 @@
 // cred-spec #52 proposes a repo-driven predicate registry whose generated
 // accept-list.json is what verifiers import. This rung builds that registry
 // from #52's own worked entries and runs a verifier configured from it against
-// Keyring's real credentials, through Keyring's real code, to answer one
+// OpenVTI Client's real credentials, through OpenVTI Client's real code, to answer one
 // question: does the format carry what a verifier needs?
 //
 // No network. No signatures (this is the vocabulary layer, not the proof layer).
@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { base58 } from '@scure/base'
-import { credentialTypes, witnessedExchangeContext, keyringSource } from './keyring-source.mjs'
+import { credentialTypes, witnessedExchangeContext, openvtiClientSource } from './openvti-client-source.mjs'
 import { loadDefinitions, validateDefinitions, buildAcceptList } from './generate.mjs'
 import { configure, verify } from './verify.mjs'
 
@@ -40,21 +40,21 @@ const jcs = (v) =>
     : Array.isArray(v)
       ? `[${v.map(jcs).join(',')}]`
       : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${jcs(v[k])}`).join(',')}}`
-/** Keyring's current binding — mirrors witness-server computeVrcDigest (JCS over the whole VRC). */
-const keyringDigest = (o) => 'sha256:' + createHash('sha256').update(jcs(o)).digest('hex')
+/** OpenVTI Client's current binding — mirrors witness-server computeVrcDigest (JCS over the whole VRC). */
+const openvtiClientDigest = (o) => 'sha256:' + createHash('sha256').update(jcs(o)).digest('hex')
 /** WD02 Digest Encoding — JCS excluding proof, sha2-256 multihash, base58btc. */
 const digestMultibase = (o) => {
   const { proof: _p, ...claims } = o
   return 'z' + base58.encode(new Uint8Array([0x12, 0x20, ...createHash('sha256').update(jcs(claims)).digest()]))
 }
 const issuerOf = (c) => (typeof c.issuer === 'string' ? c.issuer : c.issuer?.id)
-const vrcNamedBy = (vwc) => captured.vrcs.map((v) => v.credential).find((v) => keyringDigest(v) === vwc.credentialSubject.digest)
+const vrcNamedBy = (vwc) => captured.vrcs.map((v) => v.credential).find((v) => openvtiClientDigest(v) === vwc.credentialSubject.digest)
 
 /**
- * Re-express a Keyring VWC in PR #47's statement shape. Mechanical: the
+ * Re-express an OpenVTI Client VWC in PR #47's statement shape. Mechanical: the
  * predicate replaces the type string, the digest moves into `object` in WD02
  * encoding, `taskContext` moves to the top level where #47 puts it, and every
- * other member Keyring emits is carried over unchanged.
+ * other member OpenVTI Client emits is carried over unchanged.
  */
 function toStatement(vwc, referenced) {
   const { digest: _d, taskContext, ...rest } = vwc.credentialSubject
@@ -78,21 +78,21 @@ function toStatement(vwc, referenced) {
 console.log('=== ref-07f · does #52\'s accept-list carry what a verifier needs? ===')
 console.log('registry: the two worked entries in cred-spec #52, verbatim')
 console.log('rules:    PR #47 @ bc1fd88 (Predicate Handling, Predicate Profiles)')
-console.log('keyring:  bifold @ 7dc1de2a — credentialTypes.ts and witnessedExchangeContext.ts run from source')
+console.log('openvti-client:  bifold @ 7dc1de2a — credentialTypes.ts and witnessedExchangeContext.ts run from source')
 
 // ------------------------------------------------------------------- Act 0 --
-head(0, 'the Keyring shapes this rung relies on are still what Keyring ships')
+head(0, 'the OpenVTI Client shapes this rung relies on are still what OpenVTI Client ships')
 
-const sessions = keyringSource('witness-server/src/trustTasks/WitnessTaskSessions.ts')
-const service = keyringSource('witness-server/src/WitnessService.ts')
+const sessions = openvtiClientSource('witness-server/src/trustTasks/WitnessTaskSessions.ts')
+const service = openvtiClientSource('witness-server/src/WitnessService.ts')
 line(/subject\.taskContext = session\.sessionId/.test(sessions), 'witness server still binds taskContext on the VWC (WitnessTaskSessions.ts)')
 line(/subject\.parties = session\.parties/.test(sessions) && /subject\.taskDigestMultibase =/.test(sessions), 'and still adds parties + taskDigestMultibase alongside it')
 line(/hardwareAttestationIncluded:/.test(service) && /witnessContext\.localityVerification =/.test(service), 'witnessContext still carries hardwareAttestationIncluded and localityVerification (WitnessService.ts)')
 const namedVrc = vrcNamedBy(production)
 line(!!namedVrc, 'the production-builder VWC\'s digest reproduces over a real captured VRC (validates the digest helper against real output)')
-const keyringWitnessTerms = Object.keys(witnessedExchangeContext.WITNESSED_EXCHANGE_CONTEXT_DOCUMENT['@context'])
+const openvtiClientWitnessTerms = Object.keys(witnessedExchangeContext.WITNESSED_EXCHANGE_CONTEXT_DOCUMENT['@context'])
   .filter((t) => ['event', 'sessionId', 'method', 'localityVerification', 'hardwareAttestationIncluded'].includes(t))
-note(`Keyring's context defines witnessContext members: ${keyringWitnessTerms.join(', ')}`)
+note(`OpenVTI Client's context defines witnessContext members: ${openvtiClientWitnessTerms.join(', ')}`)
 
 // ------------------------------------------------------------------- Act 1 --
 head(1, 'build the registry exactly as #52 describes it')
@@ -111,13 +111,13 @@ line(!issueExample[WITNESSED].additionalMembers.witnessContext.schema, '#52\'s o
 const config = configure(acceptList, schemaStore)
 
 // ------------------------------------------------------------------- Act 2 --
-head(2, 'Keyring\'s VWCs as shipped today')
+head(2, 'OpenVTI Client\'s VWCs as shipped today')
 
 const legacyVwc = captured.vwcs[0].credential
 for (const [name, vwc] of [['captured exchange VWC', legacyVwc], ['production-builder VWC', production]]) {
   const r = verify(config, vwc)
   line(!r.ok && r.reason.startsWith('step 1'), `${name}: rejected at ${r.reason}`)
-  line(credentialTypes.isWitnessCredential(vwc), `${name}: Keyring's real isWitnessCredential() routes it today (by type string)`)
+  line(credentialTypes.isWitnessCredential(vwc), `${name}: OpenVTI Client's real isWitnessCredential() routes it today (by type string)`)
 }
 note('Expected: both predate #47, which replaces the WitnessCredential type string with a predicate.')
 
@@ -133,16 +133,16 @@ note(`not checked: ${pr.unchecked.join(' · ')}`)
 const legacyStatement = toStatement(legacyVwc, vrcNamedBy(legacyVwc))
 const lr = verify(config, legacyStatement)
 line(!lr.ok && /taskContext/.test(lr.reason), `captured-exchange VWC as a statement: rejected — ${lr.reason}`)
-note('A real Keyring self-finding: the vrc-reference demo path predates Trust Task Context Binding.')
+note('A real OpenVTI Client self-finding: the vrc-reference demo path predates Trust Task Context Binding.')
 
-line(!credentialTypes.isWitnessCredential(prodStatement), 'Keyring\'s real isWitnessCredential() no longer recognises the statement (no type string)')
+line(!credentialTypes.isWitnessCredential(prodStatement), 'OpenVTI Client\'s real isWitnessCredential() no longer recognises the statement (no type string)')
 line(credentialTypes.isPeerVrcCredential(prodStatement), '…and isPeerVrcCredential() now claims it — today\'s wallet would file it under Contacts')
 const dispatch = (c) => (config.profiles[c.credentialSubject?.predicate] ? `profile ${c.credentialSubject.predicate.split('#')[1]}` : 'rejected')
 line(dispatch(prodStatement) === 'profile witnessed', 'dispatching on the accept-list instead routes it to the witnessed profile')
 note('So the accept-list is not only a verification allowlist — for a wallet it is the dispatch table.')
 
 // ------------------------------------------------------------------- Act 4 --
-head(4, 'what the accept-list lets a generic verifier enforce, on Keyring data')
+head(4, 'what the accept-list lets a generic verifier enforce, on OpenVTI Client data')
 
 const variant = (fn) => { const c = clone(prodStatement); fn(c); return c }
 const expectReject = (label, c, pattern) => {
@@ -159,17 +159,17 @@ expectReject('witnessContext.event as a number', variant((c) => (c.credentialSub
 
 const ignoredOk = verify(config, prodStatement)
 line(ignoredOk.ok && ignoredOk.ignored.includes('parties') && ignoredOk.ignored.includes('taskDigestMultibase'),
-  'Keyring\'s undefined members parties + taskDigestMultibase are ignored, per #47 profile item 5')
+  'OpenVTI Client\'s undefined members parties + taskDigestMultibase are ignored, per #47 profile item 5')
 
-// The unpublished witness-context schema decides whether Keyring's evidence members are conformant.
+// The unpublished witness-context schema decides whether OpenVTI Client's evidence members are conformant.
 const withLocality = variant((c) => (c.credentialSubject.witnessContext.localityVerification = { type: 'proximity', confirmed: true }))
-line(verify(config, withLocality).ok, 'OPEN reading of witness-context.schema.json: Keyring\'s hardwareAttestationIncluded + localityVerification accepted')
+line(verify(config, withLocality).ok, 'OPEN reading of witness-context.schema.json: OpenVTI Client\'s hardwareAttestationIncluded + localityVerification accepted')
 const closedSchema = { ...schemaStore['witness-context.schema.json'], additionalProperties: false }
 const closedConfig = configure(acceptList, { 'witness-context.schema.json': closedSchema })
 const closed = verify(closedConfig, withLocality)
 line(!closed.ok && /additional properties/.test(closed.reason), `CLOSED reading: the same credential is rejected — ${closed.reason}`)
 note('#47 item 5 says ignore undefined credentialSubject members; it says nothing about members nested inside a')
-note('defined one. So whether Keyring\'s hardware/locality evidence is conformant rests on a schema not yet written.')
+note('defined one. So whether OpenVTI Client\'s hardware/locality evidence is conformant rests on a schema not yet written.')
 
 // ------------------------------------------------------------------- Act 5 --
 head(5, 'what the accept-list cannot enforce today')
@@ -181,16 +181,16 @@ line(ws.unchecked.some((u) => u.startsWith('subjectObjectRelationship')), '…be
 
 const relations = { [WITNESSED]: 'subjectIsReferencedIssuer', [PRESENTED]: 'subjectIsReferencedSubject' }
 const referenced = captured.vrcs.map((v) => ({ credential: v.credential, digestMultibase: digestMultibase(v.credential) }))
-line(verify(config, prodStatement, { relations, referenced }).ok, 'with a named relation (`subjectIsReferencedIssuer`), Keyring\'s real statement passes the check')
+line(verify(config, prodStatement, { relations, referenced }).ok, 'with a named relation (`subjectIsReferencedIssuer`), OpenVTI Client\'s real statement passes the check')
 const wr = verify(config, wrongSubject, { relations, referenced })
 line(!wr.ok, `and the wrong-subject statement is caught — ${wr.reason}`)
 const bothDirections = captured.vwcs.every((w) => w.credential.credentialSubject.id === issuerOf(vrcNamedBy(w.credential)))
-line(bothDirections, 'both VWCs of Keyring\'s real two-party exchange satisfy `subjectIsReferencedIssuer`')
+line(bothDirections, 'both VWCs of OpenVTI Client\'s real two-party exchange satisfy `subjectIsReferencedIssuer`')
 note('The two worked entries use exactly two relations — issuer of the referenced credential (witnessed),')
 note('subject of it (presented) — so a small set of named values would make item 4 machine-checkable.')
 
 const prodIssuer = issuerOf(production)
-line(ws.unchecked.some((u) => u.startsWith('minimumIssuerScope')), `minimumIssuerScope "directed" cannot be evaluated: Keyring's witness (${prodIssuer.slice(0, 22)}…) declares no scope, and no property exists to declare one (#46)`)
+line(ws.unchecked.some((u) => u.startsWith('minimumIssuerScope')), `minimumIssuerScope "directed" cannot be evaluated: OpenVTI Client's witness (${prodIssuer.slice(0, 22)}…) declares no scope, and no property exists to declare one (#46)`)
 
 // ------------------------------------------------------------------- Act 6 --
 head(6, 'deprecation: what happens to credentials already issued')
@@ -198,7 +198,7 @@ head(6, 'deprecation: what happens to credentials already issued')
 const release2 = loadDefinitions().map(({ file, def }) => ({ file, def: def.id === WITNESSED ? { ...def, status: 'deprecated' } : def }))
 const r2active = configure(buildAcceptList(release2), schemaStore)
 const d1 = verify(r2active, prodStatement)
-line(!d1.ok && /step 2/.test(d1.reason), 'release 2 deprecates `witnessed`; an accept-list of active IRIs now REJECTS the statement Keyring already issued')
+line(!d1.ok && /step 2/.test(d1.reason), 'release 2 deprecates `witnessed`; an accept-list of active IRIs now REJECTS the statement OpenVTI Client already issued')
 const r2both = configure(buildAcceptList(release2, { statuses: ['active', 'deprecated'] }), schemaStore)
 line(verify(r2both, prodStatement).ok, 'an accept-list that keeps deprecated entries (marked) still accepts it')
 note('#52: deprecated terms are "kept forever", but the accept-list carries "the active IRIs" — so as written,')

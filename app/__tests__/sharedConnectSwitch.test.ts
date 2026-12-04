@@ -1,5 +1,5 @@
 /**
- * The shared-connect switch (keyring-wallet #853): Developer settings turns on
+ * The shared-connect switch (openvti-client-wallet #853): Developer settings turns on
  * connecting from a code someone shared. It is off by default, a toggle saves
  * it, and on load the saved choice wins — "off" included, so that turning the
  * default on later cannot override someone who switched it off.

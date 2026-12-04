@@ -7,7 +7,7 @@
  * document from the member, no payload (vtc-service routes/members/renew.rs).
  * Inside the community the ACL decides membership, not the card, so a lapsed
  * card blocks nothing there; it can no longer be shown outside, and the phone
- * said "Your membership ended". Before this module Keyring never asked.
+ * said "Your membership ended". Before this module OpenVTI Client never asked.
  *
  * - When: once two thirds of the card's life have passed (day 20 of 30), and
  *   for a card that has already lapsed, as soon as the phone is unlocked. The
@@ -205,7 +205,7 @@ export async function renewMembershipCards(deps: RenewDeps): Promise<RenewOutcom
  * pause between attempts holds across app restarts: a card past day 20 stays due, and a refusal (`notMember` among
  * them) records nothing on the membership, so without this every launch would ask again.
  */
-export const RENEW_TRIED_KEY = 'keyring/vti-card-renewal-tried'
+export const RENEW_TRIED_KEY = 'openvti-client/vti-card-renewal-tried'
 
 export interface RenewTriedStore {
   load: () => Promise<Record<string, number>>

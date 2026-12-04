@@ -24,10 +24,10 @@ export function isUnreadChatMessage(msg: DidCommBasicMessageRecord): boolean {
 }
 
 /**
- * Whether a keyring/chat event counts as unread chat: a received message not yet seen, from a connection not left
+ * Whether a openvti-client/chat event counts as unread chat: a received message not yet seen, from a connection not left
  * out of notifications. The badge and a tapped message notification use this one rule, as for BasicMessages.
  */
-export function isUnreadKeyringChatEvent(record: ChatEventRecord): boolean {
+export function isUnreadOpenVTIClientChatEvent(record: ChatEventRecord): boolean {
   return !isConnectionExcludedFromNotifications(record.connectionId) && isUnreadChatEvent(record)
 }
 
@@ -41,7 +41,7 @@ export const useUnreadMessages = (): { unreadByConnection: Record<string, number
   const { records: basicMessages } = useBasicMessages()
   const exclusionVersion = useExclusionVersion()
   const continuityPending = usePendingContinuityConnections()
-  // keyring/chat events: a received message counts until seen; a reaction, a redaction or a system line never does.
+  // openvti-client/chat events: a received message counts until seen; a reaction, a redaction or a system line never does.
   const chatEvents = useAllChatEvents()
 
   return useMemo(() => {
@@ -55,7 +55,7 @@ export const useUnreadMessages = (): { unreadByConnection: Record<string, number
       }
     }
     for (const [connectionId, events] of chatEvents ?? []) {
-      const unread = events.filter(isUnreadKeyringChatEvent).length
+      const unread = events.filter(isUnreadOpenVTIClientChatEvent).length
       if (!unread) continue
       unreadByConnection[connectionId] = (unreadByConnection[connectionId] ?? 0) + unread
       totalUnread += unread

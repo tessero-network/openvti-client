@@ -21,7 +21,7 @@ import { createBallotBoxDoor } from './ballotBoxDoor'
 import type { PollRecord, PollRecordStore, PollsBackend } from './pollService'
 
 /** This phone's poll records: one per (community, poll), across every agent linked to it. */
-const RECORD_TYPE = 'keyring/polls'
+const RECORD_TYPE = 'openvti-client/polls'
 const KIND = 'poll'
 
 const keyOf = (community: string, electionId: string) => `${community} ${electionId}`

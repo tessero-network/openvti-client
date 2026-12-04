@@ -1,10 +1,10 @@
-# Keyring relationship path over TSP via VTI trigger links — Plan
+# OpenVTI Client relationship path over TSP via VTI trigger links — Plan
 
 **Status:** Draft - for review by Alberto Leon; do not merge before his review. Nothing is built. This plan changes no code.
-**Scope:** Moving Keyring's peer-to-peer relationship ceremony (`vrc/relationships/propose/0.1` and `issue/0.1`) onto the design discussed with RLTP and Consensual: a shared-connect trigger link carries the inviter's peer DID, the scanner proposes, five documents follow, every one with a proof, over the Trust Spanning Protocol (TSP) binding with DIDComm v2 as an allowed carriage. Deadline for a first demonstration: the Interop Builder Weekend, 7 to 10 November 2026.
+**Scope:** Moving OpenVTI Client's peer-to-peer relationship ceremony (`vrc/relationships/propose/0.1` and `issue/0.1`) onto the design discussed with RLTP and Consensual: a shared-connect trigger link carries the inviter's peer DID, the scanner proposes, five documents follow, every one with a proof, over the Trust Spanning Protocol (TSP) binding with DIDComm v2 as an allowed carriage. Deadline for a first demonstration: the Interop Builder Weekend, 7 to 10 November 2026.
 **Companion:** [`relationship-over-tsp-plan/2026-11-05-bam.md`](./relationship-over-tsp-plan/2026-11-05-bam.md) — the evidence behind this plan, what was checked and what was not, the registry binding facts, the decision log and the questions for the counterparts.
-**Related plans:** [`openvtc-integration-plan.md`](./openvtc-integration-plan.md) (TSP as the envelope, Trust Tasks as the operation layer), [`keyring-on-the-vta-farm/tsp_rev3_subtask.md`](./keyring-on-the-vta-farm/tsp_rev3_subtask.md) (the TSP revision cutover, and the 12,285-byte ingress limit in its §3.3), [`nearby-vrc-exchange-plan.md`](./nearby-vrc-exchange-plan.md) (the same ceremony over Bluetooth instead of a code).
-**Baseline:** keyring-wallet `origin/main` `16843a53`, bifold pinned at `91be9af6`. Paths below are under `bifold/packages/core/src/modules/` unless stated. Line numbers are at that pin and move; function names are the durable reference. Upstream facts were read from the pinned clones under `external/` (`affinidi-tdk-rs` `ea5af502`, `dtgwg-trust-tasks-tf` `origin/main` `7b6bb488`); the two upstream threads this design comes from (trustoverip/dtgwg-trust-tasks-tf#1034 and trustoverip/dtgwg-vti-spec#86) and the VTI links specification (`spec/07a-links.md`) were read online and are cited from that reading, not from a pinned clone. Anything marked **UNVERIFIED** was inferred from reading code or threads and has not been executed.
+**Related plans:** [`openvtc-integration-plan.md`](./openvtc-integration-plan.md) (TSP as the envelope, Trust Tasks as the operation layer), [`openvti-client-on-the-vta-farm/tsp_rev3_subtask.md`](./openvti-client-on-the-vta-farm/tsp_rev3_subtask.md) (the TSP revision cutover, and the 12,285-byte ingress limit in its §3.3), [`nearby-vrc-exchange-plan.md`](./nearby-vrc-exchange-plan.md) (the same ceremony over Bluetooth instead of a code).
+**Baseline:** openvti-client-wallet `origin/main` `16843a53`, bifold pinned at `91be9af6`. Paths below are under `bifold/packages/core/src/modules/` unless stated. Line numbers are at that pin and move; function names are the durable reference. Upstream facts were read from the pinned clones under `external/` (`affinidi-tdk-rs` `ea5af502`, `dtgwg-trust-tasks-tf` `origin/main` `7b6bb488`); the two upstream threads this design comes from (trustoverip/dtgwg-trust-tasks-tf#1034 and trustoverip/dtgwg-vti-spec#86) and the VTI links specification (`spec/07a-links.md`) were read online and are cited from that reading, not from a pinned clone. Anything marked **UNVERIFIED** was inferred from reading code or threads and has not been executed.
 
 ---
 
@@ -12,14 +12,14 @@
 
 A person scans, pastes or taps a shared-connect link from someone they meet. The link carries the inviter's fresh peer DID (`_from`), a challenge (`_id`), an expiry (`_exp`) and, optionally, a display label (`_label`). The scanner decides whether to connect, then proposes. Five documents follow, each with a proof, and each side ends up holding a relationship credential (VRC) from the other.
 
-Keyring's ceremony today needs a DIDComm connection first. That is the central gap: the code, the UI stores and the credential shape are all keyed by Credo connection records, and the credential shape depends on a legacy announcement that RLTP and Consensual never send.
+OpenVTI Client's ceremony today needs a DIDComm connection first. That is the central gap: the code, the UI stores and the credential shape are all keyed by Credo connection records, and the credential shape depends on a legacy announcement that RLTP and Consensual never send.
 
 | Question | Answer |
 |---|---|
 | Full scope (both roles, both carriages, merged) by 10 November | **Not realistic.** About 13 to 16 developer-days; about 2.5 working days remain, and nothing merges before Alberto's review |
-| Minimum demo (Keyring scans a reference inviter's code; one way; TSP; branch build behind a developer flag) | **About 9 developer-days**, with two developers through the weekend, and only if three things arrive from the counterparts by Friday 6 November (§6) |
+| Minimum demo (OpenVTI Client scans a reference inviter's code; one way; TSP; branch build behind a developer flag) | **About 9 developer-days**, with two developers through the weekend, and only if three things arrive from the counterparts by Friday 6 November (§6) |
 | DIDComm v2 fallback | **Not materially cheaper** (about 1 to 1.5 days less). Its value is risk: cross-operator DIDComm v2 has been measured working, cross-operator TSP has not |
-| Recommendation | Build the transport-neutral 80% once behind one `sendDocument(peer, doc)` seam, try TSP on the inviter's own relay first, keep DIDComm v2 as a switch. Cut Keyring-as-inviter, witnessing, hardware-attestation evidence toward RLTP, R-Card exchange and push wake-up |
+| Recommendation | Build the transport-neutral 80% once behind one `sendDocument(peer, doc)` seam, try TSP on the inviter's own relay first, keep DIDComm v2 as a switch. Cut OpenVTI Client-as-inviter, witnessing, hardware-attestation evidence toward RLTP, R-Card exchange and push wake-up |
 
 ---
 
@@ -32,7 +32,7 @@ Keyring's ceremony today needs a DIDComm connection first. That is the central g
 5. **Five documents** (the sequence in §5, WP7): `propose`, `propose#response`, `issue` from the inviter, `issue` from the responder, and the receipts `issue/0.1` requires, tied together by `threadId` equal to `propose.id` and a `ceremony` member carrying the enactment (`_id`).
 6. **Proofs on every step**, receipts included. Which key signs is an open decision (§8, decision 3).
 7. **TSP primary, DIDComm v2 allowed.** The carriage is chosen from the services in the peer's DID document, preference `tsp`, then `didcomm`. Over TSP, a relationship is formed (`XRFI`/`XRFA`) before the first application message, because the reference TSP implementation drops messages from a sender with no relationship (§3.3).
-8. **Standing for an unsolicited `propose`** (when Keyring is the inviter): accepted only if its `recipient` is a live encounter VID Keyring minted, its enactment equals the link's `_id`, the code has not expired and nothing has been accepted on it before. Everything else is dropped without reply (the TSP binding §6 owes no reply path).
+8. **Standing for an unsolicited `propose`** (when OpenVTI Client is the inviter): accepted only if its `recipient` is a live encounter VID OpenVTI Client minted, its enactment equals the link's `_id`, the code has not expired and nothing has been accepted on it before. Everything else is dropped without reply (the TSP binding §6 owes no reply path).
 
 ---
 
@@ -63,8 +63,8 @@ Keyring's ceremony today needs a DIDComm connection first. That is the central g
 - **Binding envelope.** `{type: "https://trusttasks.org/binding/tsp/0.1/envelope", document}` (`packages/trust-tasks/src/tsp/binding.ts:21-22`) matches the registry binding. The issuer/recipient-versus-VID check is in `unpackTrustTaskFromPeer` (`vtiTsp.ts:331`).
 - **Wire versions.** The codec reads Rev 2, Rev 3 and 1.0 and packs Rev 3 by default (`packages/trust-tasks/src/tsp/direct.ts`, `createTspCodec`). The registry binding still cites **TSP Implementers Draft Rev 2** (`bindings/tsp/0.1/spec.md:22,235` in dtgwg-trust-tasks-tf), while TSP's specification is at Release 1.0. The binding text is stale against 1.0.
 - **Relationship gate on the far side.** `affinidi-tsp` drops application messages from a VID with no relationship by default (`RelationshipPolicy::Gated`, `crates/messaging/affinidi-tsp/src/relationship.rs:38`, enforced at `lib.rs:367`). The binding leaves relationship forming to TSP (§5.4, "Relationship prerequisite"). **`XRFI` before `propose` is mandatory** against any affinidi-based reference.
-- **Known limits.** TSP across two operators' mediators has not completed: the invite is stored and no accept returns (VTI-41, `docs/VTI_UPSTREAM_FINDINGS.md`, measured 2026-09-22, same-mediator control accepted in 1.15 s). Rev 3 long-form frames above 12,285 bytes were misrouted by older ingress classifiers (`keyring-on-the-vta-farm/tsp_rev3_subtask.md` §3.3), which matters for `issue` documents that carry attestation evidence.
-- **Keyring's own relay.** `deploy/keyring-messaging` runs an Affinidi mediator with `protocols = ["didcomm","tsp"]` (`deploy/keyring-messaging/mediator/mediator-build.toml:9`). Whether it accepts sessions from arbitrary `did:peer:2` clients is **UNVERIFIED**. A patch in `deploy/keyring-messaging/gateway/patches/0002-…` adds an optional DID-host allowlist; its effect on this path is UNVERIFIED.
+- **Known limits.** TSP across two operators' mediators has not completed: the invite is stored and no accept returns (VTI-41, `docs/VTI_UPSTREAM_FINDINGS.md`, measured 2026-09-22, same-mediator control accepted in 1.15 s). Rev 3 long-form frames above 12,285 bytes were misrouted by older ingress classifiers (`openvti-client-on-the-vta-farm/tsp_rev3_subtask.md` §3.3), which matters for `issue` documents that carry attestation evidence.
+- **OpenVTI Client's own relay.** `deploy/openvti-client-messaging` runs an Affinidi mediator with `protocols = ["didcomm","tsp"]` (`deploy/openvti-client-messaging/mediator/mediator-build.toml:9`). Whether it accepts sessions from arbitrary `did:peer:2` clients is **UNVERIFIED**. A patch in `deploy/openvti-client-messaging/gateway/patches/0002-…` adds an optional DID-host allowlist; its effect on this path is UNVERIFIED.
 
 ### 3.4 State is keyed by connection
 
@@ -87,7 +87,7 @@ Keyring's ceremony today needs a DIDComm connection first. That is the central g
 
 - `readTrigger` / `triggerAction` (`trust-tasks/module/triggerLink.ts:308, 424`) know only the `sign-in` and `vta-claim` flows (`:99-123`), both with `allowedVidTypes: ['did:webvh','did:web']`. A `did:peer` `_from` is refused `from-not-allowed` (`:399-400`).
 - `selectService` (`:488`) maps only `TrustTaskHTTPS → https` (`:447`), and `endpointText` (`:477`) does not handle an array-valued `serviceEndpoint`, which is the common `did:peer:2` form.
-- Scan, paste and deep-link routing is in `trust-tasks/module/vtiLinks.ts` (`keyringAgentLinkKind` `:102`, destination map `MY_AGENT_SCREEN` `:363`). The confirm-screen pattern is `trust-tasks/screens/SignIn.tsx` (the "unverified" marker, `:501-503`).
+- Scan, paste and deep-link routing is in `trust-tasks/module/vtiLinks.ts` (`openvtiClientAgentLinkKind` `:102`, destination map `MY_AGENT_SCREEN` `:363`). The confirm-screen pattern is `trust-tasks/screens/SignIn.tsx` (the "unverified" marker, `:501-503`).
 - The VTI links specification (VTI-LNK-050/052/053) requires the transport to come from the verified document; VTI-LNK-118 refuses `did:peer` "by either route". dtgwg-vti-spec#86 proposes scoping that rule to service flows and adding `shared-connect/0.1`. These rule numbers are cited from the online reading and **not re-verified here**.
 
 ---
@@ -106,7 +106,7 @@ Sizes assume one developer who knows the codebase. S = 0.5 to 1 day, M = 1 to 2 
 | WP6 | Ceremony keyed by encounter instead of connection; role inversion | L (2–3) | none (fake carriage) | yes (thin, 1.5) |
 | WP7 | The five-document sequence, receipts, `threadId`/`ceremony` member, proofs | M (1–1.5) | WP6; decision 3 | yes |
 | WP8 | Credential changes: no `validUntil`, JCS option, VC 2.0 without RCE, JCS verify | M (1–1.5) | decisions 4; challenge-binding answer | yes (minimal 1) |
-| WP9 | Keyring as inviter: show code, handle unsolicited `propose` | L (2–3) | WP4–WP7 | **cut** |
+| WP9 | OpenVTI Client as inviter: show code, handle unsolicited `propose` | L (2–3) | WP4–WP7 | **cut** |
 | WP10 | Errors, expiry, timeouts, retries | S–M (1) | WP6 | minimal 0.5 |
 | WP11 | Localization (en, fr, pt-br) | S (0.5) | WP3 | en only |
 | WP12 | Logging of untrusted text | S (0.25–0.5) | none | yes |
@@ -126,7 +126,7 @@ The critical path is WP6, WP7, then WP5 or WP14, then WP13. WP13's Node rung can
 - **Gap.** `selectService` knows only `TrustTaskHTTPS` and does not read array endpoints.
 - **Change.** A selection map `{TSPTransport: 'tsp', DIDCommMessaging: 'didcomm'}` with preference `['tsp','didcomm']` (flippable); fix `endpointText` for arrays of `{uri}`; resolve the endpoint's mediator with `resolveVtiMediator` (`VtiMediatorTransport.ts:266`); record the relay host for WP3.
 - **Done when.** Unit tests on `selectService` with captured documents, and a resolver test on real `did:peer:2` and `did:peer:4` strings (pattern: `packages/credo-tsp-adapter/__tests__/identityFromDid.test.ts`).
-- **Risk.** Whether Credo's numalgo-2 expansion leaves the `TSPTransport` type intact is **UNVERIFIED**; the numalgo-2 abbreviation table in Credo abbreviates only `DIDCommMessaging`. The `TSP` service spelling is not agreed across stacks (the companion's §2.1): the TSP reference reads type `tsp` with a `{uri}` endpoint, the VTA and Keyring read `TSPTransport` with a mediator DID, so a counterpart vector decides the form. An endpoint naming a mediator that is itself a `did:peer` has no host, so the host rules cannot apply; decide whether to show "none".
+- **Risk.** Whether Credo's numalgo-2 expansion leaves the `TSPTransport` type intact is **UNVERIFIED**; the numalgo-2 abbreviation table in Credo abbreviates only `DIDCommMessaging`. The `TSP` service spelling is not agreed across stacks (the companion's §2.1): the TSP reference reads type `tsp` with a `{uri}` endpoint, the VTA and OpenVTI Client read `TSPTransport` with a mediator DID, so a counterpart vector decides the form. An endpoint naming a mediator that is itself a `did:peer` has no host, so the host rules cannot apply; decide whether to show "none".
 
 ### WP3: confirm screen
 - **Shows.** "Connect with …"; the `_label` marked **unverified**, or "No name given"; the inviter DID as a short prefix; the relay host; the expiry countdown; Connect and Cancel. **Nothing is sent before Connect.**
@@ -136,7 +136,7 @@ The critical path is WP6, WP7, then WP5 or WP14, then WP13. WP13's Node rung can
 ### WP4: scanner's fresh peer DID and relay session
 - **Gap.** `createVtiClientDid` lists only `DIDCommMessaging`.
 - **Change.** `createEncounterDid(agent, mediator, {tsp: true})`: a `did:peer:2` with Ed25519 and X25519 keys and `#didcomm` and `#tsp` (`TSPTransport`, endpoint the mediator DID) services. A dedicated `VtiMediatorSession` as that DID, kept while the encounter is live and closed on completion or expiry. A persisted `EncounterRecord {enactment, myVid, theirVid, relay, exp, state}` in generic records.
-- **Relay for the demo.** The inviter's own TSP mediator (the one `_from` names), which avoids the cross-operator TSP failure (§3.3). Fall back to Keyring's `keyring-messaging` mediator.
+- **Relay for the demo.** The inviter's own TSP mediator (the one `_from` names), which avoids the cross-operator TSP failure (§3.3). Fall back to OpenVTI Client's `openvti-client-messaging` mediator.
 - **Done when.** A fake-session test (pattern: `vtiAgentLegs.test.ts`) passes, and a live login to a real mediator as the new DID succeeds (WP13).
 - **Risk.** Relay access control; background or killed app (no push wake for encounter DIDs in the demo).
 
@@ -170,13 +170,13 @@ The critical path is WP6, WP7, then WP5 or WP14, then WP13. WP13's Node rung can
 - **Risk.** Validator strictness; a proof-key mismatch yielding `proofInvalid` on either side.
 
 ### WP8: credential changes
-- **Gap.** `validUntil` is fixed at 7 days; the proof is rdfc only; the shape depends on the RCE announcement (§3.5); inbound JCS is not verified. dtgwg-trust-tasks-tf#1034 mentions a binding "computed over `{ceremony, challenges: [_id, propose.id]}`" that each side writes into its credential. Keyring has nothing like it.
-- **Change.** An explicit `VrcProfile` parameter for `buildVrcCredential` and `getVrcJsonLdProofOptions`: `{vc20, di, validUntil, suite: 'eddsa-jcs-2022' | 'eddsa-rdfc-2022', evidence}`, selected by path rather than by RCE. JCS signing through `signDocumentProof` (the membership-credential precedent); rdfc stays for Keyring to Keyring. Inbound: if the proof is `eddsa-jcs-2022`, verify with `verifyDocumentProof`, otherwise Credo. Call `buildVrcCredential` directly rather than `prepareVrcCredentialWithEvidence`. Hold the challenge-binding field until the counterparts answer (§9, Q5).
+- **Gap.** `validUntil` is fixed at 7 days; the proof is rdfc only; the shape depends on the RCE announcement (§3.5); inbound JCS is not verified. dtgwg-trust-tasks-tf#1034 mentions a binding "computed over `{ceremony, challenges: [_id, propose.id]}`" that each side writes into its credential. OpenVTI Client has nothing like it.
+- **Change.** An explicit `VrcProfile` parameter for `buildVrcCredential` and `getVrcJsonLdProofOptions`: `{vc20, di, validUntil, suite: 'eddsa-jcs-2022' | 'eddsa-rdfc-2022', evidence}`, selected by path rather than by RCE. JCS signing through `signDocumentProof` (the membership-credential precedent); rdfc stays for OpenVTI Client to OpenVTI Client. Inbound: if the proof is `eddsa-jcs-2022`, verify with `verifyDocumentProof`, otherwise Credo. Call `buildVrcCredential` directly rather than `prepareVrcCredentialWithEvidence`. Hold the challenge-binding field until the counterparts answer (§9, Q5).
 - **Files.** `vrc/vrc-manager.ts`, the new module, the inbound verify branch in `ceremony.ts` (`:1449-1560`).
 - **Done when.** The profile matrix passes (pattern: `__tests__/modules/vrc/vc20IssuanceFlip.test.ts`, `diIssuanceFlip.test.ts`), a JCS round trip passes (`documentProof.test.ts`), and a counterpart-produced VRC fixture verifies once one exists.
-- **Risk.** RLTP rejecting Keyring's contexts or the `evidence` block; JCS byte compatibility for VRCs is **UNVERIFIED** (the membership-credential precedent suggests it works).
+- **Risk.** RLTP rejecting OpenVTI Client's contexts or the `evidence` block; JCS byte compatibility for VRCs is **UNVERIFIED** (the membership-credential precedent suggests it works).
 
-### WP9: Keyring as inviter (cut for the deadline)
+### WP9: OpenVTI Client as inviter (cut for the deadline)
 Mint the encounter DID and session (WP4), build `#_from=…&_id=<16B>&_exp=<≤10 min>&_type=…/shared-connect/0.1`, show a QR, apply the standing rule of §2.8, answer `XRFI` with `XRFA`, and ask consent with `RelationshipProposalModal`. **Done when** the unsolicited-`propose` rule is tested (patterns: `ceremonyRestoreProposals.test.ts`, `RelationshipProposalModal.test.tsx`). **Risk:** spam and denial of service on the relay queue; app lifetime while the code is shown.
 
 ### WP10: errors and expiry
@@ -203,7 +203,7 @@ Thursday 5 November (half a day) and Friday 6 November are working days before t
 ### Scenario A: TSP binding as the primary path
 
 - **Full scope** (both roles, both carriages, three languages, tests, merged): WP1 to WP13, about 13 to 16 developer-days. Not achievable, and merging waits on review.
-- **Minimum demo** (Keyring as responder, reference inviter, TSP, branch build behind a developer flag, not merged):
+- **Minimum demo** (OpenVTI Client as responder, reference inviter, TSP, branch build behind a developer flag, not merged):
 
   | WP | Days |
   |---|---|
@@ -225,14 +225,14 @@ Thursday 5 November (half a day) and Friday 6 November are working days before t
 
 ### Scenario B: DIDComm fallback for the same documents
 
-- **Not materially cheaper:** about 8 developer-days against 9. Existing Keyring DIDComm connections and out-of-band invitations do not help: the code is a trigger link with a `did:peer` `_from`, not an out-of-band invitation, the counterparts would have to run DID Exchange (which they do not), and the ceremony code is bound to Credo connection records whichever carriage is used.
+- **Not materially cheaper:** about 8 developer-days against 9. Existing OpenVTI Client DIDComm connections and out-of-band invitations do not help: the code is a trigger link with a `did:peer` `_from`, not an out-of-band invitation, the counterparts would have to run DID Exchange (which they do not), and the ceremony code is bound to Credo connection records whichever carriage is used.
 - **Still changes:** WP1, WP2 (selecting `DIDCommMessaging`), WP3, WP4 (about 0.5 day less, since `createVtiClientDid` already makes `#didcomm`), WP6, WP7, WP8, WP10, WP12, WP13, with WP14 (about 1 day) replacing WP5 (about 1.5 days).
 - **Removes:** `XRFI`, the TSP revision question, the cross-operator TSP failure (cross-operator DIDComm v2 round trips were measured at about 1 second, `docs/VTI_UPSTREAM_FINDINGS.md`, 2026-09-22) and the long-frame classifier issue.
 - **Requires:** RLTP or Consensual reading DIDComm v2 with Trust Task plaintexts at the event (**UNVERIFIED**; both describe TSP over a mediator as their primary path).
 
 ### The minimal one-way demo
 
-A phone scans a reference inviter's code; four ceremony documents and two receipts travel; VRCs are stored on both sides. This is realistic only with two developers and early answers to Q1 to Q3. Build the transport-neutral parts once, attempt TSP on the inviter's own relay, and keep WP14 as the Saturday-noon fallback. A Keyring to Keyring run over the new path follows once this works, if one side may be the reference. Full interop in both roles, merged by 10 November, is not realistic: present a developer-flag branch build, then open pull requests after review (bifold first, then the root bump).
+A phone scans a reference inviter's code; four ceremony documents and two receipts travel; VRCs are stored on both sides. This is realistic only with two developers and early answers to Q1 to Q3. Build the transport-neutral parts once, attempt TSP on the inviter's own relay, and keep WP14 as the Saturday-noon fallback. An OpenVTI Client to OpenVTI Client run over the new path follows once this works, if one side may be the reference. Full interop in both roles, merged by 10 November, is not realistic: present a developer-flag branch build, then open pull requests after review (bifold first, then the root bump).
 
 ---
 
@@ -250,7 +250,7 @@ Needed by Friday 6 November for the TSP demo to be more than a coin toss, becaus
 
 | Cut | Cost of cutting |
 |---|---|
-| Keyring as inviter (WP9) | Only a reference or another wallet can show the code at the event |
+| OpenVTI Client as inviter (WP9) | Only a reference or another wallet can show the code at the event |
 | Witnessing | No co-presence claim on this path |
 | Hardware-attestation `evidence` toward RLTP | Smaller frames, less evidence in the VRC |
 | R-Card and profile exchange | The name arrives only as `_label` or in the acceptance |
@@ -262,13 +262,13 @@ Needed by Friday 6 November for the TSP demo to be more than a coin toss, becaus
 
 ## 8. Decisions that belong to Alberto
 
-Alberto is the author of `vrc/relationships/propose/0.1` and `issue/0.1` and the Keyring reviewer. None of these is taken.
+Alberto is the author of `vrc/relationships/propose/0.1` and `issue/0.1` and the OpenVTI Client reviewer. None of these is taken.
 
 1. Whether `shared-connect` uses `propose/0.1` and `issue/0.1` unchanged (the #1034 revision), with proofs required by the ceremony definition while the task says optional for `propose`, and with the `ceremony` member on every step.
-2. The binding: TSP primary with DIDComm v2 fallback. Which TSP revision Keyring packs toward ecosystem peers (Rev 3 or 1.0), and whether `bindings/tsp/0.1` should move from Implementers Draft Rev 2 to TSP 1.0 (a change in the trust-tasks task force's repository).
+2. The binding: TSP primary with DIDComm v2 fallback. Which TSP revision OpenVTI Client packs toward ecosystem peers (Rev 3 or 1.0), and whether `bindings/tsp/0.1` should move from Implementers Draft Rev 2 to TSP 1.0 (a change in the trust-tasks task force's repository).
 3. The document-proof key: the issuer VID, or the relationship DID as the ceremony signs today (`ceremony.ts:1405`).
-4. The credential profile toward non-Keyring peers: no `validUntil`, `eddsa-jcs-2022`, `evidence` dropped or kept. Per counterpart, or a new default?
-5. Ownership of the flow on Keyring's reader side (VTI-LNK-046 needs an owner per reader), and whether `shared-connect` handling lives in core or in a demo profile registered through `registerTrustTask`.
+4. The credential profile toward non-OpenVTI Client peers: no `validUntil`, `eddsa-jcs-2022`, `evidence` dropped or kept. Per counterpart, or a new default?
+5. Ownership of the flow on OpenVTI Client's reader side (VTI-LNK-046 needs an owner per reader), and whether `shared-connect` handling lives in core or in a demo profile registered through `registerTrustTask`.
 
 ---
 
@@ -276,12 +276,12 @@ Alberto is the author of `vrc/relationships/propose/0.1` and `issue/0.1` and the
 
 Those marked "counterparts" go to RLTP and Consensual by Friday 6 November.
 
-1. **Relay** (counterparts). Which mediator does each `did:peer:2` name in `TSPTransport`, with which software and version? Does it accept a login from an unknown `did:peer:2`? Can Keyring use the same relay?
+1. **Relay** (counterparts). Which mediator does each `did:peer:2` name in `TSPTransport`, with which software and version? Does it accept a login from an unknown `did:peer:2`? Can OpenVTI Client use the same relay?
 2. **TSP version and policy** (counterparts). Rev 3 (`YTSP-AAC`) or 1.0 (`YTSP-BAA`)? Do they gate on relationship, and do they send `XRFA`? Routed or direct?
 3. **Vectors** (counterparts). A real `shared-connect` link, its `did:peer:2` or `did:peer:4`, and how `TSPTransport` is encoded (type abbreviation, endpoint shape).
 4. **Proofs** (counterparts). Which key signs each document, whether receipts carry proofs, and what they verify on our `propose`.
-5. **Credential** (counterparts). Contexts and `evidence` acceptance; whether Keyring's VRC must carry the `{ceremony, challenges}` binding from #1034; JCS required or rdfc acceptable.
-6. **Role at the event** (counterparts). Is Keyring expected to show codes (WP9) or only scan?
+5. **Credential** (counterparts). Contexts and `evidence` acceptance; whether OpenVTI Client's VRC must carry the `{ceremony, challenges}` binding from #1034; JCS required or rdfc acceptable.
+6. **Role at the event** (counterparts). Is OpenVTI Client expected to show codes (WP9) or only scan?
 7. **Fallback** (counterparts). Does either read DIDComm v2 Trust Task plaintexts at the event?
 8. **Display name.** Will `_label` be adopted? Otherwise the name arrives in `propose.reason` or the acceptance, and the R-Card is not exchanged on this path.
 
@@ -290,7 +290,7 @@ Those marked "counterparts" go to RLTP and Consensual by Friday 6 November.
 ## 10. Risks
 
 1. **Silent TSP failure.** A missing `XRFI`, a version mismatch or crossing mediators all produce silence. Mitigations: the Node rung first, the same relay, the DIDComm v2 fallback.
-2. **Version skew.** The registry binding cites Rev 2; Keyring packs Rev 3 by default, with 1.0 present but unproven upstream and the `preferDidcommForUpstream` stopgap still on; the TSP specification is at Release 1.0.
+2. **Version skew.** The registry binding cites Rev 2; OpenVTI Client packs Rev 3 by default, with 1.0 present but unproven upstream and the `preferDidcommForUpstream` stopgap still on; the TSP specification is at Release 1.0.
 3. **Regressing the production VRC path.** The ceremony is wired through Credo connection records. Mitigation: the parallel module of WP6 and no deep refactor before the event.
 4. **Credential and proof interop at the last step.** RCE gating defaults to VCDM 1.1 for unknown peers, inbound JCS is not verified, and the `evidence` contexts and the proof-key choice are unsettled. Any of these ends in `notAccepted` after everything else works.
 5. **Schedule and process.** About 2.5 days remain. Merges wait on review. Phone builds are heavy on a shared machine. The app lives in the foreground only (no push wake for encounter DIDs). Frames with attestation evidence can exceed 12,285 bytes.
@@ -308,6 +308,6 @@ Those marked "counterparts" go to RLTP and Consensual by Friday 6 November.
 
 ## 12. Process constraints
 
-- No merge before Alberto's review: keyring-wallet pull requests, and this plan.
+- No merge before Alberto's review: openvti-client-wallet pull requests, and this plan.
 - Commits are signed off and cryptographically signed. In the bifold submodule, `Signed-off-by` must be the last line (commitlint); conventional commit types.
 - Upstream facts are read from the pinned clones under `external/` (repository `CLAUDE.md`).

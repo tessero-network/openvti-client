@@ -55,13 +55,13 @@ const resolveContactName = async (agent: any, connectionId: string): Promise<str
 const cut = (text: string) => (text.length > 80 ? text.substring(0, 80) + '…' : text)
 
 /**
- * Listens for incoming messages, plain BasicMessages and received keyring/chat messages, and shows an in-app toast
+ * Listens for incoming messages, plain BasicMessages and received openvti-client/chat messages, and shows an in-app toast
  * when the user is not looking at that conversation.
  *
  * A chat message's text is shown only when it is certain not to disappear (rich-messaging-plan.md §4.6): the
  * message carries no timer and its chat, read from storage now, has none on. Otherwise, and whenever that cannot be
  * read, the toast says only "New message", so no preview outlives the message. System notifications never carry
- * text at all (KEYRING_WAKE).
+ * text at all (OPENVTI_CLIENT_WAKE).
  */
 const InAppMessageNotifier: React.FC = () => {
   const { agent } = useAgent()
@@ -78,7 +78,7 @@ const InAppMessageNotifier: React.FC = () => {
       await notify(record.connectionId, async () => cut(record.content))
     }
 
-    // A keyring/chat event is stored once, when it arrives (a duplicate is never saved): only a received message
+    // A openvti-client/chat event is stored once, when it arrives (a duplicate is never saved): only a received message
     // toasts, never a reaction, a redaction, a timer change or what this phone sent.
     const handleChatEvent = async ({ payload }: BaseEvent) => {
       const record = (payload as { record?: ChatEventRecord }).record

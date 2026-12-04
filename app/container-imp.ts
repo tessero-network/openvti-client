@@ -52,13 +52,13 @@ import { appMessagePickupLifecycle, setLivePickupEnabled } from '@/utils/livePic
 import { offerFeedbackReport } from '@/utils/problemReport'
 import { expirationOverrideInMinutes } from '@utils/expiration'
 import BCLogger from '@utils/logger'
-import AddCredentialButton from './src/keyring-theme/components/AddCredentialButton'
-import AddCredentialSlider from './src/keyring-theme/components/AddCredentialSlider'
-import EmptyList from './src/keyring-theme/components/EmptyList'
-import HomeFooterView from './src/keyring-theme/components/HomeFooterView'
-import HomeHeaderView from './src/keyring-theme/components/HomeHeaderView'
-import PersonCredential from './src/keyring-theme/features/person-flow/screens/PersonCredential'
-import PersonCredentialLoading from './src/keyring-theme/features/person-flow/screens/PersonCredentialLoading'
+import AddCredentialButton from './src/openvti-client-theme/components/AddCredentialButton'
+import AddCredentialSlider from './src/openvti-client-theme/components/AddCredentialSlider'
+import EmptyList from './src/openvti-client-theme/components/EmptyList'
+import HomeFooterView from './src/openvti-client-theme/components/HomeFooterView'
+import HomeHeaderView from './src/openvti-client-theme/components/HomeHeaderView'
+import PersonCredential from './src/openvti-client-theme/features/person-flow/screens/PersonCredential'
+import PersonCredentialLoading from './src/openvti-client-theme/features/person-flow/screens/PersonCredentialLoading'
 import { pages } from './src/components/OnboardingPages'
 import {
   // appHelpUrl,
@@ -114,7 +114,7 @@ export class AppContainer implements Container {
     logger.startEventListeners()
 
     // BC Wallet's remote-attestation monitor (Traction) is deliberately not
-    // registered: Keyring doesn't consume Traction-gated credentials, and the
+    // registered: OpenVTI Client doesn't consume Traction-gated credentials, and the
     // credo-0.6 upgrade removed the DRPC flow it depended on. Core's default
     // (undefined) applies; restore from bcgov/bc-wallet-mobile if BC issuer
     // interop ever becomes a goal.
@@ -197,9 +197,9 @@ export class AppContainer implements Container {
           },
           data: [
             {
-              title: this.t('Settings.HelpUsingKeyring'),
-              accessibilityLabel: this.t('Settings.HelpUsingKeyring'),
-              testID: testIdWithKey('HelpUsingKeyRing'),
+              title: this.t('Settings.HelpUsingOpenVTIClient'),
+              accessibilityLabel: this.t('Settings.HelpUsingOpenVTIClient'),
+              testID: testIdWithKey('HelpUsingOpenVTIClient'),
               onPress: () => {},
             },
             {

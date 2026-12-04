@@ -4,7 +4,7 @@
 #
 # Choices and why:
 #   • plaintext seed under data_dir — dev only, but container-friendly (no OS
-#     keyring inside a container; the documented alternative for CI/images is
+#     openvti-client inside a container; the documented alternative for CI/images is
 #     `config_seed`). NEVER for anything real.
 #   • serverless did:webvh — the VTA hosts and serves its OWN DID document at
 #     http://localhost:8100/.well-known/did.jsonl, so the local stack needs no

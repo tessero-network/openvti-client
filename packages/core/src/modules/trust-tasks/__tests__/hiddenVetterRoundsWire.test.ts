@@ -225,7 +225,7 @@ describe('enrolling', () => {
   it('stops when the community does not answer', async () => {
     mockAsk.mockResolvedValue(undefined)
     await expect(enrolVetter(agent(), COMMUNITY, criterion)).rejects.toMatchObject({
-      code: 'keyring/hidden-vetter:noAnswer',
+      code: 'openvti-client/hidden-vetter:noAnswer',
     })
     expect(sentToAgent(PCS_VETTER_TASK.rootAccept)).toBeUndefined()
   })
@@ -323,7 +323,7 @@ describe('the member DID the agent binds is the DID that signs to the community'
   it('never draws from an engine bound to another DID: no tokens/request, and a code a screen can word', async () => {
     answering(engineBoundTo(MANAGER))
     await expect(drawVetterTokens(agent(), COMMUNITY, criterion)).rejects.toMatchObject({
-      code: 'keyring/hidden-vetter:memberMismatch',
+      code: 'openvti-client/hidden-vetter:memberMismatch',
     })
     expect(sentToAgent(PCS_VETTER_TASK.tokensRequest)).toBeUndefined()
     expect(mockAsk).not.toHaveBeenCalled()
@@ -334,7 +334,7 @@ describe('the member DID the agent binds is the DID that signs to the community'
     // member DID, refuses a root-request naming another, and has no reset.
     answering(engineBoundTo(MANAGER))
     await expect(enrolVetter(agent(), COMMUNITY, criterion)).rejects.toMatchObject({
-      code: 'keyring/hidden-vetter:memberMismatch',
+      code: 'openvti-client/hidden-vetter:memberMismatch',
     })
     expect(sentToAgent(PCS_VETTER_TASK.rootRequest)).toBeUndefined()
     expect(mockAsk).not.toHaveBeenCalled()
@@ -343,7 +343,7 @@ describe('the member DID the agent binds is the DID that signs to the community'
   it('a re-enrolment that would carry a new PCS identifier is not sent (the community refuses identifierRebound)', async () => {
     answering(engineBoundTo(SIGNER, { id: 'z9AnotherKey' }))
     await expect(enrolVetter(agent(), COMMUNITY, criterion)).rejects.toMatchObject({
-      code: 'keyring/hidden-vetter:memberMismatch',
+      code: 'openvti-client/hidden-vetter:memberMismatch',
     })
     expect(mockAsk).not.toHaveBeenCalled()
   })

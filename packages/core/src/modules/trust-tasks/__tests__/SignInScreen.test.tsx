@@ -130,7 +130,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers())
 
 describe('1. confirm, before anything is sent', () => {
-  test("names the community from Keyring's records and its host; nothing goes out before Continue", async () => {
+  test("names the community from OpenVTI Client's records and its host; nothing goes out before Continue", async () => {
     const steps = fakeSteps()
     const tree = await show(steps)
     expect(steps.community).toHaveBeenCalledWith(VTC)
@@ -413,11 +413,11 @@ describe('1b. which identity, when several hold a membership', () => {
 
     test('by its agent, with its role and when it joined; the name a phone generates is not shown', async () => {
       const { row } = await picker([
-        identity({ agentName: 'albertoleon', label: 'keyring-mvyfgdzy', ...MEMBER }),
+        identity({ agentName: 'albertoleon', label: 'openvti-client-mvyfgdzy', ...MEMBER }),
         identity({
-          agentName: 'keyring-runner-mini1',
+          agentName: 'openvti-client-runner-mini1',
           current: false,
-          label: 'keyring-mvvqel9i',
+          label: 'openvti-client-mvvqel9i',
           ...MEMBER,
           role: 'vetter',
         }),
@@ -425,11 +425,11 @@ describe('1b. which identity, when several hold a membership', () => {
       expect(row(0)).toHaveTextContent(/albertoleon/)
       expect(row(0)).toHaveTextContent(/Community\.RoleMember/)
       expect(row(0)).toHaveTextContent(/MyAgent\.MemberSince/)
-      expect(row(0)).not.toHaveTextContent(/keyring-mv/)
-      expect(row(1)).toHaveTextContent(/keyring-runner-mini1/)
+      expect(row(0)).not.toHaveTextContent(/openvti-client-mv/)
+      expect(row(1)).toHaveTextContent(/openvti-client-runner-mini1/)
       expect(row(1)).toHaveTextContent(/SignIn\.AnotherAgent/)
       expect(row(1)).toHaveTextContent(/Community\.RoleVetter/)
-      expect(row(1)).not.toHaveTextContent(/keyring-mv/)
+      expect(row(1)).not.toHaveTextContent(/openvti-client-mv/)
     })
 
     test('a name someone chose stays, beside the agent', async () => {
@@ -583,7 +583,7 @@ describe('5. the request, as the community reports it', () => {
       expect(line).not.toMatch(/&#|&amp;|\/|git-ns|vtc/)
     })
 
-    test('a family Keyring has no words for is never shown raw, and is said once', async () => {
+    test('a family OpenVTI Client has no words for is never shown raw, and is said once', async () => {
       // Object.prototype keys must not reach t(): `constructor` is a valid family slug, and `__proto__` would answer
       // an object lookup with an object. signingScopeProblem refuses the second first; this holds the screen itself.
       const offered = ['vtc/directory', 'tasks/new-thing', 'other-family', 'constructor', '__proto__']
@@ -655,7 +655,7 @@ describe('5. the request, as the community reports it', () => {
 describe('5b. who is signing in, and the decision', () => {
   const HOME = identity({
     agentName: 'albertoleon',
-    label: 'keyring-mvyfgdzy',
+    label: 'openvti-client-mvyfgdzy',
     did: proved.persona.did,
     role: 'member',
     memberSince: '2026-11-01T12:00:00Z',
@@ -669,7 +669,7 @@ describe('5b. who is signing in, and the decision', () => {
     expect(signingAs).toHaveTextContent(/albertoleon/)
     expect(signingAs).toHaveTextContent(/SignIn\.ThisPhonesAgent/)
     expect(signingAs).toHaveTextContent(/Community\.RoleMember/)
-    expect(signingAs).not.toHaveTextContent(/keyring-mv/)
+    expect(signingAs).not.toHaveTextContent(/openvti-client-mv/)
     expect(tree.queryByTestId(id(SignInIds.identifiedAs))).toBeNull()
 
     await press(tree, SignInIds.identityDetails)

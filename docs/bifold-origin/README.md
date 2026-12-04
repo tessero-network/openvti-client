@@ -1,8 +1,8 @@
-# keyring-bifold
+# openvti-client-bifold
 
-Core framework, shared packages, and witness server for [Keyring](https://github.com/berkmancenter/keyring-wallet).
+Core framework, shared packages, and witness server for [OpenVTI Client](https://github.com/tessero-network/openvti-client).
 
-⚠️ NOTE! This is a functional alpha release, but is not meant for production uses at this time. See [issues](https://github.com/berkmancenter/keyring-bifold/issues) for more information.
+⚠️ NOTE! This is a functional alpha release, but is not meant for production uses at this time. See [issues](https://github.com/tessero-network/openvti-client/issues) for more information.
 
 This is a fork of the [Bifold Wallet](https://github.com/openwallet-foundation/bifold-wallet) from the [OpenWallet Foundation](https://openwallet.foundation/), extended with support for Verifiable Relationship Credentials (VRCs), witnessed credential exchange, and biometric hardware attestation.
 
@@ -76,8 +76,8 @@ Native module providing biometric hardware attestation:
 ### Install Dependencies
 
 ```sh
-git clone https://github.com/berkmancenter/keyring-bifold.git
-cd keyring-bifold
+git clone https://github.com/tessero-network/openvti-client.git
+cd openvti-client-bifold
 yarn install
 ```
 
@@ -105,9 +105,9 @@ yarn test
 
 ## Development
 
-### Working With Keyring
+### Working With OpenVTI Client
 
-This repository is used as a Git submodule in [Keyring](https://github.com/berkmancenter/keyring-wallet). The app resolves `@bifold/*` packages via Yarn portals, so changes here are reflected in the app without a build step during development.
+This repository is used as a Git submodule in [OpenVTI Client](https://github.com/tessero-network/openvti-client). The app resolves `@bifold/*` packages via Yarn portals, so changes here are reflected in the app without a build step during development.
 
 For hot reload setup, see the [Hot Reload Dev Setup](../docs/HOT_RELOAD_BIFOLD_DEV_SETUP.md) guide in the main repo.
 

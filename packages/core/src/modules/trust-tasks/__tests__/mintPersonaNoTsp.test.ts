@@ -19,13 +19,13 @@ describe('a persona is minted without a TSP service', () => {
 
   it('asks the VTA for no #tsp, with the mediator service and without becoming primary', async () => {
     const { vta, task } = client()
-    await vta.mintPersona({ contextId: 'vta', serverId: 'control', label: 'keyring-x' })
+    await vta.mintPersona({ contextId: 'vta', serverId: 'control', label: 'openvti-client-x' })
     expect(task).toHaveBeenCalledTimes(1)
     const payload = task.mock.calls[0][1] as Record<string, unknown>
     expect(payload).toMatchObject({
       contextId: 'vta',
       serverId: 'control',
-      label: 'keyring-x',
+      label: 'openvti-client-x',
       addMediatorService: true,
       addTspService: false,
       setPrimary: false,

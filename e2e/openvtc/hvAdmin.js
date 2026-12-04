@@ -1,5 +1,5 @@
 // The hv community's admin side, for the hv leg's drivers: the harness admin credential (community-admin on
-// keyring-hv-lab1) through tsp-reference's vtc-admin.mjs. Every call is read-only except decide, grantVetter and
+// openvti-client-hv-lab1) through tsp-reference's vtc-admin.mjs. Every call is read-only except decide, grantVetter and
 // removeMember, which only ever touch members the run itself made.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

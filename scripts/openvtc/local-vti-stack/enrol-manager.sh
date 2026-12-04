@@ -60,7 +60,7 @@ if [ "$MODE" = online ]; then
   strip() { sed -e 's/\x1b\[[0-9;]*m//g'; }
   expiry=()
   [ -n "${EXPIRES:-}" ] && expiry=(--expires "$EXPIRES")
-  if out=$("$PNM" --vta "$NAME" acl create --did "$DID" --role "$ROLE" ${expiry[@]+"${expiry[@]}"} --label "keyring-$ROLE" 2>&1); then
+  if out=$("$PNM" --vta "$NAME" acl create --did "$DID" --role "$ROLE" ${expiry[@]+"${expiry[@]}"} --label "openvti-client-$ROLE" 2>&1); then
     [ -n "$out" ] && echo "$out" | strip
     echo "enrolled $DID on $NAME as $ROLE${EXPIRES:+ (expires in $EXPIRES)}"
     exit 0
@@ -100,7 +100,7 @@ pid=$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1 || true)
 # import-did creates the entry but never downgrades an existing one, so a
 # re-enrol at a lower role (e.g. admin -> initiator, needed for consent to
 # apply) is a change-role, tried after the import "already exists".
-imported=$("$VTA_BIN" --config "$STACK_DIR/$NAME/config.toml" import-did --did "$DID" --role "$ROLE" --label "keyring-$ROLE" 2>&1 | sed -e 's/\x1b\[[0-9;]*m//g' || true)
+imported=$("$VTA_BIN" --config "$STACK_DIR/$NAME/config.toml" import-did --did "$DID" --role "$ROLE" --label "openvti-client-$ROLE" 2>&1 | sed -e 's/\x1b\[[0-9;]*m//g' || true)
 echo "$imported" | grep -E "imported|already|rror" || true
 if echo "$imported" | grep -qi "already"; then
   for from in admin initiator application reader; do

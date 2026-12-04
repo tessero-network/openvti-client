@@ -6,7 +6,7 @@ them in order.
 
 **When this applies.** This workflow is in effect since the one-codebase fold
 ([`plans/single-codebase-plan.md`](./plans/single-codebase-plan.md)) landed on
-`main` on 2026-11-22, folding `keyring-bifold` into this repository at
+`main` on 2026-11-22, folding `openvti-client-bifold` into this repository at
 `bifold/`. There are no paired PRs and no submodule pin.
 
 **Version 1.** This is a first version. We measure it as we use it and cut any
@@ -57,7 +57,7 @@ format and skips legacy ones; rules in [`plans/CLAUDE.md`](./plans/CLAUDE.md),
 touch `docs/plans/`. The PR that adds or substantively changes a plan links the
 dated companion recording its completeness and correctness check.
 
-Hot fixes, quick fixes and small asks from testers through the Keyring feedback
+Hot fixes, quick fixes and small asks from testers through the OpenVTI Client feedback
 channel do not need a plan; see [Hot fixes and quick fixes](#hot-fixes-and-quick-fixes).
 
 ## 2. Plan → stacked PRs
@@ -127,7 +127,7 @@ weekly Friday store build (anything it grades `store`), and the release gate:
 ## Hot fixes and quick fixes
 
 A **hot fix** (something broken for testers) and a **quick fix** (a small fix,
-or a small ask from a tester through the Keyring feedback channel) need no plan
+or a small ask from a tester through the OpenVTI Client feedback channel) need no plan
 and no stack: one PR against the branch it fixes.
 
 - **They ship over the air** when `scripts/release/tier.mjs` grades them `ota`

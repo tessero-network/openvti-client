@@ -305,10 +305,10 @@ describe('error codes, in words', () => {
     ['vta/pcs/verify-attestation:notFound', 'Vetting.Hidden.ApplicationGone'],
     ['vta/pcs/verify-attestation:attestationInvalid', 'Vetting.Hidden.AttestationRefused'],
     ['vta/pcs/prove:parametersInvalid', 'Vetting.Hidden.ErrorGeneric'],
-    ['keyring/hidden-vetting/fetchChallenge:notImplemented', 'Vetting.Hidden.NotInThisBuild'],
+    ['openvti-client/hidden-vetting/fetchChallenge:notImplemented', 'Vetting.Hidden.NotInThisBuild'],
     ['vta/pcs/prove:unsupportedSuite', 'Join.Ways.PrivateVetting'],
-    ['keyring/hidden-vetting/request:noApplication', 'Vetting.Hidden.NoApplication'],
-    ['keyring/hidden-vetting/submit:noApplication', 'Vetting.Hidden.NoApplication'],
+    ['openvti-client/hidden-vetting/request:noApplication', 'Vetting.Hidden.NoApplication'],
+    ['openvti-client/hidden-vetting/submit:noApplication', 'Vetting.Hidden.NoApplication'],
     [undefined, 'Vetting.Hidden.ErrorGeneric'],
   ])('%s → %s', (code, key) => {
     expect(hiddenVettingErrorKey(code)).toBe(key)

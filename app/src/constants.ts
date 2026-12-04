@@ -8,8 +8,8 @@ export const UNKNOWN_APP_ERROR_STATUS_CODE = 9999
 export const FATAL_UNRECOVERABLE_ERROR_STATUS_CODE = 9998
 export const appleAppStoreUrl = 'https://apps.apple.com/ca/app/keyring-wallet/id1587380443'
 export const googlePlayStoreUrl = 'https://play.google.com/store/apps/details?id=ca.keyring.wallet&hl=en-CA'
-export const appHelpUrl = 'https://keyring.app/help'
+export const appHelpUrl = 'https://openvti.tessero.network/help'
 
-export const KeyRingThemeNames = {
-  KeyRing: 'keyring',
+export const OpenVTIClientThemeNames = {
+  OpenVTIClient: 'openvti-client',
 } as const

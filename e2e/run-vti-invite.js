@@ -18,17 +18,17 @@
  *   invitation shows → Join → the outcome.
  *
  * INVITE_VIA=console-push | console-qr: the door, but the invitation comes the
- *   way a community's admin console hands it out (keyring-bifold#139). The
+ *   way a community's admin console hands it out (openvti-client-bifold#139). The
  *   runner issues it and delivers it through the community's own admin API, as
  *   the console's buttons do:
  *   - console-push: "Send" (channel message). Nothing is opened on the phone;
  *     the invitation must arrive in the flow by itself.
  *   - console-qr: "QR offer" (channel offer), an openid-credential-offer:// link
- *     with the community's DID as issuer, scanned in Keyring (the app claims no
+ *     with the community's DID as issuer, scanned in OpenVTI Client (the app claims no
  *     openid-credential-offer scheme from the OS, so a person scans it in the
  *     app, as on 2026-09-25). First the state a person was stuck in that night:
  *     an ordinary OpenID offer scanned in the app ends on the OpenID flow's
- *     full-screen error, and a keyring:// link opened from outside must then
+ *     full-screen error, and a openvti:// link opened from outside must then
  *     come to the top over it. Then the console QR is scanned → Join. After
  *     the join it is scanned again: the used code must be explained in words,
  *     never a modal.
@@ -73,7 +73,7 @@ const IOS_UDID = process.env.IOS_UDID || "";
 const INVITE_VIA = process.env.INVITE_VIA || "my-agent";
 // INVITE_OPEN=os (console-qr only): the offers are opened by the system, as the
 // phone's camera app opens a QR (simctl openurl / adb am start), instead of
-// scanned in Keyring. Needs a build that claims openid-credential-offer.
+// scanned in OpenVTI Client. Needs a build that claims openid-credential-offer.
 const OPEN_BY_OS = process.env.INVITE_OPEN === "os";
 // INVITE_COLD=1 (console-push only): the invitation is delivered while the app
 // is closed, as a tester's phone in a pocket, and must be there once it opens —
@@ -86,7 +86,7 @@ const ADMIN = path.resolve(here, "../tsp-reference/ref-20-local-vetting/vtc-admi
 
 /**
  * One read of the community's admin API, as its administrator — the same
- * community and credential invite-persona.sh issues from (KEYRING_COMMUNITY_*,
+ * community and credential invite-persona.sh issues from (OPENVTI_CLIENT_COMMUNITY_*,
  * else STACK_DIR's stack.env). Read-only calls only.
  */
 function communityRead(...args) {
@@ -97,9 +97,9 @@ function communityRead(...args) {
       .filter((l) => /^[A-Z_]+=/.test(l))
       .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)])
   );
-  const base = process.env.KEYRING_COMMUNITY_REST || `${env.VTC_URL}/v1`;
-  const did = process.env.KEYRING_COMMUNITY_DID || env.VTC_DID;
-  const cred = process.env.KEYRING_COMMUNITY_ADMIN_CRED || path.join(stackDir, "vtc-admin-credential.json");
+  const base = process.env.OPENVTI_CLIENT_COMMUNITY_REST || `${env.VTC_URL}/v1`;
+  const did = process.env.OPENVTI_CLIENT_COMMUNITY_DID || env.VTC_DID;
+  const cred = process.env.OPENVTI_CLIENT_COMMUNITY_ADMIN_CRED || path.join(stackDir, "vtc-admin-credential.json");
   // A community rate-limits unauthenticated requests per address, and every
   // admin call signs in afresh, leaving a challenge that counts against a cap
   // of 10 per admin DID until a sweep clears it (up to ~15 min; vti-common
@@ -140,8 +140,8 @@ function communityWrite(...args) {
 const CONSOLE = INVITE_VIA.startsWith("console-")
 // The OpenID flow's full-screen error: its raw keys, as a build without its
 // words shows them, and its words ("That couldn't be opened … Back to
-// Keyring") since keyring-bifold#138.
-const OPENID_ERROR = /Error\.GenericError|FullScreenErrorModal\.PrimaryCTA|Something went wrong|couldn.t be opened|Back to Keyring/
+// OpenVTI Client") since openvti-client-bifold#138.
+const OPENID_ERROR = /Error\.GenericError|FullScreenErrorModal\.PrimaryCTA|Something went wrong|couldn.t be opened|Back to OpenVTI Client/
 
 /** Issue an invitation to `personaDid` and deliver it on `channel`, as the console does; returns the offer link for `offer`. */
 function consoleInvite(personaDid, channel) {
@@ -184,7 +184,7 @@ async function openLink(url) {
  */
 async function openMyAgentConnected(d, timeout = 180000) {
   // The cards below live on the operator panel, which a linked phone no longer
-  // lands on (keyring-bifold#11) — walk there before waiting for them.
+  // lands on (openvti-client-bifold#11) — walk there before waiting for them.
   await openMyAgentPanel(d);
   await sleep(1500);
   const connect = await byTestId(d, "ConnectMyAgentButton");
@@ -228,8 +228,8 @@ async function inviteByDoor(d) {
   // own) first asks which community invited them. Bring it the way a person
   // does — its code through the scanner's paste — as the community's bare DID.
   if (another || (await existsTestId(d, "InvitedWhichCommunity", 8000))) {
-    const bare = process.env.KEYRING_COMMUNITY_DID;
-    if (!bare) throw new Error("this build names no community: set KEYRING_COMMUNITY_DID to the one that invites");
+    const bare = process.env.OPENVTI_CLIENT_COMMUNITY_DID;
+    if (!bare) throw new Error("this build names no community: set OPENVTI_CLIENT_COMMUNITY_DID to the one that invites");
     if (another) {
       await scrollToTestId(d, "InvitedDifferentCommunity", 4).catch(() => undefined);
       await tapTestId(d, "InvitedDifferentCommunity", 15000);
@@ -258,7 +258,7 @@ async function inviteByDoor(d) {
   }
   // EXPECT_INVITED_ERROR=NoDidHost: an agent with nowhere to publish an
   // identity (farm-runner-nohost). The flow must say so in a plain line, keep
-  // the raw text under Details, and make no identity (keyring-bifold#97).
+  // the raw text under Details, and make no identity (openvti-client-bifold#97).
   if (EXPECT_INVITED_ERROR) {
     const expected = { NoDidHost: /nowhere to publish a new identity/ }[EXPECT_INVITED_ERROR];
     if (!expected) throw new Error(`unknown EXPECT_INVITED_ERROR=${EXPECT_INVITED_ERROR}`);
@@ -363,8 +363,8 @@ async function inviteByDoor(d) {
     console.log(`[e2e] ${d.e2ePlatform}: the OpenID flow's full-screen error is up`);
     // A link from outside while it is up, as the invitation link a person
     // AirDropped that night: its screen must come to the top, the error gone.
-    const community = process.env.KEYRING_COMMUNITY_DID;
-    await openLink(`keyring://vti/community?d=${encodeURIComponent(community)}`);
+    const community = process.env.OPENVTI_CLIENT_COMMUNITY_DID;
+    await openLink(`openvti://vti/community?d=${encodeURIComponent(community)}`);
     let popped = false;
     for (const until = Date.now() + 60000; Date.now() < until && !popped; ) {
       await sleep(2000);
@@ -372,7 +372,7 @@ async function inviteByDoor(d) {
     }
     await screenshot(d, "vti-invite-console-qr-popped");
     if (!popped) throw new Error("a link opened over the OpenID error did not come to the top");
-    console.log(`[e2e] ${d.e2ePlatform}: a keyring:// link opened over the OpenID error came to the top; the error is gone`);
+    console.log(`[e2e] ${d.e2ePlatform}: a openvti:// link opened over the OpenID error came to the top; the error is gone`);
     console.log(`[e2e] console QR offer link: ${offerLink.length} chars, ${OPEN_BY_OS ? "opened by the system" : "scanned in the app"}`);
     await openOffer(d, offerLink);
   } else {
@@ -405,7 +405,7 @@ async function inviteByDoor(d) {
   if (!card) throw new Error('"Your invitation arrived" never showed in the flow');
   await screenshot(d, "vti-invite-door-arrived");
   // 217's gate: the invitation names its community in words, and asks about
-  // the public directory with the switch off (keyring-bifold#87, #89). Left
+  // the public directory with the switch off (openvti-client-bifold#87, #89). Left
   // off: the join then sends registryConsent false.
   await assertNoDidShown(d, "the arrived invitation");
   await assertDirectoryConsentOff(d, "the arrived invitation");

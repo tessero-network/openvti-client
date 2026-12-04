@@ -11,7 +11,7 @@
  */
 import "./lib/cli-guard.js";
 import { createSession, ensureAppium, stopAppium, sleep, waitForTestId, byTestId, existsTestId } from "./lib/driver.js";
-import { tapCardVettingDoor } from "./lib/keyringRoles.js";
+import { tapCardVettingDoor } from "./lib/openvtiClientRoles.js";
 import { iosCaps } from "./lib/config.js";
 import { unlockIfLocked, openMyAgentSurface } from "./lib/flows.js";
 
@@ -47,7 +47,7 @@ try {
     let key;
     for (const k of into) if (!key && (await byTestId(driver, k).isExisting().catch(() => false))) key = k;
     const row = await byTestId(driver, key ?? "MyAgentVettingRow");
-    // Since keyring-bifold#162 a vetter's desk opens from the community card.
+    // Since openvti-client-bifold#162 a vetter's desk opens from the community card.
     const opened = (await row.isExisting().catch(() => false)) ? (await row.click(), true) : !!(await tapCardVettingDoor(driver));
     if (opened) {
       await sleep(4000);

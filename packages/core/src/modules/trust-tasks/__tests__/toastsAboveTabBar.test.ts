@@ -11,7 +11,7 @@ import { join, relative } from 'path'
 
 import type { TFunction } from 'i18next'
 
-import { linkNoticeToast } from '../module/keyringLinkOpen'
+import { linkNoticeToast } from '../module/openvtiClientLinkOpen'
 import { TAB_BAR_CLEARANCE } from '../screens/aboveTabBar'
 
 jest.mock('@bifold/credo-tsp-adapter', () => ({}))

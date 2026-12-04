@@ -2,7 +2,7 @@
  * The chat capability notice, and reading problem reports
  * (rich-messaging-plan.md §4.5).
  *
- * Contacts made before a build that speaks `keyring/chat/1.0` never learn of
+ * Contacts made before a build that speaks `openvti-client/chat/1.0` never learn of
  * it from the relationship handshake, which is sent once per relationship.
  * So a phone sends its own notice the first time the person opens the chat
  * with a contact stored below CHAT_MIN_RCE_VERSION, and answers a notice it
@@ -105,7 +105,7 @@ async function sendNotice(agent: Agent, connection: DidCommConnectionRecord, rep
 }
 
 /**
- * A chat event stored from a contact: it speaks `keyring/chat/1.0`, whatever was stored before. Raise its stored
+ * A chat event stored from a contact: it speaks `openvti-client/chat/1.0`, whatever was stored before. Raise its stored
  * version to at least {@link CHAT_MIN_RCE_VERSION} (never lower it) and clear any refusal, so this phone answers in
  * chat events from then on. This is how a phone learns that a contact upgraded when the contact's notice never came.
  * Called by inbound.ts; a failure here never fails the stored event.

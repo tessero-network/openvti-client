@@ -49,7 +49,7 @@ const personaDid = 'did:webvh:QmPersona:keyring-vti-bob.example:personas:p1'
 const config = { mediatorDid: 'did:peer:2:mediator', communityDid }
 
 const personaRecord: Rec = {
-  tags: { recordType: 'keyring/vti-identity', kind: 'persona', key: communityDid },
+  tags: { recordType: 'openvti-client/vti-identity', kind: 'persona', key: communityDid },
   content: {
     communityDid,
     vtaDid: 'did:webvh:example:vta',
@@ -61,7 +61,7 @@ const personaRecord: Rec = {
   },
 }
 const invitationRecord: Rec = {
-  tags: { recordType: 'keyring/vti-community', kind: 'invitation', key: 'i1' },
+  tags: { recordType: 'openvti-client/vti-community', kind: 'invitation', key: 'i1' },
   content: {
     id: 'i1',
     communityDid,
@@ -155,7 +155,7 @@ describe('I was invited', () => {
   })
 
   test('an agent with nowhere to publish: says so plainly, with the original text under Details', async () => {
-    // As the Farm's keyring-runner-nohost answers (2026-09-24): the raw text
+    // As the Farm's openvti-client-runner-nohost answers (2026-09-24): the raw text
     // used to be the whole message.
     const raw = '[TrustTasks:VtaClient] the agent has no DID host to publish a new identity on'
     const { tree } = await renderInvited([])
@@ -221,7 +221,7 @@ describe('I was invited', () => {
     manifest.mockRestore()
   })
 
-  // keyring-bifold#139 gate: a console QR scanned from the "send it" step came
+  // openvti-client-bifold#139 gate: a console QR scanned from the "send it" step came
   // back to this screen, already open, and it went on showing that step.
   test('an invitation kept while the screen shows another step appears when it is announced', async () => {
     const { tree, records } = await renderInvited([personaRecord])

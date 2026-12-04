@@ -1,6 +1,6 @@
 # Working against the OpenVTC infrastructure
 
-We build Keyring's OpenVTC/TSP integration against the real upstream projects
+We build OpenVTI Client's OpenVTC/TSP integration against the real upstream projects
 (the VTA, the mediator client, the TSP wire layer). Those projects are **not**
 vendored into this repository — they are cloned into `external/`, which is
 gitignored, and **pinned to exact commits** so everyone inspects the same
@@ -22,10 +22,10 @@ commit:
 | `vta-browser-plugin` | `packages/tsp-js` — the TSP wire layer (published as `@openvtc/vti-tsp-js`); `packages/core` — the browser wallet's VTA client, our closest reference implementation |
 | `verifiable-trust-infrastructure` | `vta-service` — the VTA itself (Rust); design notes under `docs/` that are the best documentation of the protocol |
 | `verifiable-trust-infrastructure-hcp` | A separate clone of the same repository, pinned only to read `docs/05-design-notes/hcp.md` (the HCP V0 contract), which no tagged release carries yet; nothing builds from it, and the main pin above stays at what the Farm runs |
-| `vta-agent-memory-agent-connect` | Keyring's own fork of `vta-agent-memory`, branch `integration/agent-connect`, where the agent connect plugin work lands before it goes upstream; a separate clone from the upstream entry, which stays at the base the fork extends. Its entry names `branch`, which `sync-external.mjs` digests and advances on |
+| `vta-agent-memory-agent-connect` | OpenVTI Client's own fork of `vta-agent-memory`, branch `integration/agent-connect`, where the agent connect plugin work lands before it goes upstream; a separate clone from the upstream entry, which stays at the base the fork extends. Its entry names `branch`, which `sync-external.mjs` digests and advances on |
 | `vti-didcomm-js` | the mediator client (`@openvtc/vti-didcomm-js`) — authentication, pickup socket, TSP frame demux |
 | `vti-setup` | deployment recipes |
-| `vta-mobile-agent-ios` | the iOS reference agent — mobile flows, and the closest analogue to what Keyring will do |
+| `vta-mobile-agent-ios` | the iOS reference agent — mobile flows, and the closest analogue to what OpenVTI Client will do |
 
 Re-running is safe: it fetches and moves each clone back to its pin, and skips
 any clone with uncommitted changes rather than touching your work. `--status`
@@ -67,7 +67,7 @@ red tells you which layer upstream changed.
 
 **Moving the `verifiable-trust-infrastructure` pin moves `card-verify` in the
 same pull request.** It builds against the pinned clone with `--locked` in
-keyring-bifold's conformance check, and its exact pins (`dtg-credentials`,
+openvti-client-bifold's conformance check, and its exact pins (`dtg-credentials`,
 `affinidi-secrets-resolver`, `trust-tasks-rs`, `affinidi-data-integrity`) follow the pinned commit's own
 `Cargo.lock`. Update them, rebuild so `Cargo.lock` follows, and rerun the
 check's steps and `card-verify vectors` against bifold's committed vectors
@@ -142,7 +142,7 @@ pnm and openvtc read their secrets from the login Keychain. An ad hoc build (wha
 `cargo build` produces, for example `~/Documents/vti-main/target/debug/pnm`) gets a new
 code identity on every rebuild, so macOS asks "Always Allow" again for every item it
 opens. The harness therefore runs only builds signed with the one local
-"Keyring lab tools" identity, under identifier `org.keyring.lab.<tool>`. Their
+"OpenVTI Client lab tools" identity, under identifier `network.tessero.openvti.lab.<tool>`. Their
 designated requirement doesn't change across rebuilds, so an item granted once stays
 granted.
 

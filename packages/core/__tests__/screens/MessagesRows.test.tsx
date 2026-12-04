@@ -89,7 +89,7 @@ const connection = (
   })
 
 // Bob Backer's three exchanges, Ada, the mediator, a witness service and a connection still being made.
-const witness = connection('conn-witness', 'keyring-witness')
+const witness = connection('conn-witness', 'openvti-client-witness')
 witness.metadata.set('witnessConnection', { witnessDid: 'did:example:witness' })
 const records = [
   connection('conn-a', 'Bob Backer', { createdAt: new Date(Date.UTC(2026, 9, 15, 9)) }),
@@ -314,9 +314,9 @@ describe('rooms in Messages (R1)', () => {
   })
   // Newest first, around the people: Bob's latest two exchanges are 25 Oct, Ada and Bob's first 15 Oct.
   const threeRooms = () => [
-    roomRow('r-new', LAB, 'Keyring Lab', new Date(Date.UTC(2026, 9, 26))),
+    roomRow('r-new', LAB, 'OpenVTI Client Lab', new Date(Date.UTC(2026, 9, 26))),
     roomRow('r-mid', VTC, 'Test VTC', new Date(Date.UTC(2026, 9, 20))),
-    roomRow('r-empty', LAB, 'Keyring Lab'),
+    roomRow('r-empty', LAB, 'OpenVTI Client Lab'),
   ]
   const order = (tree: ReturnType<typeof render>) =>
     tree
@@ -350,7 +350,7 @@ describe('rooms in Messages (R1)', () => {
     const tree = list(false)
     fireEvent.press(chip(tree, 'People'))
     expect(order(tree)).toEqual(['person', 'person', 'person', 'person'])
-    // Communities A to Z: Keyring Lab, then Test VTC.
+    // Communities A to Z: OpenVTI Client Lab, then Test VTC.
     fireEvent.press(chip(tree, 'Community', 0))
     expect(order(tree)).toEqual(['room:r-new', 'room:r-empty'])
     expect(chip(tree, 'Community', 0).props.accessibilityState).toEqual({ selected: true })

@@ -54,8 +54,8 @@ const picked = (over: Partial<Record<string, unknown>> = {}) => ({
   ...over,
 })
 const pickMock = pick as jest.Mock
-const COPY = /^\/caches\/keyring-room-files\/[0-9a-f]{32}\/file$/
-const copyDir = /^\/caches\/keyring-room-files\/[0-9a-f]{32}$/
+const COPY = /^\/caches\/openvti-client-room-files\/[0-9a-f]{32}\/file$/
+const copyDir = /^\/caches\/openvti-client-room-files\/[0-9a-f]{32}$/
 const removedCopies = () => mockUnlink.mock.calls.filter(([path]) => copyDir.test(path))
 
 const show = () => {
@@ -220,7 +220,7 @@ describe('sending a file', () => {
     })
     expect(signal?.aborted).toBe(true)
     await waitFor(() => expect(tree.getByTestId(id('RoomPostNotSent'))).toHaveTextContent('Rooms.PostFileNotSent'))
-    expect(mockUnlink).toHaveBeenCalledWith('/caches/keyring-room-files')
+    expect(mockUnlink).toHaveBeenCalledWith('/caches/openvti-client-room-files')
   })
 
   test('locked with a file waiting in the composer: its chip goes, and the copy with the lock', async () => {
@@ -231,7 +231,7 @@ describe('sending a file', () => {
       DeviceEventEmitter.emit(WALLET_LOCKED_EVENT, 'test')
     })
     expect(tree.queryByTestId(id('RoomComposerFile'))).toBeNull()
-    expect(mockUnlink).toHaveBeenCalledWith('/caches/keyring-room-files')
+    expect(mockUnlink).toHaveBeenCalledWith('/caches/openvti-client-room-files')
   })
 
   test('leaving with a file waiting in the composer removes its copy', async () => {

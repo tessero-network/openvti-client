@@ -1,16 +1,16 @@
 # Rooms Chat — Plan
 
 **Status:** Accepted, building. Slice A and C are next; slice B stage 1 is in review as [bifold #925](https://github.com/berkmancenter/keyring-bifold/pull/925). D and E wait on upstream's stages (§6).
-**Scope:** A room's conversation in Keyring, on the shared record format in trust-tasks-tf [#1027](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1027): replies, reactions, withdrawn messages and edits, read and written by the same rules as every other client.
+**Scope:** A room's conversation in OpenVTI Client, on the shared record format in trust-tasks-tf [#1027](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1027): replies, reactions, withdrawn messages and edits, read and written by the same rules as every other client.
 **Companion:** [`rooms-chat-plan/2026-11-04-al.md`](./rooms-chat-plan/2026-11-04-al.md) — why this parent, why build before #1027 merges, and what each re-read of it changed.
 **Related plans:** [`rich-messaging-plan.md`](./rich-messaging-plan.md) is the one-to-one chat this reuses components from; it leaves group chat to the rooms work. [`openvtc-rooms-plan/rooms_group_messaging_subtask.md`](./openvtc-rooms-plan/rooms_group_messaging_subtask.md) is the wider group messaging architecture. Its §5.3–5.4 event body (`org.openvtc.msg/1`) gives way to #1027's record members for conversations; its files, membership and delivery sections stand. [`community-polls-plan.md`](./community-polls-plan.md) sits beside it.
-**Baseline:** #1027, merged as `565f8d32`. Its specs keep `status: draft`, and a later PR can still change them, so this plan calls their text "the draft". Keyring: bifold `main` `d1d84ee11`, testers on 277.10 at `0a54d7883`. VTI `main` `2afa34e0`, newest tag `vta-service-v0.74.0`. Spec citations are `rooms/_shared` 0.2, `rooms/records/put` 0.5, `rooms/records/list` 0.6, `rooms/keys/seal` 0.3, `rooms/keys/browse` 0.4 and `rooms/keys/read` 0.2, all as drafted in #1027.
+**Baseline:** #1027, merged as `565f8d32`. Its specs keep `status: draft`, and a later PR can still change them, so this plan calls their text "the draft". OpenVTI Client: bifold `main` `d1d84ee11`, testers on 277.10 at `0a54d7883`. VTI `main` `2afa34e0`, newest tag `vta-service-v0.74.0`. Spec citations are `rooms/_shared` 0.2, `rooms/records/put` 0.5, `rooms/records/list` 0.6, `rooms/keys/seal` 0.3, `rooms/keys/browse` 0.4 and `rooms/keys/read` 0.2, all as drafted in #1027.
 
 ---
 
 ## 1. Summary
 
-Keyring's rooms show every record as a post or a note, deciding only by its title. Under #1027 a room can hold reactions, replies and withdrawn messages, and a shipped Keyring would draw a reaction as a post holding an emoji. The plan fixes that first, then builds up:
+OpenVTI Client's rooms show every record as a post or a note, deciding only by its title. Under #1027 a room can hold reactions, replies and withdrawn messages, and a shipped OpenVTI Client would draw a reaction as a post holding an emoji. The plan fixes that first, then builds up:
 
 | Slice | What | Can start | Waits on |
 |---|---|---|---|
@@ -28,17 +28,17 @@ Keyring's rooms show every record as a post or a note, deciding only by its titl
 ## 2. Goals and non-goals
 
 **Goals**
-- G1. A reaction is never shown as a post, and a kind Keyring doesn't know is shown as a note, before any room can hold them.
+- G1. A reaction is never shown as a post, and a kind OpenVTI Client doesn't know is shown as a note, before any room can hold them.
 - G2. A room's conversation offers what our one-to-one chat offers: quoted replies, reaction chips, plain text, photos with captions.
 - G3. Every record already in a room reads exactly as it does today.
-- G4. Keyring writes the same records as the plugin and the member portal, so a thread is shared across clients.
+- G4. OpenVTI Client writes the same records as the plugin and the member portal, so a thread is shared across clients.
 - G5. Nothing here makes opening a room slower; slice D should make it faster.
 
 **Non-goals**
 - Read receipts, delivery receipts and typing. Our chat has none, and in a room they'd tell members who read what.
 - Tap-to-jump from a quote. Our chat doesn't have it; a later small addition if wanted, since a reply's `key` is all it needs.
 - A room-wide disappearing timer. `validUntil` and `rooms/records/retention/set` cover this differently, and "either person sets it" doesn't fit a room.
-- Merging notes into the conversation. The draft allows either, and Keyring keeps them apart (§7).
+- Merging notes into the conversation. The draft allows either, and OpenVTI Client keeps them apart (§7).
 - Delete for me in a room. A room lists the message again, so it would need its own local memory; the room's sheet leaves it out.
 
 ---
@@ -69,13 +69,13 @@ All at bifold `d1d84ee11`, under `packages/core/src/modules/rooms/`.
 
 ## 4. Slice A: reader-safe now
 
-**Goal.** Keyring reads the new members correctly while no room holds them, so the adoption clock starts early. It adds no UI beyond hiding what must not be shown.
+**Goal.** OpenVTI Client reads the new members correctly while no room holds them, so the adoption clock starts early. It adds no UI beyond hiding what must not be shown.
 
 **The rules it follows** (`SealedRecordBody`):
 - *Kind*: "a reader MUST present a record whose `kind` it does not know as a note, and MUST NOT refuse it for its `kind`."
 - *Reactions*: "A reader MUST NOT show a reaction as a note or a message". And it "MUST NOT show a reaction that lacks `inReplyTo` or whose value is longer than 64 code points or holds a line terminator; it refuses that record alone, never the room's others."
 - *Nothing answers a reaction*: a reader that finds a reaction as a target "MUST ignore the record naming it — show it nowhere, count it as no reaction".
-- *Untitled records*: "A reader that keeps a conversation apart from a library MAY treat a record with no `kind` and no `title` as a message". Keyring takes that MAY: every post it has ever written depends on it.
+- *Untitled records*: "A reader that keeps a conversation apart from a library MAY treat a record with no `kind` and no `title` as a message". OpenVTI Client takes that MAY: every post it has ever written depends on it.
 - *Withdrawing a message*: "A reader shows a current version of a message with an empty `body` and no `file` as withdrawn, or not at all".
 
 **What it does.**
@@ -99,19 +99,19 @@ All at bifold `d1d84ee11`, under `packages/core/src/modules/rooms/`.
 4. The note editor offers no Edit on a record carrying `kind`, `inReplyTo`, `writtenAt` or `editedAt`. It writes `{title, body}`, so an edit would drop them, and *What a new version keeps* says: "A new version MUST keep the `kind` of the version it rewrites, absent included". Slice E lifts this. A record with none of them edits as it does today.
 5. On the Messages row, a newest record that turns out to be a reaction shows the last thing that isn't, or nothing.
 
-6. `parseFileManifest` accepts `width`, `height` and `preview`, type-checked. Today it returns nothing for a manifest with any member it doesn't know (`real/wire.ts`, `FILE_MANIFEST_FIELDS`), so a shipped Keyring would drop the file from such a record. Nothing shows them until C.
+6. `parseFileManifest` accepts `width`, `height` and `preview`, type-checked. Today it returns nothing for a manifest with any member it doesn't know (`real/wire.ts`, `FILE_MANIFEST_FIELDS`), so a shipped OpenVTI Client would drop the file from such a record. Nothing shows them until C.
 
 **Stable enough to ship before #1027 is released:** the kind rules, the note default, `reaction` hidden, `inReplyTo`'s shape, the untitled MAY. These have held through every revision so far, and getting one wrong costs an OTA, with no record affected. The manifest fields are newer, but accepting them is what's needed whichever way they settle.
 
 **Left out of A, because it would change what's shown or needs more of the draft to settle:**
-- *Reading rule (1)*, "refuse an unknown member". Keyring ignores unknown members today. Refusing changes what's shown, so it belongs with B.
+- *Reading rule (1)*, "refuse an unknown member". OpenVTI Client ignores unknown members today. Refusing changes what's shown, so it belongs with B.
 - Ordering by `writtenAt` or `createdAt`, and the backdating line. Order stays as it is until slice D brings `createdAt`.
 - Showing anything new: chips, quotes, marks. Those are C.
 
 **A limit it accepts.** On sealed tiers a listing doesn't say what a record is, so a reaction still counts as unread until it's opened (`useRoomRows.ts:199`). Slice D narrows this. It costs nothing until rooms hold reactions.
 
 **Acceptance.**
-- A control: every record shape in rooms today (titled, untitled, retracted, a `keyring.chat/1` body from before 277.8, non-JSON, a file record) gives byte-identical `postOf` output and the same `isNote` answer before and after. Compared on real read order, with records as a real store gives them, not only mocks.
+- A control: every record shape in rooms today (titled, untitled, retracted, a `openvti-client.chat/1` body from before 277.8, non-JSON, a file record) gives byte-identical `postOf` output and the same `isNote` answer before and after. Compared on real read order, with records as a real store gives them, not only mocks.
 - Each row of the table above has a test, signed with the real fixture, and `isChatPost` is false for a reaction.
 - A titled `kind: message` on an open room appears in Notes and is never lost, through the real `leftOut` path.
 - Reactions over 64 code points, with a line terminator or with no target are refused alone, and the room's other records still show. These rules run on the body as written, not on `toInertText`'s output, which removes U+000B, U+000C and U+0085 and so would hide a line terminator.
@@ -165,7 +165,7 @@ The rule is `SealedRecordBody` *Reading*: a reader "MUST, before showing any mem
 
 **What it reads.** A quote needs its target, usually already on the page. A target beyond the page costs one read, within the read lane.
 
-**Holding earlier versions.** Several rules compare with a version the reader already holds. Keyring holds opened records only until a lock, so after a lock it reads as a first-time reader, and it relies on `createdBy` where D provides it. A store of earlier versions isn't planned; the draft says a first-time reader "has nothing to compare" and we accept that.
+**Holding earlier versions.** Several rules compare with a version the reader already holds. OpenVTI Client holds opened records only until a lock, so after a lock it reads as a first-time reader, and it relies on `createdBy` where D provides it. A store of earlier versions isn't planned; the draft says a first-time reader "has nothing to compare" and we accept that.
 
 *Acceptance:* each row has a test and a harness render at real text size (~18 px) in both platforms, with fixed data, and a mock approved first; French and Portuguese strings flagged for a human reader; each chip and line keeps the post's accessibility label; opening a room makes no new request for a page whose targets are on the page.
 *Tier:* expected `ota`.
@@ -201,20 +201,20 @@ The rule is `SealedRecordBody` *Reading*: a reader "MUST, before showing any mem
 
 **A tag isn't enough on its own.** Each member's VTA and each room owner's VTA has to run it, and for lab rooms the Farm has to offer it. Records already stored have no `createdAt`, `createdBy` or `bodyStoredAt`: #2451 runs no migration, so old rows read without them, which the draft's fallbacks cover.
 
-**The writer's rule is ours.** `seal` 0.3 doesn't check `recordMembers` (#2449: "Neither checks the room's recordMembers"), so Keyring has to apply it itself.
+**The writer's rule is ours.** `seal` 0.3 doesn't check `recordMembers` (#2449: "Neither checks the room's recordMembers"), so OpenVTI Client has to apply it itself.
 
 **How it's watched.** On each pass of the upstream check: `git tag --contains` for #2449's and #2451's merge commits, `git grep -l 'keys/browse/0.4'` in `external/verifiable-trust-infrastructure` at `origin/main`, and whichever version the Farm offers.
 
 **Steps.**
-1. Read the profile: `rooms/keys/profile/read` 0.1, once per room epoch: "A writer MAY rely on a profile it resolved within the room's current epoch". This also makes Keyring a profile reader, which rollout step 1 requires, so it ships with or soon after A, before any agent is ready.
+1. Read the profile: `rooms/keys/profile/read` 0.1, once per room epoch: "A writer MAY rely on a profile it resolved within the room's current epoch". This also makes OpenVTI Client a profile reader, which rollout step 1 requires, so it ships with or soon after A, before any agent is ready.
 2. Discover: `rooms/keys/seal/0.3` in the agent's served types.
 3. Gate per member, per room: "A writer MUST NOT write `kind`, `inReplyTo`, `writtenAt`, `editedAt`, `width`, `height` or `preview` into a room unless the room's current profile" lists that member. When a member isn't listed: send an untitled message as today, and the long-press sheet offers Copy and says "Replies and reactions aren't on in this room yet" (the mock's off state).
-4. Reactions: a new opaque key; changing one is a new version with the new value, "A new version of a reaction record with a different non-empty value changes that author's reaction"; withdrawing is an empty version. Keyring writes one emoji, one reaction per person, per message, and reuses chat's `ReactionBar` and `EmojiPickerSheet`.
+4. Reactions: a new opaque key; changing one is a new version with the new value, "A new version of a reaction record with a different non-empty value changes that author's reaction"; withdrawing is an empty version. OpenVTI Client writes one emoji, one reaction per person, per message, and reuses chat's `ReactionBar` and `EmojiPickerSheet`.
 5. Replies: `inReplyTo` with `key`; `version` too, so "changed since" can work. Long press offers Reply, through `MessageActions`.
 6. Withdraw and edit: an empty version for withdrawal; `editedAt` on edits, keeping `writtenAt`. Offered only on your own messages. The note editor keeps every member it read, so it no longer needs A's guard: a rewrite carries `kind`, and a reaction's `inReplyTo`, and goes through `seal` 0.3. Where the agent or the room's profile can't take them, Edit stays off.
 7. Every message carries `kind: message` and `writtenAt` where listed.
 
-*Acceptance:* editing another client's record keeps its `kind` and other members, byte for byte apart from `title`, `body`, `version` and `editedAt`; with a member unlisted, the wire body is byte-identical to today's; with it listed, the body validates against the released schema and a `pnm rooms get` of it verifies; a body with these members written under seal 0.2 is impossible by construction; a lost response on a reaction leaves one record; a live two-client check on a lab room, Keyring with the plugin, in both directions.
+*Acceptance:* editing another client's record keeps its `kind` and other members, byte for byte apart from `title`, `body`, `version` and `editedAt`; with a member unlisted, the wire body is byte-identical to today's; with it listed, the body validates against the released schema and a `pnm rooms get` of it verifies; a body with these members written under seal 0.2 is impossible by construction; a lost response on a reaction leaves one record; a live two-client check on a lab room, OpenVTI Client with the plugin, in both directions.
 *Tier:* expected `ota`, but signing content needs a maintainer's word regardless.
 *Blocked on:* the agent above, and an owner listing members for a room.
 
@@ -224,14 +224,14 @@ The rule is `SealedRecordBody` *Reading*: a reader "MUST, before showing any mem
 
 **Rollout order, from** *Turning them on*: "(1) the readers, including every reader of the room's profile ...; (2) the owner's key holder ...; (3) on the sealed tiers, the key holders that seal for the room's writers (`rooms/keys/seal/0.3`); (4) then the profile."
 
-| Step | What it means for Keyring | Who |
+| Step | What it means for OpenVTI Client | Who |
 |---|---|---|
 | 1 | Slice A and the profile read reach every tester. Older installs are the risk: "A reader that ignores the members it does not know shows a reaction as a post" | Us, by OTA; then a store build for anyone who doesn't take OTAs |
 | 2 | Each room owner's VTA runs the release in §6 | Community owners; the Farm for lab agents |
-| 3 | Each writer's VTA does too. Keyring checks discovery, so a member on an older agent keeps sending plain messages | Members, the Farm |
-| 4 | The owner or a curator lists the members. No room lists by default, and Keyring has no UI for this; `pnm` or the portal does it | Room owners |
+| 3 | Each writer's VTA does too. OpenVTI Client checks discovery, so a member on an older agent keeps sending plain messages | Members, the Farm |
+| 4 | The owner or a curator lists the members. No room lists by default, and OpenVTI Client has no UI for this; `pnm` or the portal does it | Room owners |
 
-So Keyring's job is step 1, early, and Keyring can't move step 4 by itself. **The first room to list members is a lab room.**
+So OpenVTI Client's job is step 1, early, and OpenVTI Client can't move step 4 by itself. **The first room to list members is a lab room.**
 
 **Decisions.**
 1. **What a record that can't be checked shows. Open, waiting on stage 1's report.** The draft shows a placeholder, which "shows none of the record", and doesn't tell a temporary failure apart: "it no longer resolves, or its method reports it deactivated". The alternative is its words marked "sender not confirmed". That departs from the draft and has two more costs. With no check the author can't be named, so the words appear with no name, and `kind` can't be trusted either, so a reaction could show as a message. Stage 2 is conditional on this.
@@ -249,7 +249,7 @@ So Keyring's job is step 1, early, and Keyring can't move step 4 by itself. **Th
 - **The line's time.** #923's line moves on an edit, because `updatedAt` does. With `createdAt` from D it stays put. Its "Note:" wording stays either way.
 - **"Message" wording.** #900's "a message is a message" matches `kind: message`; no change.
 - **Removed-note markers.** Today every retracted record shows as a note marker in Notes. Under *Tombstones* a retracted message belongs "where the message was", where a reader held it, and otherwise a tombstone has no kind. A retracted reaction or message would read as a removed note, so the marker's words become neutral, and a held message's marker moves to the chat. This belongs with C.
-- **Note text.** A note's body is markdown "rendered inert", and Keyring shows it as plain characters. That's allowed to stay for now.
+- **Note text.** A note's body is markdown "rendered inert", and OpenVTI Client shows it as plain characters. That's allowed to stay for now.
 
 ---
 
@@ -292,12 +292,12 @@ A DID document fetch was 2–6 KB and 0.4–1 s for three lab DIDs. Each read to
 4. **B stage 1** merges after review, reports, and decision 1 follows. Then stage 2, once D's fields exist.
 5. **D**, client code against fixtures whenever convenient; live when the agent exists.
 6. **E**, when the agent exists and a lab room lists members.
-7. **F**, when upstream answers. Today rooms poll, and names come from what Keyring already shows.
+7. **F**, when upstream answers. Today rooms poll, and names come from what OpenVTI Client already shows.
 
 ## Open upstream (slice F)
 
 **Decided, waiting on upstream; no build here.**
-- **New-record signal.** Nothing in the rooms family tells a member there are new records, and `notifications/notify` isn't a per-record signal. Defining one is upstream's call. Sealed kinds mean a reaction would wake a phone like a message would, so Keyring would still read before saying anything. Until then, rooms keep polling (`useRoomRows.ts`).
+- **New-record signal.** Nothing in the rooms family tells a member there are new records, and `notifications/notify` isn't a per-record signal. Defining one is upstream's call. Sealed kinds mean a reaction would wake a phone like a message would, so OpenVTI Client would still read before saying anything. Until then, rooms keep polling (`useRoomRows.ts`).
 - **Member names.** `_shared` 0.2 defines none. Quotes and chips on `private` rooms need this and B.
 
 *Acceptance:* each has an upstream reference recorded here, and a slice opened only when there's something to build on.

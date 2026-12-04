@@ -153,7 +153,7 @@ stored data gets the full check, preferably by a fresh reviewer.
 
 Each item is either present or explicitly marked "not applicable" with a reason.
 
-- [ ] **Baseline.** The commits the plan was measured at (Keyring, bifold, and any
+- [ ] **Baseline.** The commits the plan was measured at (OpenVTI Client, bifold, and any
       upstream pins), so "current state" can be re-checked.
 - [ ] **Scope and non-goals**, including what the plan does *not* claim.
 - [ ] **Current state**, with file paths and symbols at the baseline.
@@ -230,7 +230,7 @@ traps (`;` and `#` in sequence messages, unquoted brackets in labels).
 
 **Mockups are SVG files in `<plan-name>/mockups/`, drawn with the app's real
 theme and component shapes by `scripts/plans/mockup-kit`.** They exist so a
-person can review the flow and the words, and they should look like Keyring
+person can review the flow and the words, and they should look like OpenVTI Client
 while doing it, so a reviewer is not judging a wireframe that the real screen
 will contradict.
 
@@ -238,7 +238,7 @@ will contradict.
   the app renders (palette, Source Sans 3 sizes, spacing, the gradient header,
   `Button` tiers, `ContactCard`, `RelationshipLayers` rows, the bottom sheet,
   `InfoBox`, the tab bar and its labels), each with an anchor into the real
-  source (`app/src/keyring-theme/theme.ts`, `GradientHeaderBackground.tsx`, the
+  source (`app/src/openvti-client-theme/theme.ts`, `GradientHeaderBackground.tsx`, the
   bifold components and the English strings). Its test fails when
   the source no longer says what the token says. `kit.ts` draws screens from
   fragments named after the components they imitate (`header`, which includes
@@ -248,7 +248,7 @@ will contradict.
   legend are wrapped for the widest likely system font, and the kit refuses notes
   that would run into the legend or past the canvas.
 - **The app's chrome, or a declared reason.** What makes a screen read as
-  Keyring is its header title (centred, white, bold, on the gradient), a filled
+  OpenVTI Client is its header title (centred, white, bold, on the gradient), a filled
   primary button with its shadow for the main action, and the dark tab bar. Each
   mockup accounts for each of the three, and the SVG records how
   (`<!-- mockup-chrome: title=… tabBar=… primary=… -->`):
@@ -290,7 +290,7 @@ will contradict.
 - **Each SVG names what it uses**: a `<title>` naming the screen and the plan
   section, a `<desc>` and a visible legend listing the components and tokens,
   the theme, and a `mockup-kit tokens:` fingerprint comment.
-- **Theme.** Keyring has one theme, light (`app/src/theme.ts`); every mockup
+- **Theme.** OpenVTI Client has one theme, light (`app/src/theme.ts`); every mockup
   shows it and says so in its legend. If a dark theme is ever added, the kit
   gains a second token set and each plan states which theme its mockups show, or
   draws both for screens where the difference matters.
@@ -586,7 +586,7 @@ this applies").
   repository, at `packages/*`, since the one-codebase fold, so a step that
   changes them is one PR here, with no paired PR and no pin to bump.
 - **Hot fixes and quick fixes are exempt.** A hot fix, a quick fix or a small
-  ask from the Keyring feedback channel goes straight to its own PR against the
+  ask from the OpenVTI Client feedback channel goes straight to its own PR against the
   branch it fixes (`main`, or a `hotfix/*` branch), without a plan or a stack,
   ships over the air when `tier.mjs` allows, and needs only minimal tests with a
   control (see [`../DEVELOPMENT.md`](../DEVELOPMENT.md), "Hot fixes and quick

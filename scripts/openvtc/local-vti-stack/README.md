@@ -4,7 +4,7 @@ Six services, built from upstream, standing in for what a Farm would host:
 three VTAs (an applicant, a community host, a vetter), a VTC, an
 Affinidi-style mediator and a DID-hosting daemon. It exists because a Farm
 cannot run the vetting ceremony yet — see
-[`community_vetting_subtask.md`](../../../docs/plans/keyring-on-the-vta-farm/community_vetting_subtask.md)
+[`community_vetting_subtask.md`](../../../docs/plans/openvti-client-on-the-vta-farm/community_vetting_subtask.md)
 §2.2–2.3 — and because the phone's own transport has to be proven against
 something real before it is pointed at someone else's infrastructure.
 
@@ -172,7 +172,7 @@ and says so.
 ### Running the e2e against it
 
 `up.sh` writes `$STACK_DIR/e2e.env` and prints it: `PNM_HOME=$STACK_DIR/pnm-bob`,
-`VTI_SECURE_STORE=file`, `KEYRING_COMMUNITY_DID=<VTC DID>`. Load it before the
+`VTI_SECURE_STORE=file`, `OPENVTI_CLIENT_COMMUNITY_DID=<VTC DID>`. Load it before the
 runners: `set -a; . ~/vti-stack/e2e.env; set +a`. It is a separate file because
 the stack scripts `source` `stack.env`, and a `PNM_HOME` there would override the
 profile they pick. (`VTI_SECURE_STORE=file` is the Linux setting; harmless on macOS.)

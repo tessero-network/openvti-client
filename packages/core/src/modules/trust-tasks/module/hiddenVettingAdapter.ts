@@ -106,7 +106,7 @@ const seam: HiddenVettingSeam = {
     if ('refusal' in found) {
       const reason = found.refusal.ok ? 'cannotTell' : found.refusal.reason
       throw Object.assign(new Error(`cannot reach the agent: ${reason}`), {
-        code: `keyring/hidden-vetting/createApplication:${reason}`,
+        code: `openvti-client/hidden-vetting/createApplication:${reason}`,
       })
     }
     // One implementation, shared with `VtiApplicant.start`, so the application
@@ -116,7 +116,7 @@ const seam: HiddenVettingSeam = {
     const persona = await new GenericRecordsIdentityStore(agent).getPersona(communityDid)
     if (!persona) {
       throw Object.assign(new Error('no persona for this community'), {
-        code: 'keyring/hidden-vetting/createApplication:noPersona',
+        code: 'openvti-client/hidden-vetting/createApplication:noPersona',
       })
     }
     const stored = await beginHiddenApplication(agent, found.client, communityDid, criterion, persona.did)
@@ -146,7 +146,7 @@ const seam: HiddenVettingSeam = {
     const persona = await new GenericRecordsIdentityStore(agent).getPersona(record.communityDid)
     if (!persona) {
       throw Object.assign(new Error('no persona for this community'), {
-        code: 'keyring/hidden-vetting/requestVetting:noPersona',
+        code: 'openvti-client/hidden-vetting/requestVetting:noPersona',
       })
     }
     const applicant = new VtiApplicant(
@@ -178,7 +178,7 @@ const seam: HiddenVettingSeam = {
     if ('refusal' in found) {
       const reason = found.refusal.ok ? 'cannotTell' : found.refusal.reason
       throw Object.assign(new Error(`cannot reach the agent to prove: ${reason}`), {
-        code: `keyring/hidden-vetting/prove:${reason}`,
+        code: `openvti-client/hidden-vetting/prove:${reason}`,
       })
     }
     const answer = await hiddenSubmissionExtensions(agent, found.client, record.communityDid, challenge)

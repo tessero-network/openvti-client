@@ -7,7 +7,7 @@ import { useAgent } from '@bifold/react-hooks'
 import { ContainerProvider } from '../../src/container-api'
 import { MainContainer } from '../../src/container-impl'
 import Scan, { scanErrorOf } from '../../src/screens/Scan'
-import { KeyringLinkError, communityLinkReturn } from '../../src/modules/trust-tasks/module/vtiLinks'
+import { OpenVTIClientLinkError, communityLinkReturn } from '../../src/modules/trust-tasks/module/vtiLinks'
 import { StoreProvider, defaultState } from '../../src/contexts/store'
 import { BasicAppContext } from '../helpers/app'
 
@@ -176,15 +176,15 @@ describe('Scan Screen', () => {
 })
 
 /**
- * A Keyring link that cannot be used says why as the headline. The reason was
+ * An OpenVTI Client link that cannot be used says why as the headline. The reason was
  * wrapped twice on its way here and never reached a person — not even "This
  * link has expired".
  */
 describe('what the scanner shows for a failed code', () => {
-  it('a Keyring link that cannot be used: its reason, in words, as the headline', () => {
+  it('an OpenVTI Client link that cannot be used: its reason, in words, as the headline', () => {
     const error = scanErrorOf(
       'did:webvh:Q:host:x',
-      new KeyringLinkError("This is a mediator's code."),
+      new OpenVTIClientLinkError("This is a mediator's code."),
       'Scan.InvalidQrCode'
     )
     expect(error.message).toBe("This is a mediator's code.")

@@ -1,5 +1,5 @@
 {
-  "description": "The cred-spec #23 case: a cross-community edge whose halves legitimately declare different correlation scopes. Half 1 is issued by a member of a deliberately public community (kernel.example) under an attributed, registry-known identifier; half 2 is issued by a Keyring wallet user under a pairwise did:peer:2. Both halves are conformant; the edge is one edge.",
+  "description": "The cred-spec #23 case: a cross-community edge whose halves legitimately declare different correlation scopes. Half 1 is issued by a member of a deliberately public community (kernel.example) under an attributed, registry-known identifier; half 2 is issued by an OpenVTI Client wallet user under a pairwise did:peer:2. Both halves are conformant; the edge is one edge.",
   "declaredScopes": {
     "half1": "public",
     "half2": "pairwise"

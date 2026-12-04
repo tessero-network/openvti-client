@@ -2,7 +2,7 @@
   "_comment": [
     "Rung-local extension context for the #45 StatementCredential shape.",
     "Authored HERE, never merged into the shipped @bifold/vrc-contexts witnessed-exchange",
-    "context: that file is bundled into the Keyring app and hot-reloaded from source in dev,",
+    "context: that file is bundled into the OpenVTI Client app and hot-reloaded from source in dev,",
     "and a byte-level change there alters what the wallet signs. Same discipline ref-06p used",
     "for its locality terms.",
     "",

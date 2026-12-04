@@ -5,7 +5,7 @@
 //
 //   repro.mjs --report IN-257 --files packages/core/src/screens/PINEnter.tsx[,…] [--saw "…"] [--want "…"]
 //
-// The report's line is read from the local queue (QUEUE_FILE, default ~/.keyring-fleet/queue.md) when it is there;
+// The report's line is read from the local queue (QUEUE_FILE, default ~/.openvti-client-fleet/queue.md) when it is there;
 // it is printed for you only and never written into the repo. Prints; writes nothing.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -70,7 +70,7 @@ export function queueLine(id, text) {
   return text.split('\n').filter((l) => re.test(l)).pop() || '';
 }
 
-const QUEUE = () => { try { return fs.readFileSync(process.env.QUEUE_FILE || path.join(os.homedir(), '.keyring-fleet/queue.md'), 'utf8'); } catch { return ''; } };
+const QUEUE = () => { try { return fs.readFileSync(process.env.QUEUE_FILE || path.join(os.homedir(), '.openvti-client-fleet/queue.md'), 'utf8'); } catch { return ''; } };
 const usesRows = (driver, read) => { try { return /createRows\s*\(/.test(read(driver)); } catch { return false; } };
 
 /**

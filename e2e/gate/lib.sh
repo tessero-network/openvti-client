@@ -6,12 +6,12 @@ unset PNM_HOME
 GATE_SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$GATE_SRC/../.." && pwd)
 E2E=$REPO/e2e
-GATE_HOME=${GATE_HOME:-$HOME/.keyring-fleet/gate}
+GATE_HOME=${GATE_HOME:-$HOME/.openvti-client-fleet/gate}
 GATE_ENV=${GATE_ENV:-$GATE_HOME/env/farm.env}
 EMU_SH=$REPO/scripts/emu.sh
 VTC_ADMIN=$REPO/tsp-reference/ref-20-local-vetting/vtc-admin.mjs
 BID=asml.bkc.harvard.wallet
-GH_REPO=berkmancenter/keyring-wallet
+GH_REPO=tessero-network/openvti-client
 
 # GATE_TARGET=ci: a leg run by .github/workflows/gate-ci.yml on a GitHub-hosted runner, one leg per job. The runner
 # brings its own Android SDK and the emulator (the workflow's emulator step), pnm is the CI build (pnm-linux.yml) with
@@ -26,10 +26,10 @@ ios_log_save() {
   local when=(--last "$3")
   [[ $3 =~ ^[0-9]{9,}$ ]] && when=(--start "$(date -r "$3" '+%Y-%m-%d %H:%M:%S')")
   xcrun simctl spawn "$1" log show "${when[@]}" --style compact --info --debug \
-    --predicate 'process == "KeyRing" OR subsystem == "com.facebook.react.log"' > "$2" 2>&1
+    --predicate 'process == "OpenVTIClient" OR subsystem == "com.facebook.react.log"' > "$2" 2>&1
 }
 # The app's lines in a saved log: not the header `log show` prints, nor its own complaints.
-ios_log_app_lines() { local n; n=$(grep -cE ' KeyRing\[|com\.facebook\.react\.log' "$1" 2>/dev/null); echo "${n:-0}"; }
+ios_log_app_lines() { local n; n=$(grep -cE ' OpenVTIClient\[|com\.facebook\.react\.log' "$1" 2>/dev/null); echo "${n:-0}"; }
 # galarm <seconds> <command…>: the command in its own process group, the whole group killed past <seconds>. A plain
 # `perl -e 'alarm N; exec @ARGV'` killed only the driver: its Appium (and anything else it started) lived on, and on
 # 1013-1753 an orphaned Appium on :4762 broke the next leg.
@@ -125,14 +125,14 @@ gate_env() {
 # Turns. Two machines on the same runners (the MacBook and the Mac mini on the farm3 runners and community C) must
 # never gate at once: each run's gate_sweep and keys_since would clean the other's state. GATE_TURN_HOST names the
 # machine holding the turn lock: "local" on that machine, its ssh alias on the other (the MacBook: mini). Unset, no
-# turn is taken: a machine on runners of its own (the mini's lane-mini.env, keyring-runner-mini1). The turn host
+# turn is taken: a machine on runners of its own (the mini's lane-mini.env, openvti-client-runner-mini1). The turn host
 # unreachable is a refusal, not a pass: another machine may be gating. An owner that is gone is taken over; an owner on
 # a machine this one cannot see is treated as live, and the refusal names the lock to remove by hand.
 turn_sh() {
   if [ "$GATE_TURN_HOST" = local ]; then bash -c "$1"
   else ${GATE_TURN_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=15} "$GATE_TURN_HOST" "$1"; fi
 }
-turn_dir() { printf '%s' "${GATE_TURN_DIR:-\$HOME/.keyring-fleet/gate/turn.lock.d}"; }
+turn_dir() { printf '%s' "${GATE_TURN_DIR:-\$HOME/.openvti-client-fleet/gate/turn.lock.d}"; }
 turn_owner_live() {
   local oh=$1 op=$2
   [ "$op" != "?" ] || return 0
@@ -286,9 +286,9 @@ dispatch_build() {
       on) grep -q -- '-push-on$' <<<"$names" && { echo "$id"; return; } ;;
       off) grep -q -- '-push-on$' <<<"$names" && continue
            grep -q -- '-real-clocks$' <<<"$names" && continue
-           grep -q '^keyring-ios-sim-' <<<"$names" && grep -q '^keyring-android-' <<<"$names" && { echo "$id"; return; } ;;
+           grep -q '^openvti-client-ios-sim-' <<<"$names" && grep -q '^openvti-client-android-' <<<"$names" && { echo "$id"; return; } ;;
       real) grep -q -- '-push-on' <<<"$names" && continue
-            grep -q -- '^keyring-android-.*-real-clocks$' <<<"$names" && { echo "$id"; return; } ;;
+            grep -q -- '^openvti-client-android-.*-real-clocks$' <<<"$names" && { echo "$id"; return; } ;;
     esac
   done
 }
@@ -313,7 +313,7 @@ build_runs() {
 # Download a run's artifacts into $2 once: a folder that already holds them is kept as it is.
 fetch_run() {
   local run=$1 dir=$2 try
-  if ! ls "$dir"/keyring-* >/dev/null 2>&1; then
+  if ! ls "$dir"/openvti-client-* >/dev/null 2>&1; then
     mkdir -p "$dir"
     # Five tries a minute apart: the 239 auto-start lost its gate to two "check your internet connection" failures.
     for try in 1 2 3 4 5; do
@@ -323,8 +323,8 @@ fetch_run() {
   fi
   # The simulator app is unzipped whoever filled the directory: a build downloaded by another script (the Mac mini's
   # first gate, 10-21) was left zipped, so the gate had no app and no manifest (wallet= and bifold= empty).
-  local z; for z in "$dir"/keyring-ios-sim-*/keyring-sim.zip; do [ -f "$z" ] && (cd "$(dirname "$z")" && [ -d KeyRing.app ] || unzip -q -o keyring-sim.zip); done
-  ls "$dir"/keyring-* >/dev/null 2>&1
+  local z; for z in "$dir"/openvti-client-ios-sim-*/openvti-client-sim.zip; do [ -f "$z" ] && (cd "$(dirname "$z")" && [ -d OpenVTIClient.app ] || unzip -q -o openvti-client-sim.zip); done
+  ls "$dir"/openvti-client-* >/dev/null 2>&1
 }
 
 # Resolve, download and export one candidate: CAND_WALLET, CAND_BIFOLD, CAND_APP (iOS sim), APK_OFF, APK_ON.
@@ -358,10 +358,10 @@ use_build() {
     PUSH_ON_NOTE="$on of ${GATE_PUSH_ON_SHA:0:8} (no app change since ${sha:0:8})"
     say "push-on build $PUSH_ON_NOTE"
   fi
-  CAND_APP=$(ls -d "$dir"/off/keyring-ios-sim-*/KeyRing.app 2>/dev/null | head -1)
-  APK_OFF=$(ls "$dir"/off/keyring-android-*/*.apk 2>/dev/null | head -1)
-  APK_ON=$(ls "$dir"/on/keyring-android-*/*.apk 2>/dev/null | head -1)
-  APK_REAL=; [ -z "$real" ] || APK_REAL=$(ls "$dir/real-${GATE_REAL_SHA:0:8}"/keyring-android-*/*.apk 2>/dev/null | head -1)
+  CAND_APP=$(ls -d "$dir"/off/openvti-client-ios-sim-*/OpenVTIClient.app 2>/dev/null | head -1)
+  APK_OFF=$(ls "$dir"/off/openvti-client-android-*/*.apk 2>/dev/null | head -1)
+  APK_ON=$(ls "$dir"/on/openvti-client-android-*/*.apk 2>/dev/null | head -1)
+  APK_REAL=; [ -z "$real" ] || APK_REAL=$(ls "$dir/real-${GATE_REAL_SHA:0:8}"/openvti-client-android-*/*.apk 2>/dev/null | head -1)
   REAL_NOTE=; [ -z "$APK_REAL" ] || REAL_NOTE="$real of ${GATE_REAL_SHA:0:8}"
   # The build's own record of what it is: the iOS app's manifest, else the APK's (both carry wallet= and bifold=).
   local m got=none want
@@ -456,7 +456,7 @@ avd_writable() {
     echo no | "$am" create avd -n "$name" -k "system-images;android-33;google_apis;arm64-v8a" -d pixel_6 >/dev/null 2>&1 || { echo "avd_writable: create $name failed"; return 1; }
     echo "avd_writable: created $name"
   fi
-  [ -f "$dir/keyring-verity-off" ] && return 0
+  [ -f "$dir/openvti-client-verity-off" ] && return 0
   local s=emulator-$port
   AVD=$name EMU_EXTRA=-writable-system emu_start "$port" || return 1
   adb -s "$s" root >/dev/null 2>&1; sleep 3; adb_wait "$s" || return 1
@@ -465,7 +465,7 @@ avd_writable() {
   adb -s "$s" root >/dev/null 2>&1; sleep 3; adb_wait "$s" || return 1
   adb -s "$s" remount 2>&1 | tail -1
   emu_stop
-  touch "$dir/keyring-verity-off"; echo "avd_writable: $name ready (verity off)"
+  touch "$dir/openvti-client-verity-off"; echo "avd_writable: $name ready (verity off)"
 }
 # adb_wait <serial> [seconds]: `adb wait-for-device` with a deadline (default 120 s), through galarm. A bare wait has
 # none: on 11-09 emulator-5572 died mid-lostreq and its wait held the whole nightly 4 h 15 min (08:20Z-12:36Z). It
@@ -565,7 +565,7 @@ for n,ms in (j.get('approverSets') or {}).items():
 
 # ---- runner cleanup: what a leg made on a runner since it started ----
 
-# Delete the phone grants (label keyring-admin, or keyring-phone from the enrolment page) made on $1 since $2, retrying a busy or rate-limited runner.
+# Delete the phone grants (label openvti-client-admin, or openvti-client-phone from the enrolment page) made on $1 since $2, retrying a busy or rate-limited runner.
 # A grant made before the leg began (a seated vetter's, a person's) is never touched.
 # Whether CI's pinned pnm (pnm-linux.yml) still matches the Farm's vta-service version: one line for the run's meta,
 # and a loud line on the terminal when it has drifted (farm-drift.mjs).
@@ -593,7 +593,7 @@ keys_since_run() {
   # t0 is compared as a string with each entry's ISO createdAt: anything else (epoch seconds, empty) sorts below
   # every date and would take every phone key on the runner (a seated vetter's, on 237's gate).
   [[ $t0 =~ ^20[0-9][0-9]-[01][0-9]-[0-3][0-9]T ]] || { echo "  $slug keys: NOT cleaned, start time \"$t0\" is not an ISO stamp"; return 1; }
-  # Side by side, every leg's phone grant looks alike (the runner's admin made it, label keyring-admin or keyring-phone): one
+  # Side by side, every leg's phone grant looks alike (the runner's admin made it, label openvti-client-admin or openvti-client-phone): one
   # leg's cleanup would take another's live key. gate.sh then cleans each runner once, after both platforms.
   if [ "${GATE_DEFER_KEYS:-}" = 1 ]; then echo "  $slug keys: deferred to the run's end"; echo "$slug" >> "$RUN_DIR/defer-keys"; return; fi
   # pnm's own lines come first in its output (its wrapper merges stderr), some in colour: an ANSI escape's "[" was taken
@@ -616,8 +616,8 @@ for n,l in enumerate(lines):
     acl=None
 if acl is None: sys.exit(1)
 new=[e for e in acl if str(e.get('createdAt',''))>='$t0']
-mine={e['subject'] for e in new if e.get('label') in ('keyring-admin','keyring-phone')}
-# The phone's grant and the key it rotates onto are both labelled keyring-admin (the runner's admin creates them). As a
+mine={e['subject'] for e in new if e.get('label') in ('openvti-client-admin','openvti-client-phone')}
+# The phone's grant and the key it rotates onto are both labelled openvti-client-admin (the runner's admin creates them). As a
 # defence, a key created during the leg by one of these is this leg's too: follow createdBy within the leg's keys.
 grew=True
 while grew:

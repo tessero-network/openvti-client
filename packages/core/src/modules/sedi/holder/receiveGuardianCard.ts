@@ -1,6 +1,6 @@
 /**
  * A Guardian card from a state office, received by its link (a QR the guardian scans, or the pickup page's "Open in
- * Keyring"), checked, and kept as the card this phone sends after a yes. In this order, and refused at the first that
+ * OpenVTI Client"), checked, and kept as the card this phone sends after a yes. In this order, and refused at the first that
  * fails, with its own reason:
  *
  * 1. the switches (trusted approvers and state-verified approvers; each folds in the SEDI/KERI kill) and K1's root:
@@ -40,7 +40,7 @@ import type { RootKelResolver } from '../webs'
 import type { WebsFetch } from '../webs/resolve'
 
 /** The type tag of a card file a state office publishes. */
-export const GUARDIAN_CARD_TYPE = 'keyring.sedi.guardian-card/0.1'
+export const GUARDIAN_CARD_TYPE = 'openvti-client.sedi.guardian-card/0.1'
 
 const TIMEOUT_MS = 10_000
 

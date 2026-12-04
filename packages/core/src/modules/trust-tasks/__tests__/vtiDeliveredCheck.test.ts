@@ -90,17 +90,17 @@ describe('the words a person reads', () => {
   const t = i18n.t.bind(i18n)
 
   it('names the community by its published name, never by its DID', () => {
-    communityTarget.publishedName(COMMUNITY, 'Keyring Test Community')
+    communityTarget.publishedName(COMMUNITY, 'OpenVTI Client Test Community')
     const words = refusedCardWords('proof', COMMUNITY, t)
     expect(words).toBe(
-      "A card from Keyring Test Community didn't check out, so Keyring didn't keep it. Ask the community to send it again."
+      "A card from OpenVTI Client Test Community didn't check out, so OpenVTI Client didn't keep it. Ask the community to send it again."
     )
     expect(words).not.toMatch(/did:|vtc\.example/)
   })
 
   it('names an unnamed community mid-sentence, as its handle is written, never capitalised', () => {
     expect(refusedCardWords('revoked', COMMUNITY, t)).toBe(
-      "A card from keyring-test-vtc was withdrawn, so Keyring didn't keep it."
+      "A card from keyring-test-vtc was withdrawn, so OpenVTI Client didn't keep it."
     )
   })
 })

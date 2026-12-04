@@ -43,7 +43,7 @@ attestation objects** captured from an actual iOS device running the
 author's own test app (`io.uebelacker.AppAttestExample`, team
 `V8H6LQ9448`) — not synthetic data, and not something this rung generated.
 That App ID is baked into the leaf certificate's RP-ID-hash extension by the
-device that made it; it cannot be swapped for Keyring's own App ID without a
+device that made it; it cannot be swapped for OpenVTI Client's own App ID without a
 new capture, which needs a real device this environment doesn't have.
 
 **Due diligence on the root, done as a runnable check, not asserted:** act 0
@@ -65,7 +65,7 @@ itself the confirmation that its hardcoded root is the same certificate.
   attestation object itself, the challenge (breaks the nonce
   reconstruction — the exact mechanism that binds the attestation to a
   specific action), the keyId, and the App ID.
-- **The Keyring-specific wiring is real, even though the round trip isn't.**
+- **The OpenVTI Client-specific wiring is real, even though the round trip isn't.**
   `bindingFor()` — identical to `ref-06p`'s §5.3 binding — produces the
   exact bytes that would be passed as App Attest's `challenge` (which the
   library SHA-256s itself into `clientDataHash`; see
@@ -74,7 +74,7 @@ itself the confirmation that its hardcoded root is the same certificate.
   own binding as the `challenge` against the *real* fixture correctly
   fails — proof `verifyAttestation()` is actually reading the bytes, not
   rubber-stamping shape. What it does NOT do is show a real device
-  attesting to *our* binding — that needs Keyring's own app, on real
+  attesting to *our* binding — that needs OpenVTI Client's own app, on real
   hardware, calling `attestKey()`. This rung proves the wiring is correct;
   it does not (cannot, without that device) prove the round trip.
 - **The `absent` path completes, with the state recorded, never inferred.**
@@ -86,7 +86,7 @@ itself the confirmation that its hardcoded root is the same certificate.
 
 ## What it does NOT prove
 
-- **No real round trip with Keyring's own binding.** As above — the real
+- **No real round trip with OpenVTI Client's own binding.** As above — the real
   fixture proves the mechanism; it was never signed over data this rung
   produced.
 - **No real Play Integrity verification.** Shape-only here; genuinely

@@ -114,7 +114,7 @@ const record = (connectionId: string, at: string) => ({
   metadata: { get: () => undefined },
 })
 
-/** A received keyring/chat message, as the chat repository stores it. */
+/** A received openvti-client/chat message, as the chat repository stores it. */
 const chatMessage = (connectionId: string, at: string) => ({
   type: 'ChatEventRecord',
   connectionId,
@@ -389,9 +389,9 @@ describe("a tap for a Confirm it's you request", () => {
   })
 })
 
-/** K↔K chat: a tap for a keyring/chat message must open its chat, as a BasicMessage's does. */
-describe('a tap for a keyring/chat message', () => {
-  it('a keyring/chat message waiting: its chat opens', async () => {
+/** K↔K chat: a tap for a openvti-client/chat message must open its chat, as a BasicMessage's does. */
+describe('a tap for a openvti-client/chat message', () => {
+  it('a openvti-client/chat message waiting: its chat opens', async () => {
     const tree = render(<App />)
     const agent = agentWith([], [], undefined, [], { waiting: [chatMessage('cal', '2026-10-20T10:05:00Z')] })
     expect(await settle(tap(agent))).toBe('chat')
@@ -408,7 +408,7 @@ describe('a tap for a keyring/chat message', () => {
     expect(await tree.findByTestId('Chat_cal')).toBeTruthy()
   })
 
-  it('a BasicMessage waiting, with none of keyring/chat: its chat still opens', async () => {
+  it('a BasicMessage waiting, with none of openvti-client/chat: its chat still opens', async () => {
     const tree = render(<App />)
     const agent = agentWith([], [record('bob', '2026-10-20T10:05:00Z')], undefined, [], {
       stored: [],
@@ -417,7 +417,7 @@ describe('a tap for a keyring/chat message', () => {
     expect(await tree.findByTestId('Chat_bob')).toBeTruthy()
   })
 
-  it('both kinds unread: the newest wins, a keyring/chat message over an older BasicMessage', async () => {
+  it('both kinds unread: the newest wins, a openvti-client/chat message over an older BasicMessage', async () => {
     const tree = render(<App />)
     const agent = agentWith([record('ada', '2026-10-20T10:00:00Z')], [], undefined, [], {
       waiting: [chatMessage('cal', '2026-10-20T10:05:00Z')],
@@ -427,7 +427,7 @@ describe('a tap for a keyring/chat message', () => {
     expect(tree.queryByTestId('Chat_ada')).toBeNull()
   })
 
-  it('both kinds unread: the newest wins, a BasicMessage over an older keyring/chat message', async () => {
+  it('both kinds unread: the newest wins, a BasicMessage over an older openvti-client/chat message', async () => {
     const tree = render(<App />)
     const agent = agentWith([], [record('bob', '2026-10-20T10:09:00Z')], undefined, [], {
       stored: [chatMessage('cal', '2026-10-20T10:05:00Z')],

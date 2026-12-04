@@ -1,5 +1,5 @@
 /**
- * The in-app toast for a received keyring/chat message, run end to end on one event bus: the real inbound handler
+ * The in-app toast for a received openvti-client/chat message, run end to end on one event bus: the real inbound handler
  * stores the event through the real ChatEventRepository (which emits on the bus as Credo's Repository does), with
  * the real InAppMessageNotifier mounted and listening. A chat message's text shows only when it is certain not to
  * disappear (rich-messaging-plan.md §4.6); otherwise the toast says only "New message".

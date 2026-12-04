@@ -9,7 +9,7 @@ import PassIcon from '../assets/img/onboarding-pass.svg'
 import NetworkIcon from '../assets/img/onboarding-network.svg'
 import AccessControlIcon from '../assets/img/onboarding-access-control.svg'
 
-const KEYRING_PROJECT_URL = 'https://www.appliedtechnologylab.org/projects#keyring'
+const OPENVTI_CLIENT_PROJECT_URL = 'https://www.appliedtechnologylab.org/projects#keyring'
 
 const ICON_SIZE = 88
 /**
@@ -82,7 +82,7 @@ const CreatePage = (
 const WelcomePage = (theme: ITheme['OnboardingTheme'], iconStrokeProps?: Record<string, any>) => {
   const { t } = useTranslation()
   const onPressProjectLink = () => {
-    Linking.openURL(KEYRING_PROJECT_URL)
+    Linking.openURL(OPENVTI_CLIENT_PROJECT_URL)
   }
 
   return CreatePage(

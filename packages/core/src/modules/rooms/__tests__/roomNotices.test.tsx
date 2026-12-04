@@ -54,7 +54,7 @@ const offer = (room: string): RoomOffer => ({
   roomId: room,
   roomName: room as RoomOffer['roomName'],
   communityDid: LAB,
-  communityName: 'Keyring Lab' as RoomOffer['communityName'],
+  communityName: 'OpenVTI Client Lab' as RoomOffer['communityName'],
   tier: 'open',
   verbs: ['read', 'write'],
 })
@@ -430,7 +430,7 @@ describe('the words', () => {
     for (const words of said) {
       expect(words).not.toMatch(/\{\{|Rooms\./)
     }
-    expect(one.text1).toContain('Keyring Lab')
+    expect(one.text1).toContain('OpenVTI Client Lab')
     expect(many.text1).toContain('2')
     expect(said[4]).toContain('Planning')
     expect(said[5]).toContain('Planning')

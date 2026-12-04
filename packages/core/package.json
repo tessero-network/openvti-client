@@ -13,10 +13,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/berkmancenter/keyring-bifold.git",
+    "url": "git+https://github.com/tessero-network/openvti-client.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/berkmancenter/keyring-bifold/",
+  "homepage": "https://github.com/tessero-network/openvti-client/",
   "bin": {
     "bifold": "bin/bifold"
   },

@@ -11,7 +11,7 @@
           },
           {
             "/": "/i/*",
-            "comment": "Short invitation links (deploy/keyring-links)"
+            "comment": "Short invitation links (deploy/openvti-client-links)"
           }
         ]
       }

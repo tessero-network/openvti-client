@@ -21,7 +21,12 @@ import { BasicAppContext } from '../../../../__tests__/helpers/app'
 import { Screens } from '../../../types/navigators'
 import { testIdWithKey } from '../../../utils/testable'
 import { vtaAgent } from '../module/vtaAgent'
-import { APPROVALS_LINK, myAgentLinkParams, routeKeyringAgentLink, type MyAgentDestination } from '../module/vtiLinks'
+import {
+  APPROVALS_LINK,
+  myAgentLinkParams,
+  routeOpenVTIClientAgentLink,
+  type MyAgentDestination,
+} from '../module/vtiLinks'
 import { QUIET_MS } from '../screens/requestsView'
 import VtaRequests from '../screens/VtaRequests'
 
@@ -90,7 +95,7 @@ const tabOf = (root: any): string => {
 }
 /** A link's navigation, as TabStack.tsx does it. */
 const openLink = (navRef: React.RefObject<any>) =>
-  routeKeyringAgentLink(APPROVALS_LINK, {} as never, (destination: MyAgentDestination) =>
+  routeOpenVTIClientAgentLink(APPROVALS_LINK, {} as never, (destination: MyAgentDestination) =>
     navRef.current.navigate('TabStack', { screen: 'MyAgent', params: myAgentLinkParams(destination) })
   )
 

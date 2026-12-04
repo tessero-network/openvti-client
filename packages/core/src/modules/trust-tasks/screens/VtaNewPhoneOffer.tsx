@@ -25,13 +25,13 @@ import { NewPhoneOffer } from './NewPhoneOffer'
 import { deviceErrorWords } from './VtaDevices'
 
 /**
- * What the offer lists: this phone and the phones that registered as Keyring
+ * What the offer lists: this phone and the phones that registered as OpenVTI Client
  * (openvtc offers from its device registry too). Admins that never registered
  * (a computer, the browser plugin, a harness key) stay on My devices; an old
- * Keyring phone registers itself once it updates, and is offered from then on.
+ * OpenVTI Client phone registers itself once it updates, and is offered from then on.
  */
 const offered = (devices: AgentDevice[]): AgentDevice[] =>
-  devices.filter((d) => d.isThisPhone || (d.source === 'registered' && d.kind === 'keyring'))
+  devices.filter((d) => d.isThisPhone || (d.source === 'registered' && d.kind === 'openvti-client'))
 
 const VtaNewPhoneOffer: React.FC = () => {
   const { t } = useTranslation()

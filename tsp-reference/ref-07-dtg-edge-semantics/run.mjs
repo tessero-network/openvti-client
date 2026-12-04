@@ -1,5 +1,5 @@
 // ref-07-dtg-edge-semantics — three checks against the DTG credential spec's
-// edge-verifiability semantics, run over Keyring-shaped fixtures.
+// edge-verifiability semantics, run over OpenVTI Client-shaped fixtures.
 //
 // Sources (pinned clone, external/dtgwg-cred-spec @ fc2276b, 2026-08-17):
 //   [G]  spec/terms-definitions/verifiable_relationship_credential.md  (glossary conditions a–d)
@@ -13,7 +13,7 @@
 // Crypto: the synthetic fixtures carry REAL eddsa-jcs-2022 Ed25519 proofs
 // (sign-fixtures.mjs) and Check 0 verifies every one here. The captured
 // fixture's Ed25519Signature2018 proofs were minted AND verified by Credo —
-// Keyring's real verifier — at capture time (see its captureMeta); this rung
+// OpenVTI Client's real verifier — at capture time (see its captureMeta); this rung
 // does not re-verify those (JSON-LD canonicalization belongs to that stack).
 
 import { readFileSync } from 'node:fs'
@@ -137,7 +137,7 @@ console.log('\nCHECK 0 — signature verification over the fixtures')
   const receipt = edgeCaptured.captureMeta.verifiedAtCapture
   report(
     receipt.half1.isValid === true && receipt.half2.isValid === true,
-    'captured edge: both halves verified by Credo (Keyring’s verifier) at capture',
+    'captured edge: both halves verified by Credo (OpenVTI Client’s verifier) at capture',
     `${edgeCaptured.captureMeta.tool}`
   )
 }
@@ -146,7 +146,7 @@ console.log('\nCHECK 0 — signature verification over the fixtures')
 // CHECK A — the contradiction (cred-spec #21, decisions D1–D4).
 // Same fixture, two verifiers built from the same document, opposite answers.
 // ---------------------------------------------------------------------------
-console.log('\nCHECK A — glossary vs body over the SAME Keyring-shaped edge (#21)')
+console.log('\nCHECK A — glossary vs body over the SAME OpenVTI Client-shaped edge (#21)')
 {
   const body = bodyVerifier(edgePairwise)
   const gloss = glossaryVerifier(edgePairwise, 'vtn:demo', { strict: false })
@@ -159,12 +159,12 @@ console.log('\nCHECK A — glossary vs body over the SAME Keyring-shaped edge (#
   )
 
   // The same contradiction over the CAPTURED edge — actual output of the real
-  // Credo exchange (Keyring's code path), not a hand-written fixture.
+  // Credo exchange (OpenVTI Client's code path), not a hand-written fixture.
   const bodyCaptured = bodyVerifier(edgeCaptured)
   const glossCaptured = glossaryVerifier(edgeCaptured, 'vtn:demo', { strict: false })
   report(
     bodyCaptured.verifiableEdge && !glossCaptured.verifiableEdge,
-    'REAL captured Keyring edge: body accepts, glossary rejects',
+    'REAL captured OpenVTI Client edge: body accepts, glossary rejects',
     'the wallet’s actual output is a non-edge under the glossary'
   )
 
@@ -361,7 +361,7 @@ console.log('\nCHECK D — the witnessed edge, and our own VWC audited (#1065/#1
   report(
     sample.taskContext === undefined,
     'PARITY DRIFT: the vrc-reference (legacy demo) VWC carries no taskContext',
-    'the witness-server trust-tasks path ALREADY implements it — taskContext = session document id + taskDigestMultibase (WitnessTaskSessions.ts:260) — so this is drift between our two implementations, not a Keyring-wide #1065-style gap'
+    'the witness-server trust-tasks path ALREADY implements it — taskContext = session document id + taskDigestMultibase (WitnessTaskSessions.ts:260) — so this is drift between our two implementations, not an OpenVTI Client-wide #1065-style gap'
   )
   report(
     sample.witnessContext !== undefined,
@@ -382,7 +382,7 @@ console.log('\nCHECK D — the witnessed edge, and our own VWC audited (#1065/#1
 //    correlatable than `public`."                        (body.md:797)
 //
 // cred-spec #22 proposes FOUR values (pairwise / community / linked / public).
-// A Keyring witnessed exchange carries a VRC (cred-spec vocabulary) inside
+// An OpenVTI Client witnessed exchange carries a VRC (cred-spec vocabulary) inside
 // Trust Task documents (framework vocabulary) — the same identifier described
 // twice, in one flow, by two specs. This check maps one onto the other.
 // ---------------------------------------------------------------------------
@@ -437,7 +437,7 @@ if (failures) {
   console.error(`${failures} check(s) failed — the rung's claims did not reproduce.`)
   process.exit(1)
 }
-console.log('All checks passed: #21 contradiction reproduced from real Keyring credentials;')
+console.log('All checks passed: #21 contradiction reproduced from real OpenVTI Client credentials;')
 console.log('#22 declared-scope model yields one deterministic rule set over the same fixtures;')
 console.log('#23/#22-opening edges unnameable under four types, nameable under declared scope;')
 console.log('Check D: our own witnessed artifacts audited — digest binding recomputes, and three')

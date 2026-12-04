@@ -33,8 +33,8 @@
  *   JOURNEY=1, the QR tab's scanner hint and My QR code titles (lib/gateChecks.js).
  * E2E_UNLINK=1 (with JOURNEY=1, LINK_MODE=manual): at the end, unlink the agent
  *   (asked first, naming it; Cancel keeps it) and link it again.
- * KEYRING_AGENT_SHOWS_AS=<name>: the runner agent's own name (its vta_name,
- *   e.g. "keyring-runner-uiux" on farm-runner-uiux). "Linked to …", the agent
+ * OPENVTI_CLIENT_AGENT_SHOWS_AS=<name>: the runner agent's own name (its vta_name,
+ *   e.g. "openvti-client-runner-uiux" on farm-runner-uiux). "Linked to …", the agent
  *   screen and the agent screen after a relaunch must come to say it, not the
  *   host — the named path, which a host-only agent never exercises.
  * Real iPhone/iPad: PLATFORM=ios IOS_UDID=<hardware udid> with IOS_DEVICE_APP
@@ -111,7 +111,7 @@ const SWAP_FAILED = {
   swapRefused: { words: /refused to finish linking this phone/, waitMs: 180000 },
 };
 const ENROL_MANAGER = path.resolve(here, "../scripts/openvtc/local-vti-stack/enrol-manager.sh");
-// What an expected refusal must say, and how long it may take. 236: "This is a community's agent. Link Keyring…";
+// What an expected refusal must say, and how long it may take. 236: "This is a community's agent. Link OpenVTI Client…";
 // 239: "This code is for a community's agent. …".
 const REFUSAL_WANTED = EXPECT_REFUSAL === "communityAgent" ? { words: /community's agent/i, waitMs: 120000 } : SWAP_FAILED[EXPECT_REFUSAL];
 const refusedLine = (said) => (EXPECT_REFUSAL === "communityAgent" ? `[e2e] refused as a community's agent: "${said}"` : `[e2e] swap failed as expected (${EXPECT_REFUSAL}): "${said}"`);
@@ -131,13 +131,13 @@ function runnerVtaDid() {
 }
 
 /**
- * The named path for the agent (KEYRING_AGENT_SHOWS_AS): the screen must come
+ * The named path for the agent (OPENVTI_CLIENT_AGENT_SHOWS_AS): the screen must come
  * to say the agent's own name. The phone asks for it once a session opens, so
  * it can land a moment after the screen does — wait for it, and fail with
  * what the screen said instead.
  */
 async function assertAgentNamed(driver, key, where) {
-  const name = process.env.KEYRING_AGENT_SHOWS_AS;
+  const name = process.env.OPENVTI_CLIENT_AGENT_SHOWS_AS;
   if (!name) return;
   const until = Date.now() + 20000;
   let shown = "";
@@ -553,7 +553,7 @@ async function linkCase(driver, which, timing) {
       const own = fromGrant(aclList() || [], g);
       const how = own.length === 1 ? (own[0].subject === did ? " (not rotated yet)" : " (rotated)") : "";
       // An ambiguous read is never a pass: the entry taken may be the other leg's.
-      return { ok: own.length === 1 && !ambiguous, text: `own entries ${own.length}${how}${ambiguous ? " · NOT JUDGED: the grant was read among several new keyring-admin entries (another leg granted on this runner at the same moment)" : ""}` };
+      return { ok: own.length === 1 && !ambiguous, text: `own entries ${own.length}${how}${ambiguous ? " · NOT JUDGED: the grant was read among several new openvti-client-admin entries (another leg granted on this runner at the same moment)" : ""}` };
     };
     if (!later) { console.log("[e2e] app force-stopped with the code out; granting"); grantNow(); }
     await driver.activateApp(process.env.E2E_APP_ID || "asml.bkc.harvard.wallet");
@@ -881,7 +881,7 @@ function linkCaseSkip(which) {
 class CaseSkipped extends Error {}
 
 /**
- * Cases expected to fail until a Keyring fix lands: a failure is a SKIP that says what was seen, a pass is a PASS.
+ * Cases expected to fail until an OpenVTI Client fix lands: a failure is a SKIP that says what was seen, a pass is a PASS.
  * Kept here: rows.js has no tracked option (another branch may add one; move this onto it then).
  */
 const TRACKED = { "scan-agent-no-rest": "tracked: expected until the scanner fix" };
@@ -1006,7 +1006,7 @@ async function linkManually(driver) {
   // key the VTA already knows, which is what the QR journey does.
   if (process.env.GRANT_FIRST !== "1") {
     await link.pressCheckGrant();
-    // E2E_NO_ANSWER_RETRY=1 is the second tap a person makes after "didn't answer" (keyring-bifold#113). Without
+    // E2E_NO_ANSWER_RETRY=1 is the second tap a person makes after "didn't answer" (openvti-client-bifold#113). Without
     // the flag a first "didn't answer" is simply waited past and the run fails as before.
     await link.awaitNotYet({ retryNoAnswer: process.env.E2E_NO_ANSWER_RETRY === "1" });
     console.log("[e2e] before the grant: not yet");
@@ -1106,7 +1106,7 @@ async function unlinkAndRelink(driver) {
   await unlink.click();
   await waitForTestId(driver, "AgentUnlinkConfirm", 10000);
   const title = (await textOf(driver, "AgentUnlinkTitle")).trim();
-  const name = process.env.KEYRING_AGENT_SHOWS_AS;
+  const name = process.env.OPENVTI_CLIENT_AGENT_SHOWS_AS;
   if (name ? title !== `Unlink ${name}?` : !/^Unlink .+\?$/.test(title)) {
     await screenshot(driver, "journey-unlink-untitled");
     throw new Error(`the unlink confirmation is titled "${title}"${name ? `, not "Unlink ${name}?"` : ""}`);
@@ -1153,7 +1153,7 @@ async function testerJourney(driver) {
   await tapTestId(driver, "Contacts", 30000);
   await sleep(1500);
   if (process.env.E2E_TAB_RETURN === "1") {
-    // keyring-bifold#109: every tab unmounts when it loses focus, and a return
+    // openvti-client-bifold#109: every tab unmounts when it loses focus, and a return
     // used to show "Holds" spinning, no seat line and Join as the next step for
     // a frame (219). The first read after the return must already show the
     // seat. A frame that short can slip between reads, so the return is also
@@ -1195,8 +1195,8 @@ async function testerJourney(driver) {
     // The named path: when the suggestion is the run's own community and that
     // community publishes a name, the card must offer that name. A fresh phone
     // was once told a named community had none, because nothing had read it yet.
-    const shows = process.env.KEYRING_COMMUNITY_SHOWS_AS;
-    const host = (process.env.KEYRING_COMMUNITY_DID || "").split(":")[3] || "";
+    const shows = process.env.OPENVTI_CLIENT_COMMUNITY_SHOWS_AS;
+    const host = (process.env.OPENVTI_CLIENT_COMMUNITY_DID || "").split(":")[3] || "";
     const where = (await existsTestId(driver, "JoinSuggestedWhere", 2000)) ? await textOf(driver, "JoinSuggestedWhere") : "";
     if (shows && host && where.includes(host) && offered !== shows) {
       await screenshot(driver, "journey-suggestion-unnamed");
@@ -1209,15 +1209,15 @@ async function testerJourney(driver) {
     // A build that names no community (the store build: testers bring their
     // own). Bring the community's own code the way an upstream QR carries it —
     // its bare DID — through the scanner's paste, and expect Join on it by
-    // its published name (the scan bridge, keyring-bifold feat/empty-config).
-    const bare = process.env.KEYRING_COMMUNITY_DID;
-    if (!bare) throw new Error("this build names no community: set KEYRING_COMMUNITY_DID to the one to bring");
+    // its published name (the scan bridge, openvti-client-bifold feat/empty-config).
+    const bare = process.env.OPENVTI_CLIENT_COMMUNITY_DID;
+    if (!bare) throw new Error("this build names no community: set OPENVTI_CLIENT_COMMUNITY_DID to the one to bring");
     await tapTestId(driver, "JoinScanCommunity", 15000);
     for (let i = 0; i < 3 && !(await existsTestId(driver, "PasteUrlButton", 5000)); i++) {
       if (await existsTestId(driver, "Continue", 3000)) await tapTestId(driver, "Continue");
     }
     await pasteLinkOnScanScreen(driver, bare);
-    const shows = process.env.KEYRING_COMMUNITY_SHOWS_AS;
+    const shows = process.env.OPENVTI_CLIENT_COMMUNITY_SHOWS_AS;
     if (shows) {
       const named = await driver.$(driver.e2ePlatform === "ios" ? `-ios predicate string:label CONTAINS "${shows}"` : `android=new UiSelector().textContains("${shows}")`);
       await named.waitForExist({ timeout: 45000 }).catch(() => undefined);
@@ -1338,7 +1338,7 @@ async function testerJourney(driver) {
     }
   }
   await screenshot(driver, "journey-join-vetting");
-  // Step 2, in words (218 feedback, keyring-bifold#96): what the community
+  // Step 2, in words (218 feedback, openvti-client-bifold#96): what the community
   // needs is a sentence — no claim key, no "(s)" — and the paste box's button
   // is its own, quiet one, not a second main action.
   if (onNameStep && (await existsTestId(driver, "VettingStartButton", 3000))) {
@@ -1406,7 +1406,7 @@ async function testerJourney(driver) {
     console.log(`[e2e] journey: "Continue your vetting" opened vetting at ${back}`);
     for (let i = 0; i < 3 && !(await existsTestId(driver, "MyAgent", 2000)); i++) await goBack(driver);
   } else {
-    console.log("[e2e] journey: SKIPPED the one-agent-screen checks — this build has no AgentSeat (before keyring-bifold#75)");
+    console.log("[e2e] journey: SKIPPED the one-agent-screen checks — this build has no AgentSeat (before openvti-client-bifold#75)");
   }
 
   // "A different community": the scanner, with its paste-link button. The
@@ -1450,11 +1450,11 @@ async function testerJourney(driver) {
   // The run's own community when it names one (a Farm community): the link a
   // phone opens becomes its community, so the lab's would move it off it.
   const vtcDid =
-    process.env.KEYRING_COMMUNITY_DID ||
+    process.env.OPENVTI_CLIENT_COMMUNITY_DID ||
     execFileSync("bash", ["-c", `. "${os.homedir()}/vti-stack/stack.env"; printf %s "$VTC_DID"`], { encoding: "utf8" });
   if (vtcDid.startsWith("did:")) {
-    const linkName = process.env.KEYRING_COMMUNITY_NAME || (process.env.KEYRING_COMMUNITY_DID ? "keyring-test" : "Runner lab");
-    const link = `keyring://vti/community?d=${encodeURIComponent(vtcDid)}&n=${encodeURIComponent(linkName)}`;
+    const linkName = process.env.OPENVTI_CLIENT_COMMUNITY_NAME || (process.env.OPENVTI_CLIENT_COMMUNITY_DID ? "openvti-client-test" : "Runner lab");
+    const link = `openvti://vti/community?d=${encodeURIComponent(vtcDid)}&n=${encodeURIComponent(linkName)}`;
     await pasteLinkFromHome(driver, link);
     await waitForJoinAsks(driver, 30000);
     // What the screen shows is NOT necessarily the name in the link. A name a
@@ -1462,12 +1462,12 @@ async function testerJourney(driver) {
     // anyone can write a link, and the community's own service is the
     // community. So a community with branding shows its published name here,
     // and the link's `&n=` is only what it is called until the manifest
-    // arrives. KEYRING_COMMUNITY_SHOWS_AS names the published one when the
+    // arrives. OPENVTI_CLIENT_COMMUNITY_SHOWS_AS names the published one when the
     // run's community has branding; otherwise the link's name stands.
     //
     // Do not "fix" this back to asserting the link's name: it was changed
     // because the app changed, not because a run needed it to pass.
-    const shownAs = process.env.KEYRING_COMMUNITY_SHOWS_AS || linkName;
+    const shownAs = process.env.OPENVTI_CLIENT_COMMUNITY_SHOWS_AS || linkName;
     const asks = await driver.$(driver.e2ePlatform === "ios" ? `-ios predicate string:label CONTAINS "${shownAs}"` : `android=new UiSelector().textContains("${shownAs}")`);
     if (!(await asks.isExisting())) {
       throw new Error(`the pasted community link did not open Join on that community (expected it to be shown as "${shownAs}")`);
@@ -1489,7 +1489,7 @@ async function testerJourney(driver) {
   console.log("[e2e] journey: the agent screen after a relaunch");
   await screenshot(driver, "journey-after-relaunch");
 
-  // The QR tab (keyring-bifold#85), last: the phone now holds a community
+  // The QR tab (openvti-client-bifold#85), last: the phone now holds a community
   // identity, so My QR code offers it beside the contact code.
   for (let i = 0; i < 3 && !(await existsTestId(driver, "MyAgent", 2000)); i++) await goBack(driver);
   await assertQrTabSaysWhatItIs(driver);
@@ -1526,7 +1526,7 @@ async function ensurePage() {
       ...pnmHomeEnv,
       VTA_SLUG,
       ENROL_VTA_DID: runnerVtaDid(),
-      ENROL_LABEL: `Keyring lab runner (${VTA_SLUG})`,
+      ENROL_LABEL: `OpenVTI Client lab runner (${VTA_SLUG})`,
     },
     stdio: ["ignore", "inherit", "inherit"],
   });
@@ -1545,7 +1545,7 @@ async function ensurePage() {
 
 /** An offer from a page serving another agent would link the phone there — refuse it. */
 function assertOfferForRunner(link) {
-  const o = new URL(link.replace(/^keyring:\/\//, "https://x/")).searchParams.get("o") || "";
+  const o = new URL(link.replace(/^openvti:\/\//, "https://x/")).searchParams.get("o") || "";
   const offer = JSON.parse(Buffer.from(o, "base64url").toString("utf8"));
   if (offer.vta !== runnerVtaDid()) {
     throw new Error(`the enrolment page at ${ENROL_URL} offers ${offer.vta}, not the runner VTA ${VTA_SLUG}`);

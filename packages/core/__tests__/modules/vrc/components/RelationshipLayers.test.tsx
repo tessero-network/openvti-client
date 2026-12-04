@@ -43,7 +43,7 @@ const card = (when: string, id: string, hardwareEvidence = true): RelationshipLa
 const record = (over: Partial<WitnessRecord> = {}): WitnessRecord => ({
   credentialId: 'urn:uuid:witness-1',
   witnessDid: 'did:example:witness',
-  witnessName: 'keyring-witness',
+  witnessName: 'openvti-client-witness',
   issuanceDate: at(15, 10),
   locality: { outcome: 'confirmed', venue: 'Room 101' },
   ...over,
@@ -100,7 +100,9 @@ describe('one entry per day', () => {
     const tree = await show([card(at(15, 9), 'a'), witnessed(at(15, 10)), card(at(3, 9), 'old', false)])
     expect(tree.getAllByTestId(testIdWithKey('RelationshipLayer'))).toHaveLength(2)
     expect(tree.getByText('15 Oct 2026 · in person')).toBeTruthy()
-    expect(tree.getByText('Witnessed by keyring-witness. Cards exchanged, signed with secure hardware.')).toBeTruthy()
+    expect(
+      tree.getByText('Witnessed by openvti-client-witness. Cards exchanged, signed with secure hardware.')
+    ).toBeTruthy()
     // The older day, with no hardware evidence, is said plainly.
     expect(tree.getByText('3 Oct 2026')).toBeTruthy()
     expect(tree.getByText('Cards exchanged.')).toBeTruthy()
@@ -122,7 +124,7 @@ describe("a day's sheet", () => {
     expect(tree.getByText('In person: the witness confirmed you were near.')).toBeTruthy()
     // The witness's record, every line in the app's words.
     expect(tree.getByTestId('WitnessRecord')).toBeTruthy()
-    expect(tree.getByText('keyring-witness')).toBeTruthy()
+    expect(tree.getByText('openvti-client-witness')).toBeTruthy()
     expect(tree.getByText('Spring meetup')).toBeTruthy()
     expect(tree.getByText('Confirmed: you were near · Room 101')).toBeTruthy()
     // Each exchange with its time: hardware said only for the one whose evidence verified.
@@ -178,7 +180,7 @@ describe("a day's sheet", () => {
     expect(tree.queryByText(/Oct 2026|Cards|Witness/)).toBeNull()
     // The hardware words too, once the evidence has verified.
     expect(
-      tree.getByText('Avec pour témoin keyring-witness. Cartes échangées, signées avec du matériel sécurisé.')
+      tree.getByText('Avec pour témoin openvti-client-witness. Cartes échangées, signées avec du matériel sécurisé.')
     ).toBeTruthy()
     fireEvent.press(tree.getByTestId(testIdWithKey('RelationshipLayer')))
     expect(tree.getByText('Le relevé du témoin')).toBeTruthy()
