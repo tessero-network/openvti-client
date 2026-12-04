@@ -1,0 +1,705 @@
+From 76b122d3ef95061f5c8c20086a993fa5dd7424c0 Mon Sep 17 00:00:00 2001
+From: "Brendan A. Miller" <code+os@brendanmiller.com>
+Date: Thu, 3 Dec 2026 20:11:06 -0800
+Subject: [PATCH] feat(api): add push/unregister, authorised by knowledge of
+ the token
+
+A local Trust Task (push/unregister/0.2, not in the registry) that removes
+a handle and its stored token. The device sends {handle, platform, token};
+the handle is removed only when the SHA-256 digest of the token matches the
+stored registration, compared in constant time. The handle's controller VTA
+may instead sign {handle}, checked like push/provision (served controller,
+issuer is the handle's controller, replay claim).
+
+The answer is the same whether the handle was removed, never existed or the
+proof did not match, so it is no existence oracle and is safe to repeat. The
+token is never logged. Anonymous calls have their own global rate budget on
+top of the per-IP guard; signed calls use the per-DID budget. Counters
+gateway_unregister_total{outcome=removed|not_removed}. Tests and a README
+section included.
+
+Signed-off-by: Brendan A. Miller <code+os@brendanmiller.com>
+---
+ README.md      |  28 +++++++
+ src/api.rs     |  79 +++++++++++++++++++-
+ src/limits.rs  |   9 +++
+ src/metrics.rs |  23 ++++++
+ src/store.rs   |  99 +++++++++++++++++++++++--
+ src/types.rs   |  69 +++++++++++++++++
+ tests/api.rs   | 197 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 496 insertions(+), 8 deletions(-)
+
+diff --git a/README.md b/README.md
+index e8ae0a3..7988f46 100644
+--- a/README.md
++++ b/README.md
+@@ -108,6 +108,7 @@ A single Trust-Task endpoint dispatches by the document's `type`:
+ | POST   | `/trust-tasks`  | `push/register/0.2`   | device | none |
+ | POST   | `/trust-tasks`  | `push/provision/0.2`  | controller VTA | document proof |
+ | POST   | `/trust-tasks`  | `push/wake/0.2`       | trigger (mediator/VTA) | document proof |
++| POST   | `/trust-tasks`  | `push/unregister/0.2` | device, or controller VTA | knowledge of the token, or document proof |
+ | GET    | `/healthz`      | —                     | — | none |
+ 
+ On the **management** listener (`GATEWAY_METRICS_BIND`, default
+@@ -201,6 +202,28 @@ without a proof is anonymous (`push/register` only; provision/wake get
+ from the proven issuer gets `identityMismatch`, and a document whose `recipient` is not this gateway's
+ DID gets `wrongRecipient`.
+ 
++### `push/unregister` (local to this gateway)
++
++Not in the Trust Tasks registry: the URI uses the `push` family's path so it
++dispatches like the others, but no published schema backs it. It removes a
++handle (and so its stored token), authorised one of two ways:
++
++- **Knowledge of the token** (the device): `payload` is
++  `{ "handle", "platform": "apns"|"fcm"|"webpush", "token" }`. The handle is
++  removed only if the SHA-256 digest of `token` for that platform matches the
++  stored registration (compared in constant time). For `webpush`, `token` is the
++  subscription endpoint URL. The document needs no proof.
++- **Controller proof**: `payload` is `{ "handle" }` with no `platform`/`token`,
++  and the document carries a Data Integrity proof whose issuer is the handle's
++  controller VTA (the checks `push/provision` makes, replay claim included).
++
++The answer is the same `{ "handle", "status": "unregistered" }` whether the
++handle was removed, never existed, or the proof did not match, so the call is no
++existence oracle and is safe to repeat. `gateway_unregister_total{outcome}`
++counts `removed` and `not_removed`. The token is never logged. Anonymous calls
++draw on their own global budget (same size as `register`'s) on top of the
++per-IP guard; proof-signed calls on the per-DID budget.
++
+ ### Example (HTTPS)
+ 
+ ```jsonc
+@@ -218,6 +241,11 @@ DID gets `wrongRecipient`.
+   "proof": { "type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022",
+              "proofPurpose": "authentication", "verificationMethod": "did:webvh:…:vta#key-0", "proofValue": "z…" } }
+ 
++// POST /trust-tasks   — push/unregister (by token; no proof)
++{ "id": "urn:uuid:4", "type": "https://trusttasks.org/spec/push/unregister/0.2",
++  "payload": { "handle": "z6Mk…", "platform": "apns", "token": "…" } }
++// → 200  …#response  { "payload": { "handle": "z6Mk…", "status": "unregistered" } }
++
+ // POST /trust-tasks   — push/wake (signed by an allowed trigger, likewise)
+ { "id": "urn:uuid:3", "type": "https://trusttasks.org/spec/push/wake/0.2",
+   "issuer": "did:webvh:…:vta", "recipient": "did:webvh:…:push-gateway", "issuedAt": "…",
+diff --git a/src/api.rs b/src/api.rs
+index f920c93..d96d96c 100644
+--- a/src/api.rs
++++ b/src/api.rs
+@@ -3,6 +3,8 @@
+ //!
+ //! - `push/register/0.2`  — device → opaque handle (token held by gateway).
+ //! - `push/provision/0.2` — controller VTA → set the handle's trigger allowlist.
++//! - `push/unregister/0.2` — local to this gateway: remove a handle, authorised
++//!   by knowledge of its token or by its controller VTA's proof.
+ //! - `push/wake/0.2`      — trigger → contentless wake, allowlist-gated.
+ //!
+ //! [`dispatch_push`] takes an already-authenticated `sender` + a parsed
+@@ -44,7 +46,9 @@ use crate::proof::ProofVerifier;
+ use crate::replay::{Admission, ReplayRecord};
+ use crate::sender::{self, PushSender, SendOutcome};
+ use crate::store::{ProvisionOutcome, Store, WakeAuthz};
+-use crate::types::{ProvisionRequest, RegisterRequest, WakePayload, WakeRequest};
++use crate::types::{
++    ProvisionRequest, RegisterRequest, UnregisterRequest, WakePayload, WakeRequest,
++};
+ 
+ /// Largest accepted `POST /trust-tasks` body. Real `push/*` documents are well
+ /// under 2 KiB; larger bodies get `413 Payload Too Large`.
+@@ -332,6 +336,18 @@ pub(crate) async fn dispatch_push_once(
+             }
+             handle_provision(state, sender, doc, once).await
+         }
++        ("push/unregister", 0, 2) => {
++            // Proof-signed callers draw on their per-DID budget, anonymous ones
++            // (the token-knowledge path) on a global unregister budget.
++            let allowed = match sender.as_deref() {
++                Some(caller) => state.limits.allow_did(caller),
++                None => state.limits.allow_unregister(),
++            };
++            if !allowed {
++                return rate_limited(doc, "push/unregister");
++            }
++            handle_unregister(state, sender, doc, once).await
++        }
+         ("push/wake", 0, 2) => {
+             if let Some(caller) = sender.as_deref() {
+                 if !state.limits.allow_did(caller) {
+@@ -505,6 +521,67 @@ fn provision_refused(state: &AppState, doc: &TrustTask<Value>, outcome: Provisio
+     }
+ }
+ 
++/// `push/unregister` — remove a handle. Idempotent and uniform: the same success
++/// response whether the handle was removed, never existed, or the proof did not
++/// match, so the endpoint is no existence oracle. Nothing here logs the token.
++async fn handle_unregister(
++    state: &AppState,
++    sender: Option<String>,
++    doc: &TrustTask<Value>,
++    once: Option<&dyn AdmitOnce>,
++) -> Value {
++    let req: UnregisterRequest = match parse(doc) {
++        Ok(r) => r,
++        Err(v) => return v,
++    };
++    if let Err(reason) = req.validate() {
++        return malformed(doc, reason);
++    }
++    let done = || {
++        success_value(
++            doc,
++            json!({ "handle": req.handle, "status": "unregistered" }),
++        )
++    };
++    let removed = if let Some((platform, token)) = req.token_proof() {
++        // Authorised by knowing the token; no caller identity is needed.
++        state.store.remove_with_token(&req.handle, platform, token)
++    } else {
++        // Authorised as the handle's controller VTA, exactly as `provision` is.
++        let Some(caller) = sender else {
++            return reject_value(doc, RejectReason::ProofRequired);
++        };
++        if !state.controllers.allows(&caller) {
++            return reject_value(
++                doc,
++                RejectReason::PermissionDenied {
++                    reason: "controller VTA is not served by this gateway".into(),
++                },
++            );
++        }
++        match state.store.check_controller(&req.handle, &caller) {
++            ProvisionOutcome::Ok => {
++                if let Err(answer) = admit(once, &caller, &req.handle, doc).await {
++                    return answer;
++                }
++                state.store.remove(&req.handle);
++                let response = done();
++                complete(once, &caller, &req.handle, Some(&response)).await;
++                state.metrics.inc_unregister_removed();
++                return response;
++            }
++            // Unknown handle or someone else's: the same answer as a removal.
++            ProvisionOutcome::UnknownHandle | ProvisionOutcome::NotController => false,
++        }
++    };
++    if removed {
++        state.metrics.inc_unregister_removed();
++    } else {
++        state.metrics.inc_unregister_not_removed();
++    }
++    done()
++}
++
+ /// `push/wake` — fire the contentless doorbell iff the trigger is allowlisted.
+ async fn handle_wake(
+     state: &AppState,
+diff --git a/src/limits.rs b/src/limits.rs
+index 009c2b9..f2fc71d 100644
+--- a/src/limits.rs
++++ b/src/limits.rs
+@@ -92,6 +92,9 @@ pub const DEFAULT_HTTP: RateConfig = RateConfig {
+ /// The limiters the dispatch core consults.
+ pub struct Limits {
+     register: DefaultDirectRateLimiter,
++    /// Anonymous `push/unregister`: its own bucket (same size as `register`'s),
++    /// so a flood of unregisters cannot crowd out registrations.
++    unregister: DefaultDirectRateLimiter,
+     per_did: DefaultKeyedRateLimiter<String>,
+     register_config: RateConfig,
+     per_did_config: RateConfig,
+@@ -108,6 +111,7 @@ impl Limits {
+     pub fn new(register: RateConfig, per_did: RateConfig, http: RateConfig) -> Self {
+         Self {
+             register: RateLimiter::direct(register.quota()),
++            unregister: RateLimiter::direct(register.quota()),
+             per_did: RateLimiter::keyed(per_did.quota()),
+             register_config: register,
+             per_did_config: per_did,
+@@ -152,6 +156,11 @@ impl Limits {
+         self.register.check().is_ok()
+     }
+ 
++    /// Whether an anonymous `push/unregister` may proceed.
++    pub fn allow_unregister(&self) -> bool {
++        self.unregister.check().is_ok()
++    }
++
+     /// Whether `caller` may perform another `provision`/`wake`.
+     pub fn allow_did(&self, caller: &str) -> bool {
+         self.per_did.check_key(&caller.to_owned()).is_ok()
+diff --git a/src/metrics.rs b/src/metrics.rs
+index 2f79aa9..a88892b 100644
+--- a/src/metrics.rs
++++ b/src/metrics.rs
+@@ -29,6 +29,8 @@ pub struct Metrics {
+     wake_token_unregistered: AtomicU64,
+     wake_unknown_handle: AtomicU64,
+     wake_not_allowed: AtomicU64,
++    unregister_removed: AtomicU64,
++    unregister_not_removed: AtomicU64,
+ }
+ 
+ impl Metrics {
+@@ -48,6 +50,15 @@ impl Metrics {
+             .fetch_add(1, Ordering::Relaxed);
+     }
+ 
++    pub fn inc_unregister_removed(&self) {
++        self.unregister_removed.fetch_add(1, Ordering::Relaxed);
++    }
++    /// An unregister that removed nothing: unknown handle, wrong token or not
++    /// the controller. The caller is told the same as for a removal.
++    pub fn inc_unregister_not_removed(&self) {
++        self.unregister_not_removed.fetch_add(1, Ordering::Relaxed);
++    }
++
+     pub fn inc_wake_delivered(&self) {
+         self.wake_delivered.fetch_add(1, Ordering::Relaxed);
+     }
+@@ -88,6 +99,18 @@ impl Metrics {
+             ));
+         }
+ 
++        out.push_str("# HELP gateway_unregister_total push/unregister results by outcome.\n");
++        out.push_str("# TYPE gateway_unregister_total counter\n");
++        for (outcome, v) in [
++            ("removed", &self.unregister_removed),
++            ("not_removed", &self.unregister_not_removed),
++        ] {
++            out.push_str(&format!(
++                "gateway_unregister_total{{outcome=\"{outcome}\"}} {}\n",
++                g(v)
++            ));
++        }
++
+         out.push_str("# HELP gateway_wake_total push/wake results by outcome.\n");
+         out.push_str("# TYPE gateway_wake_total counter\n");
+         for (outcome, v) in [
+diff --git a/src/store.rs b/src/store.rs
+index b2a6e6d..333a992 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -48,7 +48,7 @@ use tokio_util::sync::CancellationToken;
+ 
+ use crate::egress::EgressPolicy;
+ use crate::secretfile;
+-use crate::types::{is_bounded_did, PushRegistration, WakeTriggerPolicy};
++use crate::types::{is_bounded_did, PushRegistration, TokenPlatform, WakeTriggerPolicy};
+ 
+ /// Unix seconds, or 0 if the clock is before the epoch.
+ fn now_secs() -> u64 {
+@@ -186,14 +186,20 @@ impl State {
+ /// the keys of one, where it is easy to log by accident). SHA-256 truncated to
+ /// 128 bits — collision resistance well beyond what a counting index needs.
+ fn token_digest(registration: &PushRegistration) -> String {
++    match registration {
++        PushRegistration::Apns { token, .. } => digest_of("apns", token),
++        PushRegistration::Fcm { token } => digest_of("fcm", token),
++        // The endpoint *is* the destination for Web Push; the keys only encrypt.
++        PushRegistration::Webpush { endpoint, .. } => digest_of("webpush", endpoint),
++    }
++}
++
++/// [`token_digest`] for a token named by platform, as an unregister request
++/// supplies it.
++fn digest_of(platform: &str, token: &str) -> String {
+     use base64::Engine;
+ 
+-    let material = match registration {
+-        PushRegistration::Apns { token, .. } => format!("apns:{token}"),
+-        PushRegistration::Fcm { token } => format!("fcm:{token}"),
+-        // The endpoint *is* the destination for Web Push; the keys only encrypt.
+-        PushRegistration::Webpush { endpoint, .. } => format!("webpush:{endpoint}"),
+-    };
++    let material = format!("{platform}:{token}");
+     let digest = aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, material.as_bytes());
+     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(&digest.as_ref()[..16])
+ }
+@@ -525,6 +531,39 @@ impl Store {
+         }
+     }
+ 
++    /// Remove `handle` if `token` (for `platform`) is the one it was registered
++    /// with: the digests are compared in constant time. Returns whether a handle
++    /// was removed; an unknown handle and a wrong token are indistinguishable to
++    /// the caller on purpose.
++    pub fn remove_with_token(&self, handle: &str, platform: TokenPlatform, token: &str) -> bool {
++        let supplied = digest_of(
++            match platform {
++                TokenPlatform::Apns => "apns",
++                TokenPlatform::Fcm => "fcm",
++                TokenPlatform::Webpush => "webpush",
++            },
++            token,
++        );
++        let mut state = self.state.write().unwrap();
++        let stored = state
++            .handles
++            .get(handle)
++            .map(|rec| token_digest(&rec.registration));
++        let matches = stored.as_ref().is_some_and(|stored| {
++            aws_lc_rs::constant_time::verify_slices_are_equal(
++                supplied.as_bytes(),
++                stored.as_bytes(),
++            )
++            .is_ok()
++        });
++        let removed = matches && state.drop_handle(handle);
++        drop(state);
++        if removed {
++            self.mark_dirty();
++        }
++        removed
++    }
++
+     /// Remove handles that are still unprovisioned `ttl_secs` after they were
+     /// issued. Returns how many were dropped.
+     ///
+@@ -990,6 +1029,52 @@ mod tests {
+         ));
+     }
+ 
++    /// Unregister by token removes the handle only for the exact token and
++    /// platform it was registered with, and de-indexes it.
++    #[test]
++    fn remove_with_token_needs_the_registered_token() {
++        let store = Store::new();
++        store
++            .insert("h".into(), apns_n(1), CONTROLLER.into())
++            .unwrap();
++        let right = format!("{:064x}", 1);
++        let wrong = format!("{:064x}", 2);
++
++        assert!(!store.remove_with_token("h", TokenPlatform::Apns, &wrong));
++        assert!(!store.remove_with_token("h", TokenPlatform::Fcm, &right));
++        assert!(!store.remove_with_token("nope", TokenPlatform::Apns, &right));
++        assert_eq!(store.len(), 1, "nothing removed so far");
++
++        assert!(store.remove_with_token("h", TokenPlatform::Apns, &right));
++        assert_eq!(store.len(), 0);
++        assert!(
++            !store.remove_with_token("h", TokenPlatform::Apns, &right),
++            "second removal is a no-op"
++        );
++        // The token index was cleaned: the cap counts no stale entries.
++        for i in 0..StoreLimits::default().max_per_token {
++            store
++                .insert(format!("n{i}"), apns_n(1), CONTROLLER.into())
++                .unwrap();
++        }
++    }
++
++    /// A removal by token reaches the snapshot.
++    #[test]
++    fn remove_with_token_is_persisted() {
++        let dir = tempfile::tempdir().unwrap();
++        let path = dir.path().join("gateway-store.json");
++        let store = open(path.clone());
++        store
++            .insert("h".into(), apns_n(1), CONTROLLER.into())
++            .unwrap();
++        assert!(store.flush());
++        assert!(store.remove_with_token("h", TokenPlatform::Apns, &format!("{:064x}", 1)));
++        assert!(store.flush(), "the removal marked the store dirty");
++        drop(store);
++        assert_eq!(open(path).len(), 0);
++    }
++
+     /// The sweeper task runs on its interval under a paused clock.
+     #[tokio::test(start_paused = true)]
+     async fn sweep_loop_runs_on_its_interval() {
+diff --git a/src/types.rs b/src/types.rs
+index af8dfd2..5ac6091 100644
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -207,6 +207,75 @@ pub struct ProvisionRequest {
+     pub policy: WakeTriggerPolicy,
+ }
+ 
++/// Upper bound on a handle named in an unregister request. Issued handles are
++/// 43-44 characters (32 bytes, base58btc); this only keeps junk out of logs and
++/// out of the digest work.
++pub const MAX_HANDLE_LEN: usize = 128;
++
++/// The platform a device token belongs to, as named in a [`UnregisterRequest`].
++#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
++#[serde(rename_all = "lowercase")]
++pub enum TokenPlatform {
++    Apns,
++    Fcm,
++    Webpush,
++}
++
++/// `push/unregister/0.2` payload — remove a handle.
++///
++/// Local to this gateway (not in the Trust Tasks registry). Two ways to be
++/// authorised, picked by what the request carries:
++///
++/// - **Knowledge of the token**: `platform` and `token` are both present. The
++///   gateway removes the handle only if the digest of the supplied token matches
++///   the stored registration. Only the device knows its token (the VTA never
++///   sees it), so this needs no proof and no key. For `webpush`, `token` is the
++///   subscription endpoint URL (the endpoint is the destination).
++/// - **Controller proof**: neither is present, and the document carries a Data
++///   Integrity proof whose issuer is the handle's controller VTA.
++#[derive(Clone, Deserialize)]
++pub struct UnregisterRequest {
++    pub handle: String,
++    #[serde(default)]
++    pub platform: Option<TokenPlatform>,
++    #[serde(default)]
++    pub token: Option<String>,
++}
++
++// Hand-written so a `{:?}` can never print the token.
++impl std::fmt::Debug for UnregisterRequest {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("UnregisterRequest")
++            .field("handle", &self.handle)
++            .field("platform", &self.platform)
++            .field("token", &self.token.as_ref().map(|_| "<redacted>"))
++            .finish()
++    }
++}
++
++impl UnregisterRequest {
++    /// Field bounds, and that `platform` and `token` come together or not at all.
++    pub fn validate(&self) -> Result<(), &'static str> {
++        if self.handle.is_empty() || self.handle.len() > MAX_HANDLE_LEN {
++            return Err("handle must be 1-128 characters");
++        }
++        match (&self.platform, &self.token) {
++            (None, None) => Ok(()),
++            (Some(_), Some(t)) if !t.is_empty() && t.len() <= MAX_FCM_TOKEN_LEN => Ok(()),
++            (Some(_), Some(_)) => Err("token must be 1-4096 bytes"),
++            _ => Err("platform and token must be given together"),
++        }
++    }
++
++    /// The token proof, when the request carries one.
++    pub fn token_proof(&self) -> Option<(TokenPlatform, &str)> {
++        match (self.platform, self.token.as_deref()) {
++            (Some(p), Some(t)) => Some((p, t)),
++            _ => None,
++        }
++    }
++}
++
+ /// `push/wake/0.2` payload — contentless wake request. Carries only the binding
+ /// §2 hint fields; never task content.
+ #[derive(Debug, Clone, Deserialize)]
+diff --git a/tests/api.rs b/tests/api.rs
+index d4b45a8..944b723 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -31,6 +31,7 @@ const GATEWAY_DID: &str = "did:webvh:scid:gateway.example";
+ const PUSH_REGISTER: &str = "https://trusttasks.org/spec/push/register/0.2";
+ const PUSH_PROVISION: &str = "https://trusttasks.org/spec/push/provision/0.2";
+ const PUSH_WAKE: &str = "https://trusttasks.org/spec/push/wake/0.2";
++const PUSH_UNREGISTER: &str = "https://trusttasks.org/spec/push/unregister/0.2";
+ // Retired 0.1 forms — the gateway is 0.2-only (issue #20 clean cutover).
+ const PUSH_REGISTER_V1: &str = "https://trusttasks.org/spec/push/register/0.1";
+ const PUSH_PROVISION_V1: &str = "https://trusttasks.org/spec/push/provision/0.1";
+@@ -1407,3 +1408,199 @@ fn default_metrics_bind_is_loopback() {
+         "the management listener must default to loopback, not {addr}"
+     );
+ }
++
++// ─── push/unregister (local to this gateway) ──────────────────────────────
++
++/// Register `token` against `controller`, returning the handle.
++async fn register_apns(app: &Router, token: &str, controller: &str) -> String {
++    let reg = tt_doc(
++        PUSH_REGISTER,
++        json!({
++            "registration": { "platform": "apns", "token": token, "topic": "org.openvtc.app" },
++            "controllerVtaDid": controller,
++        }),
++    );
++    let doc = body_json(app.clone().oneshot(post(&reg, None).await).await.unwrap()).await;
++    assert!(is_success(&doc), "register should succeed: {doc}");
++    doc["payload"]["wakeHandle"]["handle"]
++        .as_str()
++        .unwrap()
++        .to_string()
++}
++
++/// Whether `handle` is still known: a wake from an allowlisted trigger either
++/// reaches the (echo) sender or is refused as an unknown handle.
++async fn handle_is_live(
++    app: &Router,
++    handle: &str,
++    vta: &SigningKey,
++    trigger: &SigningKey,
++) -> bool {
++    let prov = tt_doc(
++        PUSH_PROVISION,
++        json!({ "handle": handle, "policy": { "allowedTriggers": [did_key_for(trigger)] } }),
++    );
++    let _ = app
++        .clone()
++        .oneshot(post(&prov, Some(vta)).await)
++        .await
++        .unwrap();
++    let wake = tt_doc(PUSH_WAKE, json!({ "handle": handle, "v": 1 }));
++    let doc = body_json(
++        app.clone()
++            .oneshot(post(&wake, Some(trigger)).await)
++            .await
++            .unwrap(),
++    )
++    .await;
++    is_success(&doc)
++}
++
++#[tokio::test]
++async fn unregister_by_token_removes_the_handle_and_is_uniform() {
++    let st = state().await;
++    let app = router(st.clone());
++    let metrics_app = metrics_router(st.clone(), None);
++    let (vta, trigger) = (signing_key(), signing_key());
++    let handle = register_apns(&app, &apns_token(), &did_key_for(&vta)).await;
++    assert!(handle_is_live(&app, &handle, &vta, &trigger).await);
++
++    let unreg = |h: &str, token: &str| {
++        tt_doc(
++            PUSH_UNREGISTER,
++            json!({ "handle": h, "platform": "apns", "token": token }),
++        )
++    };
++    let ok = |doc: &Value| {
++        assert!(is_success(doc), "unregister should answer success: {doc}");
++        assert_eq!(doc["type"], format!("{PUSH_UNREGISTER}#response"));
++        assert_eq!(doc["payload"]["status"], "unregistered");
++    };
++
++    // Wrong token, wrong platform and an unknown handle all answer exactly as a
++    // removal does, and remove nothing.
++    for req in [
++        unreg(&handle, &"b2".repeat(32)),
++        tt_doc(
++            PUSH_UNREGISTER,
++            json!({ "handle": handle, "platform": "fcm", "token": apns_token() }),
++        ),
++        unreg("no-such-handle", &apns_token()),
++    ] {
++        let doc = body_json(app.clone().oneshot(post(&req, None).await).await.unwrap()).await;
++        ok(&doc);
++    }
++    assert!(
++        handle_is_live(&app, &handle, &vta, &trigger).await,
++        "a wrong proof must not remove the handle"
++    );
++
++    // The right token removes it; repeating is the same answer.
++    for _ in 0..2 {
++        let doc = body_json(
++            app.clone()
++                .oneshot(post(&unreg(&handle, &apns_token()), None).await)
++                .await
++                .unwrap(),
++        )
++        .await;
++        ok(&doc);
++    }
++    assert!(!handle_is_live(&app, &handle, &vta, &trigger).await);
++    assert_eq!(st.store.len(), 0);
++
++    let text = metrics_text(&metrics_app).await;
++    assert!(
++        text.contains("gateway_unregister_total{outcome=\"removed\"} 1\n"),
++        "{text}"
++    );
++    assert!(
++        text.contains("gateway_unregister_total{outcome=\"not_removed\"} 4\n"),
++        "{text}"
++    );
++    assert!(
++        !text.contains(&apns_token()),
++        "metrics must not carry the token"
++    );
++}
++
++#[tokio::test]
++async fn unregister_rejects_a_malformed_proof() {
++    let app = router(state().await);
++    for payload in [
++        json!({ "handle": "h", "platform": "apns" }),
++        json!({ "handle": "h", "token": "abc" }),
++        json!({ "handle": "h", "platform": "apns", "token": "" }),
++        json!({ "handle": "h", "platform": "carrier-pigeon", "token": "abc" }),
++        json!({ "handle": "", "platform": "apns", "token": "abc" }),
++        json!({ "platform": "apns", "token": "abc" }),
++    ] {
++        let req = tt_doc(PUSH_UNREGISTER, payload.clone());
++        let doc = body_json(app.clone().oneshot(post(&req, None).await).await.unwrap()).await;
++        assert!(!is_success(&doc), "{payload} should be refused: {doc}");
++    }
++}
++
++#[tokio::test]
++async fn unregister_by_controller_proof() {
++    let app = router(state().await);
++    let (vta, other, trigger) = (signing_key(), signing_key(), signing_key());
++    let handle = register_apns(&app, &apns_token(), &did_key_for(&vta)).await;
++    let req = tt_doc(PUSH_UNREGISTER, json!({ "handle": handle }));
++
++    // No proof and no token: nothing authorises it.
++    let doc = body_json(app.clone().oneshot(post(&req, None).await).await.unwrap()).await;
++    assert!(!is_success(&doc), "{doc}");
++    // A signer that is not the controller gets the uniform answer, no effect.
++    let doc = body_json(
++        app.clone()
++            .oneshot(post(&req, Some(&other)).await)
++            .await
++            .unwrap(),
++    )
++    .await;
++    assert!(is_success(&doc), "{doc}");
++    assert!(handle_is_live(&app, &handle, &vta, &trigger).await);
++    // The controller removes it.
++    let doc = body_json(
++        app.clone()
++            .oneshot(post(&req, Some(&vta)).await)
++            .await
++            .unwrap(),
++    )
++    .await;
++    assert!(is_success(&doc), "{doc}");
++    assert_eq!(doc["payload"]["status"], "unregistered");
++    assert!(!handle_is_live(&app, &handle, &vta, &trigger).await);
++}
++
++#[tokio::test]
++async fn unregister_is_rate_limited_anonymously() {
++    let burst = 3;
++    let app = router(
++        state_with(
++            Store::new(),
++            Limits::new(
++                RateConfig {
++                    per_second: 1,
++                    burst,
++                },
++                DEFAULT_PER_DID,
++                DEFAULT_HTTP,
++            ),
++        )
++        .await,
++    );
++    let mut answered = 0;
++    for _ in 0..20 {
++        let req = tt_doc(
++            PUSH_UNREGISTER,
++            json!({ "handle": "h", "platform": "apns", "token": apns_token() }),
++        );
++        let doc = body_json(app.clone().oneshot(post(&req, None).await).await.unwrap()).await;
++        if is_success(&doc) {
++            answered += 1;
++        }
++    }
++    assert_eq!(answered, burst as usize);
++}
+-- 
+2.53.0
+

@@ -485,11 +485,14 @@ Phase 3 stays inside these limits by design:
   agent-side stop is what ends its wakes.
 - **Push tokens are stored in clear text** in the gateway's store. Its volume
   and backups are protected like credentials.
-- **No unregister at the gateway, so removal is OpenVTI Client's job.**
-  - The gateway's API has `push/register`, `push/provision` and `push/wake`
-    only. A revoked phone's handle and token stay in its store: harmless once
-    no trigger uses them, but still a stored token. A provisioned handle is
-    never swept.
+- **Upstream's gateway has no unregister, so removal is OpenVTI Client's job.**
+  - Upstream's API has `push/register`, `push/provision` and `push/wake` only.
+    Our local patches add a non-registry `push/unregister/0.2` (the phone sends
+    its handle and token; `deploy/openvti-client-messaging/gateway/patches/`
+    0005) and an optional idle sweep, `GATEWAY_IDLE_TTL_SECS` (0006). The app
+    does not call unregister yet. Without it a revoked phone's handle and token
+    stay in the store: harmless once no trigger uses them, but still a stored
+    token. A provisioned handle is never swept unless the idle TTL is set.
   - OpenVTI Client's device-removal flow therefore ends a removed device's wakes at
     the agent:
     - **Removing this phone:** it sends `device/set-wake/0.2` with no

@@ -61,6 +61,8 @@ services:
       GATEWAY_MEDIATOR_WEBHOOK_SECRET_FILE: ${GATEWAY_MEDIATOR_WEBHOOK_SECRET_FILE:-}
       GATEWAY_MESSAGE_WAKE_MIN_INTERVAL_SECS: ${GATEWAY_MESSAGE_WAKE_MIN_INTERVAL_SECS:-}
       GATEWAY_STORE_FILE: /data/gateway-store.json
+      # Idle-handle retention (gateway/patches/0006); blank or 0 = off.
+      GATEWAY_IDLE_TTL_SECS: ${GATEWAY_IDLE_TTL_SECS:-}
       GATEWAY_STRICT_KEY_PERMS: ${GATEWAY_STRICT_KEY_PERMS:-1}
       GATEWAY_DEV_ECHO_SENDER: ${GATEWAY_DEV_ECHO_SENDER:-}
       # Metrics stay on the container's loopback (the gateway's own default).

@@ -282,7 +282,7 @@ or ask the project lead for a tarball of the folder. It contains:
 | `Caddyfile` | The HTTPS proxy's one site |
 | `.env.example` | The settings template (§6) |
 | `gateway/Dockerfile`, `gateway/entrypoint.sh` | Builds the gateway from upstream source at a pinned commit, with our patch |
-| `gateway/patches/0001-…visible-alert…patch` | Our one patch (below) |
+| `gateway/patches/0001-…visible-alert…patch` | Our patches (below) |
 | `mediator/Dockerfile` | Builds the mediator from upstream source at a pinned commit |
 | `mediator/mediator.toml` | The mediator's settings (§7) |
 | `mediator/setup-identity.sh`, `mediator/mediator-build.toml` | Create the mediator's own identity (§8) |
@@ -291,7 +291,7 @@ or ask the project lead for a tarball of the folder. It contains:
 
 **The image.** The gateway is OpenVTC's
 [`vti-push-gateway`](https://github.com/OpenVTC/vti-push-gateway), pinned at
-commit **`e542a9d77a7369f4f3da01d573107ea155c80691`**, plus two patches of ours.
+commit **`e542a9d77a7369f4f3da01d573107ea155c80691`**, plus six patches of ours (`gateway/patches/`).
 Upstream publishes no image, so there are two ways to get one:
 
 | Way | How |
@@ -537,7 +537,7 @@ GATEWAY_COMMIT=e542a9d77a7369f4f3da01d573107ea155c80691
 # The image's tag: the commit plus the patch set (-pN). Our patches change the
 # image without changing the commit, so the tag has to tell the images apart.
 # Change it only as part of an update the project gives you (§12).
-GATEWAY_IMAGE_TAG=e542a9d77a7369f4f3da01d573107ea155c80691-p4
+GATEWAY_IMAGE_TAG=e542a9d77a7369f4f3da01d573107ea155c80691-p6
 
 # Which agents the gateway serves: exact DIDs separated by commas or spaces,
 # or * for any agent (§3). Unset or empty (and no hosts below) = every phone
@@ -1276,8 +1276,20 @@ The project decides when, and sends you the steps for that mediator.
 - **The agents' mediator must relay.** The production agents' mediator needs
   the settings in §3's table. The project checks its configuration once it is
   known.
-- **No unregister.** A removed phone's handle and token stay in the store. They
-  can't be used once no agent wakes them, but they are still stored tokens.
+- **Unregister and retention.** Our patch 0005 adds `push/unregister`: the
+  phone sends its handle and token and the gateway removes the handle (the
+  agent's controller proof also works). The app calls it in a later change, so
+  until then a removed phone's handle and token stay in the store. Patch 0006
+  adds `GATEWAY_IDLE_TTL_SECS`: a handle with no sign of life (issue,
+  provision, delivered wake) for that long is dropped, provisioned or not.
+  `.env.example` sets 90 days: long enough that a phone left unused for a season
+  is not dropped, short enough that a token is not kept for ever, and the app
+  registers again when next launched. Blank or 0 turns it off, and then a
+  provisioned handle never expires. The sweep runs every 60 s. **What remains:**
+  the tokens are still in clear text in the gateway's 0600 store file (protect
+  the volume and backups like credentials), and the gateway, Apple and Google
+  still see when a wake goes out. The wire format is in
+  `gateway/patches/README.md`.
 - **Disabling or wiping a device at the agent doesn't clear its wake channel**
   (tracked as VTI-Q37). Only the phone clearing its own channel does. OpenVTI Client's
   app clears it when it unlinks; a phone that is lost can't.
