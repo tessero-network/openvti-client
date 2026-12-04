@@ -10,6 +10,7 @@ import { toRawCredential } from '../utils/rcardDisplayUtils'
 import { OpenIDCredentialType } from '../../openid/types'
 import { ToastType } from '../../../components/toast/BaseToast'
 import { deleteChatMessages } from '../../chat/history'
+import { purgeSentToContact } from '../../trust-tasks/module/mailboxErasure'
 
 /**
  * A record that is already gone is what removal wants, so it is not a failure. Anything else (a store that cannot be
@@ -36,6 +37,7 @@ interface UseDeleteContactReturn {
  * Hook to handle deleting a contact and all associated data:
  * - All W3C credentials where issuer.id matches
  * - The chat history with it (messages, chat events, media)
+ * - What this phone sent the contact and the contact has not collected, on the relay (best effort)
  * - The DIDComm connection
  * - The RelationshipDidRecord
  */
@@ -110,6 +112,11 @@ export const useDeleteContact = (): UseDeleteContactReturn => {
 
             // The chat with this contact goes too: its messages, chat events and media (rich-messaging-plan.md §4.6).
             await deleteChatMessages(agent, connectionId)
+
+            // What this phone sent the contact and the contact has not collected is withdrawn from the relay (best
+            // effort: the removal never waits on, or fails because of, the relay). Before the connection goes, since
+            // the contact's mailbox is found through it.
+            await purgeSentToContact(agent, connection?.theirDid).catch(() => undefined)
 
             // Delete the connection first
             await agent.modules.didcomm.connections.deleteById(connectionId)

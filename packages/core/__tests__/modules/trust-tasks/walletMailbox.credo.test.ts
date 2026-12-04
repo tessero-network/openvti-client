@@ -31,6 +31,8 @@ import { mkdtempSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 
+import { verifyDocumentProof } from '@bifold/trust-tasks'
+import { deleteMailboxData } from '../../../src/modules/trust-tasks/module/mailboxErasure'
 import { DIDCOMM_V2_MINT_REMOTE_OFF, canMintV2Invitation } from '../../../src/modules/trust-tasks/ceremony'
 import {
   closeWalletMailbox,
@@ -297,4 +299,52 @@ describe('one mailbox per phone, between real agents', () => {
     expect(signIns).not.toContain(aliceAsBobSeesHer)
     expect(signIns).not.toContain(aliceAsCarolSeesHer)
   }, 120000)
+
+  test('ERASURE: the purge and remove tasks are signed by the mailbox key and verify; the DID is then forgotten, and a retry sends nothing', async () => {
+    const phone = await makeAgent('eraser')
+    const asked: Record<string, unknown>[] = []
+    const erasing = {
+      ...deps,
+      makeSession: (agent: Agent, identity: VtiClientIdentity, _m: unknown, onMessage: Account['onMessage']) => ({
+        ...hubSession(agent, identity, onMessage),
+        ask: async (document: Record<string, unknown>) => {
+          asked.push(document)
+          const type = String(document.type)
+          const payload = type.includes('queue/purge')
+            ? { matched: 1, purged: 1, dryRun: false }
+            : type.includes('account/remove')
+              ? { did: (document.payload as { did: string }).did, removed: true }
+              : { account: { acl: { sendForwarded: true } } }
+          return { type: 'ask', body: { type: `${type}#response`, payload } } as never
+        },
+      }),
+    }
+    const box = await openWalletMailbox(phone, MEDIATOR_DID, erasing)
+    const result = await deleteMailboxData(phone, { mediatorDid: MEDIATOR_DID, openDeps: erasing })
+    expect(result).toMatchObject({ status: 'deleted', purged: 2 })
+
+    const tasks = asked.filter((d) => !String(d.type).includes('account/update'))
+    expect(tasks.map((d) => String(d.type).split('/').slice(-3).join('/'))).toEqual([
+      'queue/purge/0.1',
+      'queue/purge/0.1',
+      'account/remove/0.1',
+    ])
+    for (const task of tasks) {
+      expect(task).toMatchObject({ issuer: box.did, recipient: MEDIATOR_DID })
+      expect(task.proof).toMatchObject({ type: 'DataIntegrityProof', cryptosuite: 'eddsa-jcs-2022', proofPurpose: 'authentication' })
+      // an independent verification against the mailbox DID's own document
+      expect(await verifyDocumentProof(phone, task, box.did, { proofPurpose: 'authentication' })).toBe(true)
+      // and the proof covers the payload: a changed account hash fails
+      const changed = { ...task, payload: { ...(task.payload as object), did: '0'.repeat(64) } }
+      expect(await verifyDocumentProof(phone, changed, box.did, { proofPurpose: 'authentication' })).toBe(false)
+    }
+    expect(await phone.genericRecords.findAllByQuery({ type: WALLET_MAILBOX_RECORD_TYPE })).toHaveLength(0)
+    expect(walletMailboxOf(phone)).toBeUndefined()
+
+    const sent = asked.length
+    expect(await deleteMailboxData(phone, { mediatorDid: MEDIATOR_DID, openDeps: erasing })).toMatchObject({ status: 'nothing' })
+    expect(asked).toHaveLength(sent)
+    // the only sign-in was the one before the erasure: nothing signed the erased DID up again
+    expect(signIns).toEqual([box.did])
+  }, 60000)
 })

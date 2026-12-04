@@ -70,6 +70,26 @@ export const wipeWalletKey = async (useBiometrics: boolean) => {
   await Keychain.resetGenericPassword(opts)
 }
 
+/**
+ * Remove every secret this app keeps in the keychain under {@link KeychainServices}: the wallet key (with and without
+ * biometrics), the salt, the login-attempt record and the biometry probe. For a wipe of the phone, after the wallet
+ * store it opened is gone. Each is tried even if another fails; the first failure is rethrown at the end.
+ */
+export const wipeAllWalletSecrets = async (): Promise<void> => {
+  let failure: unknown
+  const tries: Promise<unknown>[] = [
+    wipeWalletKey(true),
+    wipeWalletKey(false),
+    Keychain.resetGenericPassword(optionsForKeychainAccess(KeychainServices.Salt, false)),
+    Keychain.resetGenericPassword(optionsForKeychainAccess(KeychainServices.LoginAttempt, false)),
+    Keychain.resetGenericPassword(optionsForKeychainAccess(KeychainServices.BiometryProbe, false)),
+  ]
+  for (const outcome of await Promise.allSettled(tries)) {
+    if (outcome.status === 'rejected') failure ??= outcome.reason
+  }
+  if (failure) throw failure
+}
+
 export const storeWalletKey = async (secret: WalletKey, useBiometrics = false): Promise<boolean> => {
   const opts = optionsForKeychainAccess(KeychainServices.Key, useBiometrics)
   const secretAsString = JSON.stringify(secret)

@@ -24,8 +24,13 @@ import type { ChatEventRecord, ChatEventRole } from './records/ChatEventRecord'
  * transfers. Each file is named by its message's eventId.
  */
 export function chatMediaFolder(connectionId: string): string {
+  return `${chatMediaRoot()}/${connectionId}`
+}
+
+/** The folder that holds every chat's media folder: what a wipe of the phone removes. */
+export function chatMediaRoot(): string {
   const base = Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/Application Support` : RNFS.DocumentDirectoryPath
-  return `${base}/chat-media/${connectionId}`
+  return `${base}/chat-media`
 }
 
 /**

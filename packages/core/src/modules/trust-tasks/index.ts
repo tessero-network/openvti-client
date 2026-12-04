@@ -139,6 +139,16 @@ export {
 } from './module/walletMailbox'
 export type { WalletMailbox, MailboxSession, OpenWalletMailboxDeps, MailboxWakeHandle } from './module/walletMailbox'
 export {
+  deleteMailboxData,
+  deleteMailboxMessages,
+  purgeSentToContact,
+  queuePurgePayload,
+  messageDeletePayload,
+  accountRemovePayload,
+  MailboxRefusal,
+} from './module/mailboxErasure'
+export type { MailboxErasureResult, ErasureStep, StepOutcome } from './module/mailboxErasure'
+export {
   advertiseTspCarriage,
   askPeerReadsTsp,
   peerReadsTsp,

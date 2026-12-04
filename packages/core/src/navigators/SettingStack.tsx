@@ -15,6 +15,8 @@ import ToggleHardwareAttestation from '../screens/ToggleHardwareAttestation'
 import ToggleLocalityConfirmation from '../screens/ToggleLocalityConfirmation'
 import ToggleWitnessReporting from '../screens/ToggleWitnessReporting'
 import ExportWallet from '../screens/ExportWallet'
+import DeleteMyData from '../screens/DeleteMyData'
+import WipePhone from '../screens/WipePhone'
 import ImportWallet from '../screens/ImportWallet'
 import EditRCard from '../modules/vrc/screens/EditRCard'
 import MyProfiles from '../modules/vrc/screens/MyProfiles'
@@ -269,6 +271,24 @@ const SettingStack: React.FC = () => {
             title: t('Settings.ExportWallet'),
             headerBackTestID: testIdWithKey('Back'),
             ...ScreenOptionsDictionary[Screens.ExportWallet],
+          }}
+        />
+        <Stack.Screen
+          name={Screens.DeleteMyData}
+          component={DeleteMyData}
+          options={{
+            title: t('DeleteMyData.Title'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.DeleteMyData],
+          }}
+        />
+        <Stack.Screen
+          name={Screens.WipePhone}
+          component={WipePhone}
+          options={{
+            title: t('WipePhone.Title'),
+            headerBackTestID: testIdWithKey('Back'),
+            ...ScreenOptionsDictionary[Screens.WipePhone],
           }}
         />
         <Stack.Screen

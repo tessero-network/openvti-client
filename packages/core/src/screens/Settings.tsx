@@ -399,6 +399,28 @@ const Settings: React.FC<SettingsProps> = ({ navigation }) => {
     ],
   })
 
+  // Erasing what the relay holds, and wiping this phone: always offered, whatever the build's other switches.
+  settingsSections.push({
+    header: {
+      icon: { name: 'delete-outline' },
+      title: t('Settings.YourData'),
+    },
+    data: [
+      {
+        title: t('DeleteMyData.Title'),
+        accessibilityLabel: t('DeleteMyData.Title'),
+        testID: testIdWithKey('DeleteMyData'),
+        onPress: () => navigation.navigate(Screens.DeleteMyData),
+      },
+      {
+        title: t('WipePhone.Title'),
+        accessibilityLabel: t('WipePhone.Title'),
+        testID: testIdWithKey('WipePhone'),
+        onPress: () => navigation.navigate(Screens.WipePhone),
+      },
+    ],
+  })
+
   if (store.preferences.useConnectionInviterCapability) {
     const section = settingsSections.find((item) => item.header.title === store.preferences.walletName)
     if (section) {
