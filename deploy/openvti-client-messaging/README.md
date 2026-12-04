@@ -223,6 +223,12 @@ front of Caddy's HTTP port and set `GATEWAY_HOST` to the tunnel's hostname.
   file; `tools/gateway-identity` fills that gap.
 - **Which agents a shared gateway serves** (exact DIDs or `*`) is not decided
   (plan §5.4).
-- **No unregister.** A removed phone's token stays in the store (plan §8).
+- **Unregister and retention.** The gateway has a local `push/unregister`
+  (patch 0005): the phone sends its handle and token and the gateway drops the
+  handle. `GATEWAY_IDLE_TTL_SECS` (patch 0006; `.env.example` sets 90 days, blank
+  or 0 = off) also drops a handle with no sign of life for that long; the sweep
+  runs every 60 s. What remains: tokens sit in clear text in the 0600 store file,
+  and Apple and Google (and this gateway) still see when a wake goes out. The
+  wire format is in `gateway/patches/README.md`.
 - **Multi-arch.** The gateway builds for whatever the host or runner is. CI
   builds `linux/amd64`.

@@ -1,0 +1,477 @@
+From 6df43102f1ae6d3956b8b1ed32d311bcd76456d6 Mon Sep 17 00:00:00 2001
+From: "Brendan A. Miller" <code+os@brendanmiller.com>
+Date: Thu, 3 Dec 2026 20:12:17 -0800
+Subject: [PATCH] feat(store): optional idle TTL sweep for handles
+
+GATEWAY_IDLE_TTL_SECS drops a handle with no sign of life for that long,
+provisioned or not, so a phone that stopped using the app does not leave
+its token in the store for ever. Unset or 0 keeps today's behaviour
+(provisioned handles never expire).
+
+HandleRecord gains last_active_at (serde default, so older snapshots still
+load; a record without it is stamped with the load time so enabling the TTL
+does not drop every existing handle at once). It is set when a handle is
+issued and on each provision and delivered wake, advanced at most hourly so
+a busy handle does not rewrite the snapshot on every message. The sweep runs
+in the existing 60 s sweep loop beside the unprovisioned sweep. Tests and a
+README entry included.
+
+Signed-off-by: Brendan A. Miller <code+os@brendanmiller.com>
+---
+ README.md           |   8 ++
+ src/api.rs          |   2 +
+ src/main.rs         |   4 +
+ src/message_wake.rs |   1 +
+ src/store.rs        | 224 +++++++++++++++++++++++++++++++++++++++++++-
+ tests/api.rs        |  59 ++++++++++++
+ 6 files changed, 296 insertions(+), 2 deletions(-)
+
+diff --git a/README.md b/README.md
+index 7988f46..6df0e4a 100644
+--- a/README.md
++++ b/README.md
+@@ -282,6 +282,14 @@ cargo run
+ # GATEWAY_STORE_FILE=./gateway-store.json   persist the handle registry to this
+ #                       JSON snapshot (survives restart). Omit = in-memory.
+ #                       Written owner-only (0600); it holds raw push tokens.
++# GATEWAY_IDLE_TTL_SECS=7776000   drop a handle with no sign of life (issue, a
++#                       provision, a delivered wake) for this long, provisioned
++#                       or not, so a phone that stopped using the app does not
++#                       leave its token here for ever. Unset or 0 = off
++#                       (provisioned handles never expire). A device that comes
++#                       back registers again. Runs on the 60 s sweep; activity
++#                       is stamped at most hourly. Snapshots from before this
++#                       setting load, their handles starting a full TTL at load.
+ # GATEWAY_STRICT_KEY_PERMS=1   refuse to start when a secret file (identity,
+ #                       VAPID key, APNs .p8, FCM service account) is readable
+ #                       beyond its owner. Unset = warn only.
+diff --git a/src/api.rs b/src/api.rs
+index d96d96c..1758b62 100644
+--- a/src/api.rs
++++ b/src/api.rs
+@@ -461,6 +461,7 @@ async fn handle_provision(
+     // without spending a replay record: replaying it is harmless by
+     // construction.
+     if state.store.allowlist_is(&req.handle, &triggers) {
++        state.store.touch(&req.handle);
+         state.metrics.inc_provision_ok();
+         return success_value(
+             doc,
+@@ -655,6 +656,7 @@ async fn handle_wake(
+         };
+     match outcome {
+         SendOutcome::Delivered => {
++            state.store.touch(&req.handle);
+             state.metrics.inc_wake_delivered();
+             let response = success_value(doc, json!({ "status": "delivered" }));
+             complete(once, &trigger, &req.handle, Some(&response)).await;
+diff --git a/src/main.rs b/src/main.rs
+index fad5c16..1805d31 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -44,6 +44,8 @@ use vti_push_gateway::store::{Store, StoreLimits};
+ const ENV_MAX_HANDLES: &str = "GATEWAY_MAX_HANDLES";
+ const ENV_MAX_PER_TOKEN: &str = "GATEWAY_MAX_HANDLES_PER_TOKEN";
+ const ENV_UNPROVISIONED_TTL_SECS: &str = "GATEWAY_UNPROVISIONED_TTL_SECS";
++/// Drop a handle with no activity for this many seconds; unset or 0 = off.
++const ENV_IDLE_TTL_SECS: &str = "GATEWAY_IDLE_TTL_SECS";
+ const ENV_MAX_PER_CONTROLLER: &str = "GATEWAY_MAX_HANDLES_PER_CONTROLLER";
+ /// Minimum gap between snapshot writes.
+ const ENV_SNAPSHOT_FLUSH_MS: &str = "GATEWAY_SNAPSHOT_FLUSH_MS";
+@@ -294,12 +296,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
+             defaults.unprovisioned_ttl_secs,
+         ),
+         max_per_controller: env_num(ENV_MAX_PER_CONTROLLER, defaults.max_per_controller),
++        idle_ttl_secs: env_num(ENV_IDLE_TTL_SECS, defaults.idle_ttl_secs),
+     };
+     tracing::info!(
+         max_handles = store_limits.max_handles,
+         max_per_token = store_limits.max_per_token,
+         unprovisioned_ttl_secs = store_limits.unprovisioned_ttl_secs,
+         max_per_controller = store_limits.max_per_controller,
++        idle_ttl_secs = store_limits.idle_ttl_secs,
+         "handle registry limits"
+     );
+ 
+diff --git a/src/message_wake.rs b/src/message_wake.rs
+index 58c6cff..7cf9997 100644
+--- a/src/message_wake.rs
++++ b/src/message_wake.rs
+@@ -201,6 +201,7 @@ async fn webhook(State(ctx): State<Ctx>, Path(secret): Path<String>, body: Bytes
+         };
+     match outcome {
+         SendOutcome::Delivered => {
++            ctx.state.store.touch(&handle);
+             ctx.state.metrics.inc_wake_delivered();
+             status("delivered")
+         }
+diff --git a/src/store.rs b/src/store.rs
+index 333a992..162ac81 100644
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -79,6 +79,14 @@ pub struct HandleRecord {
+     /// handle that *was* provisioned has a non-empty allowlist and survives.
+     #[serde(default)]
+     pub created_at: u64,
++    /// Unix seconds of the handle's last sign of life: issue, provision, or a
++    /// delivered wake. Drives the optional idle sweep ([`Store::sweep_idle`]).
++    ///
++    /// `#[serde(default)]` keeps older snapshots loadable; a record that reads
++    /// as 0 is stamped with the load time by [`Store::open_with_limits`], so
++    /// turning the idle sweep on does not drop every pre-existing handle at once.
++    #[serde(default)]
++    pub last_active_at: u64,
+ }
+ 
+ /// Bounds on the registry. Anonymous callers can reach every one of these.
+@@ -94,8 +102,17 @@ pub struct StoreLimits {
+     /// and names its controller freely, so this bounds what one invented
+     /// controller can hold.
+     pub max_per_controller: usize,
++    /// Drop a handle that has shown no activity (see
++    /// [`HandleRecord::last_active_at`]) for this many seconds, provisioned or
++    /// not. `0` = off (the default): provisioned handles then never expire.
++    pub idle_ttl_secs: u64,
+ }
+ 
++/// A handle's `last_active_at` is advanced at most this often. A wake is per
++/// inbound message, and every change rewrites the whole snapshot, so a busy
++/// handle must not dirty the store on each one; the idle TTL is days, not hours.
++const TOUCH_GRANULARITY_SECS: u64 = 3600;
++
+ impl Default for StoreLimits {
+     fn default() -> Self {
+         Self {
+@@ -106,6 +123,7 @@ impl Default for StoreLimits {
+             // hour is not going to be.
+             unprovisioned_ttl_secs: 60 * 60,
+             max_per_controller: 4_096,
++            idle_ttl_secs: 0,
+         }
+     }
+ }
+@@ -298,7 +316,11 @@ impl Store {
+             }),
+             Err(_) => HashMap::new(), // missing → fresh
+         };
++        let loaded_at = now_secs();
+         handles.retain(|_, rec| {
++            if rec.last_active_at == 0 {
++                rec.last_active_at = loaded_at;
++            }
+             let verdict = rec.registration.validate(policy).and_then(|()| {
+                 if is_bounded_did(&rec.controller_vta_did) {
+                     Ok(())
+@@ -457,6 +479,7 @@ impl Store {
+                 controller_vta_did,
+                 allowed_triggers: Vec::new(),
+                 created_at,
++                last_active_at: created_at,
+             },
+         );
+         drop(state);
+@@ -477,6 +500,7 @@ impl Store {
+             Some(rec) if rec.controller_vta_did != caller_did => ProvisionOutcome::NotController,
+             Some(rec) => {
+                 rec.allowed_triggers = policy.allowed_triggers;
++                rec.last_active_at = rec.last_active_at.max(now_secs());
+                 ProvisionOutcome::Ok
+             }
+         };
+@@ -487,6 +511,43 @@ impl Store {
+         outcome
+     }
+ 
++    /// Record a sign of life for `handle` (a delivered wake, a provision that
++    /// changed nothing). Advances `last_active_at` at most once per
++    /// [`TOUCH_GRANULARITY_SECS`], so it rarely dirties the snapshot.
++    pub fn touch(&self, handle: &str) {
++        self.touch_at(handle, now_secs());
++    }
++
++    /// [`Store::touch`] with an explicit time.
++    pub fn touch_at(&self, handle: &str, now: u64) {
++        let mut state = self.state.write().unwrap();
++        let changed = match state.handles.get_mut(handle) {
++            Some(rec) if now.saturating_sub(rec.last_active_at) >= TOUCH_GRANULARITY_SECS => {
++                rec.last_active_at = now;
++                true
++            }
++            _ => false,
++        };
++        drop(state);
++        if changed {
++            self.mark_dirty();
++        }
++    }
++
++    /// When `handle` was last active, if it exists.
++    pub fn last_active_at(&self, handle: &str) -> Option<u64> {
++        let state = self.state.read().unwrap();
++        state.handles.get(handle).map(|rec| rec.last_active_at)
++    }
++
++    /// Overwrite a handle's `last_active_at`, for tests that need an old stamp.
++    #[doc(hidden)]
++    pub fn set_last_active_for_test(&self, handle: &str, at: u64) {
++        if let Some(rec) = self.state.write().unwrap().handles.get_mut(handle) {
++            rec.last_active_at = at;
++        }
++    }
++
+     /// Whether `handle`'s stored allowlist is already exactly `triggers` — a
+     /// provision that would change nothing.
+     pub fn allowlist_is(&self, handle: &str, triggers: &[String]) -> bool {
+@@ -595,14 +656,49 @@ impl Store {
+         dropped
+     }
+ 
+-    /// Background sweeper: drop never-provisioned handles every `every`.
++    /// Remove handles with no activity for `ttl_secs`, provisioned or not
++    /// (privacy retention: a phone that stopped using the app should not leave
++    /// its token here for ever). `ttl_secs == 0` is off and removes nothing.
++    /// A device that comes back registers again. Returns how many were dropped.
++    pub fn sweep_idle(&self, ttl_secs: u64, now: u64) -> usize {
++        if ttl_secs == 0 {
++            return 0;
++        }
++        let mut state = self.state.write().unwrap();
++        let idle: Vec<String> = state
++            .handles
++            .iter()
++            .filter(|(_, rec)| {
++                now.saturating_sub(rec.last_active_at.max(rec.created_at)) >= ttl_secs
++            })
++            .map(|(h, _)| h.clone())
++            .collect();
++        for handle in &idle {
++            state.drop_handle(handle);
++        }
++        let dropped = idle.len();
++        drop(state);
++        if dropped > 0 {
++            self.mark_dirty();
++            tracing::info!(dropped, ttl_secs, "swept idle handles");
++        }
++        dropped
++    }
++
++    /// Background sweeper: drop never-provisioned handles (and, when
++    /// `idle_ttl_secs` is set, idle ones) every `every`.
+     pub async fn sweep_loop(self: Arc<Self>, every: Duration, shutdown: CancellationToken) {
+         let ttl = self.limits.unprovisioned_ttl_secs;
++        let idle_ttl = self.limits.idle_ttl_secs;
+         let mut ticker = tokio::time::interval(every);
+         ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+         loop {
+             tokio::select! {
+-                _ = ticker.tick() => { self.sweep_unprovisioned(ttl, now_secs()); }
++                _ = ticker.tick() => {
++                    let now = now_secs();
++                    self.sweep_unprovisioned(ttl, now);
++                    self.sweep_idle(idle_ttl, now);
++                }
+                 _ = shutdown.cancelled() => return,
+             }
+         }
+@@ -1075,6 +1171,130 @@ mod tests {
+         assert_eq!(open(path).len(), 0);
+     }
+ 
++    /// A snapshot written before `last_active_at` existed still loads, and its
++    /// records get a full idle TTL from the load rather than being swept at once.
++    #[test]
++    fn legacy_snapshot_without_last_active_at_loads() {
++        let dir = tempfile::tempdir().unwrap();
++        let path = dir.path().join("gateway-store.json");
++        let legacy = serde_json::json!({
++            "old": {
++                "registration": { "platform": "apns", "token": "ab".repeat(32),
++                                  "topic": "org.openvtc.vta.agent" },
++                "controller_vta_did": "did:web:vta.example",
++                "allowed_triggers": ["did:key:zT"],
++                "created_at": 1_000,
++            },
++        });
++        std::fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
++
++        let before = now_secs();
++        let store = open(path);
++        assert_eq!(store.len(), 1);
++        let active = store.last_active_at("old").unwrap();
++        assert!(active >= before, "stamped with the load time, got {active}");
++        assert_eq!(store.sweep_idle(86_400, now_secs()), 0);
++    }
++
++    /// `last_active_at` is persisted and read back.
++    #[test]
++    fn last_active_at_round_trips_through_the_snapshot() {
++        let dir = tempfile::tempdir().unwrap();
++        let path = dir.path().join("gateway-store.json");
++        let store = open(path.clone());
++        store
++            .insert_at("h".into(), apns_n(1), CONTROLLER.into(), 5_000_000_000)
++            .unwrap();
++        store.touch_at("h", 5_000_100_000);
++        drop(store);
++        assert_eq!(open(path).last_active_at("h"), Some(5_000_100_000));
++    }
++
++    /// The idle sweep drops idle handles, provisioned or not, keeps active
++    /// ones, and does nothing with a TTL of 0.
++    #[test]
++    fn sweep_idle_drops_only_idle_handles() {
++        let store = Store::new();
++        let ttl = 90 * 86_400;
++        let t0 = 1_000_000;
++        for (h, n) in [("idle", 1), ("idle-provisioned", 2), ("active", 3)] {
++            store
++                .insert_at(h.into(), apns_n(n), CONTROLLER.into(), t0)
++                .unwrap();
++        }
++        provision_self(&store, "idle-provisioned");
++        // provision stamps the real clock; put it back to t0 for the test.
++        store
++            .state
++            .write()
++            .unwrap()
++            .handles
++            .get_mut("idle-provisioned")
++            .unwrap()
++            .last_active_at = t0;
++        store.touch_at("active", t0 + ttl - 10);
++
++        assert_eq!(store.sweep_idle(0, t0 + 10 * ttl), 0, "ttl 0 is off");
++        assert_eq!(
++            store.sweep_idle(ttl, t0 + ttl - 1),
++            0,
++            "nothing idle long enough yet"
++        );
++        assert_eq!(store.sweep_idle(ttl, t0 + ttl), 2);
++        assert_eq!(store.len(), 1);
++        assert!(store.last_active_at("active").is_some());
++    }
++
++    /// Touches closer together than the granularity do not move the stamp (and
++    /// do not dirty the snapshot).
++    #[test]
++    fn touch_is_coalesced() {
++        let store = Store::new();
++        store
++            .insert_at("h".into(), apns_n(1), CONTROLLER.into(), 10_000)
++            .unwrap();
++        store.touch_at("h", 10_000 + TOUCH_GRANULARITY_SECS - 1);
++        assert_eq!(store.last_active_at("h"), Some(10_000));
++        store.touch_at("h", 10_000 + TOUCH_GRANULARITY_SECS);
++        assert_eq!(
++            store.last_active_at("h"),
++            Some(10_000 + TOUCH_GRANULARITY_SECS)
++        );
++        store.touch_at("missing", 99_999_999); // no panic, no effect
++    }
++
++    /// The sweeper task applies the idle TTL too.
++    #[tokio::test(start_paused = true)]
++    async fn sweep_loop_applies_the_idle_ttl() {
++        let store = Arc::new(Store::with_limits(StoreLimits {
++            idle_ttl_secs: 1,
++            ..StoreLimits::default()
++        }));
++        store
++            .insert_at("idle".into(), apns_n(1), CONTROLLER.into(), 0)
++            .unwrap();
++        // Provisioned, so only the idle sweep can drop it.
++        provision_self(&store, "idle");
++        store
++            .state
++            .write()
++            .unwrap()
++            .handles
++            .get_mut("idle")
++            .unwrap()
++            .last_active_at = 0;
++        let shutdown = CancellationToken::new();
++        let task = tokio::spawn(
++            store
++                .clone()
++                .sweep_loop(Duration::from_secs(60), shutdown.clone()),
++        );
++        tokio::time::sleep(Duration::from_secs(61)).await;
++        assert_eq!(store.len(), 0);
++        shutdown.cancel();
++        task.await.unwrap();
++    }
++
+     /// The sweeper task runs on its interval under a paused clock.
+     #[tokio::test(start_paused = true)]
+     async fn sweep_loop_runs_on_its_interval() {
+diff --git a/tests/api.rs b/tests/api.rs
+index 944b723..4b55630 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -1604,3 +1604,62 @@ async fn unregister_is_rate_limited_anonymously() {
+     }
+     assert_eq!(answered, burst as usize);
+ }
++
++// ─── idle TTL: activity stamps ────────────────────────────────────────────
++
++#[tokio::test]
++async fn delivered_wake_and_provision_stamp_last_active() {
++    let st = state().await;
++    let app = router(st.clone());
++    let (vta, trigger) = (signing_key(), signing_key());
++    let handle = register_apns(&app, &apns_token(), &did_key_for(&vta)).await;
++
++    // Pretend the handle has been quiet for two days.
++    let two_days_ago = chrono::Utc::now().timestamp() as u64 - 2 * 86_400;
++    st.store.set_last_active_for_test(&handle, two_days_ago);
++
++    // A provision stamps it.
++    let prov = tt_doc(
++        PUSH_PROVISION,
++        json!({ "handle": handle, "policy": { "allowedTriggers": [did_key_for(&trigger)] } }),
++    );
++    let doc = body_json(
++        app.clone()
++            .oneshot(post(&prov, Some(&vta)).await)
++            .await
++            .unwrap(),
++    )
++    .await;
++    assert!(is_success(&doc), "{doc}");
++    let after_provision = st.store.last_active_at(&handle).unwrap();
++    assert!(
++        after_provision > two_days_ago + 86_000,
++        "provision stamps it"
++    );
++
++    // So does a delivered wake.
++    st.store.set_last_active_for_test(&handle, two_days_ago);
++    let wake = tt_doc(PUSH_WAKE, json!({ "handle": handle, "v": 1 }));
++    let doc = body_json(
++        app.clone()
++            .oneshot(post(&wake, Some(&trigger)).await)
++            .await
++            .unwrap(),
++    )
++    .await;
++    assert_eq!(doc["payload"]["status"], "delivered", "{doc}");
++    assert!(st.store.last_active_at(&handle).unwrap() > two_days_ago + 86_000);
++
++    // A refused wake does not.
++    st.store.set_last_active_for_test(&handle, two_days_ago);
++    let imposter = signing_key();
++    let doc = body_json(
++        app.clone()
++            .oneshot(post(&wake, Some(&imposter)).await)
++            .await
++            .unwrap(),
++    )
++    .await;
++    assert!(!is_success(&doc));
++    assert_eq!(st.store.last_active_at(&handle), Some(two_days_ago));
++}
+-- 
+2.53.0
+
