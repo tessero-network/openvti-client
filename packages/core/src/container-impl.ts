@@ -137,6 +137,9 @@ export class MainContainer implements Container {
 
     this._container.registerInstance(TOKENS.SCREEN_PREFACE, Preface)
     this._container.registerInstance(TOKENS.SCREEN_DEVELOPER, Developer)
+    // The legal texts belong to the app; the framework has none to show.
+    this._container.registerInstance(TOKENS.SCREEN_TERMS_OF_USE, () => null)
+    this._container.registerInstance(TOKENS.SCREEN_PRIVACY_NOTICE, () => null)
     this._container.registerInstance(TOKENS.SCREEN_TERMS, { screen: ScreenTerms, version: TermsVersion })
     this._container.registerInstance(TOKENS.SCREEN_SPLASH, Splash)
     this._container.registerInstance(TOKENS.SCREEN_UPDATE_AVAILABLE, UpdateAvailable)

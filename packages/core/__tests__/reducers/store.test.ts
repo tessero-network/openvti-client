@@ -198,4 +198,24 @@ describe('Store reducer', () => {
       expect((defaultState as any).witness?.activeWitnessConnectionId).toBeUndefined()
     })
   })
+
+  test('DID_AGREE_TO_TERMS stores the version and the time of the acknowledgement', () => {
+    const at = '2026-12-03T10:00:00.000Z'
+    const returnedState = storeReducer(defaultState, {
+      type: DispatchAction.DID_AGREE_TO_TERMS,
+      payload: [{ DidAgreeToTerms: '3', DidAgreeToTermsAt: at }],
+    })
+    expect(returnedState.onboarding.didAgreeToTerms).toBe('3')
+    expect(returnedState.onboarding.didAgreeToTermsAt).toBe(at)
+  })
+
+  test('DID_AGREE_TO_TERMS without a time keeps the earlier one', () => {
+    const first = storeReducer(defaultState, {
+      type: DispatchAction.DID_AGREE_TO_TERMS,
+      payload: [{ DidAgreeToTerms: '2', DidAgreeToTermsAt: '2026-11-01T00:00:00.000Z' }],
+    })
+    const second = storeReducer(first, { type: DispatchAction.DID_AGREE_TO_TERMS, payload: [{ DidAgreeToTerms: '3' }] })
+    expect(second.onboarding.didAgreeToTerms).toBe('3')
+    expect(second.onboarding.didAgreeToTermsAt).toBe('2026-11-01T00:00:00.000Z')
+  })
 })

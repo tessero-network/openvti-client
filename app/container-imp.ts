@@ -74,6 +74,8 @@ import PINExplainer from './src/screens/PINExplainer'
 import Preface from './src/screens/Preface'
 import Splash from './src/screens/Splash'
 import Terms, { TermsVersion } from './src/screens/Terms'
+import TermsOfUse from './src/screens/TermsOfUse'
+import PrivacyNotice from './src/screens/PrivacyNotice'
 import { VersionCheckService } from './src/services/version'
 import {
   BCDispatchAction,
@@ -235,6 +237,18 @@ export class AppContainer implements Container {
               testID: testIdWithKey('AboutThisApp'),
               onPress: () => this.navigate(Stacks.SettingStack as never, { screen: Screens.About } as never),
             },
+            {
+              title: this.t('Settings.TermsOfUse'),
+              accessibilityLabel: this.t('Settings.TermsOfUse'),
+              testID: testIdWithKey('TermsOfUse'),
+              onPress: () => this.navigate(Stacks.SettingStack as never, { screen: Screens.TermsOfUse } as never),
+            },
+            {
+              title: this.t('Settings.PrivacyStatement'),
+              accessibilityLabel: this.t('Settings.PrivacyStatement'),
+              testID: testIdWithKey('PrivacyNotice'),
+              onPress: () => this.navigate(Stacks.SettingStack as never, { screen: Screens.PrivacyNotice } as never),
+            },
           ],
         },
       ],
@@ -327,6 +341,8 @@ export class AppContainer implements Container {
     this._container.registerInstance(TOKENS.SCREEN_TERMS, { screen: Terms, version: TermsVersion })
     this._container.registerInstance(TOKENS.SCREEN_PIN_EXPLAINER, PINExplainer)
     this._container.registerInstance(TOKENS.SCREEN_DEVELOPER, Developer)
+    this._container.registerInstance(TOKENS.SCREEN_TERMS_OF_USE, TermsOfUse)
+    this._container.registerInstance(TOKENS.SCREEN_PRIVACY_NOTICE, PrivacyNotice)
 
     const resolver = new RemoteOCABundleResolver(Config.OCA_URL ?? '', {
       brandingOverlayType: BrandingOverlayType.Branding10,

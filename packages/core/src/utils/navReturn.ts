@@ -47,6 +47,8 @@ const RESTORABLE: ReadonlySet<string> = new Set<string>([
   Screens.Language,
   Screens.DataRetention,
   Screens.About,
+  Screens.TermsOfUse,
+  Screens.PrivacyNotice,
   Screens.AutoLock,
   Screens.HistorySettings,
   Screens.HistoryPage,

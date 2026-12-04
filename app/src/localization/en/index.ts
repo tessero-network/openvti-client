@@ -1,5 +1,8 @@
+import legal from './legal'
+
 // prettier-ignore
 const translation = {
+  "Legal": legal,
   "BCID": {
     "GetID": "Get BCID",
     "GetDigitalID": "Get your Person credential",
@@ -41,7 +44,7 @@ const translation = {
   },
   "CameraDisclosure": {
     "AllowCameraUse": "Allow camera use",
-    "CameraDisclosure": "The camera is used to scan QR codes that initiate a credential offer or credential request. No information about the images is stored, used for analytics, or shared.",
+    "CameraDisclosure": "The camera is used to scan QR codes that start a connection, a credential offer or a credential request. The camera images are processed on your phone, and are not stored or sent anywhere. What a QR code contains, such as an invitation, is then used to connect you with the other party.",
     "ToContinueUsing": "To continue using the OpenVTI Client scan feature, please allow camera permissions.",
     "Allow": "Allow",
     "OpenSettings": "Open settings",
@@ -78,7 +81,7 @@ const translation = {
     "AgentParagraph": "Not that kind of agent — this one works for you online, even when your phone is off. It keeps your identities and cards, and asks you before it does anything important.",
     // Page 4: Security
     "SecurityHeading": "Secure by Design",
-    "SecurityParagraph": "Protected by PIN and optional biometrics. Your data never leaves your device.",
+    "SecurityParagraph": "Protected by PIN and optional biometrics. Your credentials and chats are stored on your device, not with us.",
     "GetStarted": "Get Started",
     // Legacy keys (kept for backwards compatibility)
     "DifferentWalletHeading": "A different smart wallet",
@@ -86,7 +89,7 @@ const translation = {
     "DigitalCredentialsHeading": "Digital credentials",
     "DigitalCredentialsParagraph": "Digital credentials are the electronic equivalent of physical credentials such as certifications and permits offered by participating services.\n\nServices are simplified and expedited as organizations and individuals can confirm who you are with trusted information from digital credentials.",
     "PrivateConfidentialHeading": "Private and confidential",
-    "PrivateConfidentialParagraph": "Your privacy is important.\n\nThe Applied Social Media Lab doesn't know when you use digital credentials, unless you're interacting with them. No analytics are recorded.\n\nYou approve every use of your digital credentials, and only provide the information that's needed.",
+    "PrivateConfidentialParagraph": "Your privacy is important.\n\nThe relay servers that deliver your messages cannot read them, but they can see technical data such as your messaging address, IP address and message timing. See the Privacy Notice for the details. The app does not include an analytics service.\n\nYou approve every use of your digital credentials, and only provide the information that's needed.",
   },
   "Preface": {
     "Paragraph1": "Most people will not have a need for OpenVTI Client because very few digital credentials are currently available.",
@@ -96,7 +99,9 @@ const translation = {
   },
   "Screens": {
     "Onboarding": "OpenVTI Client",
-    "Terms": "Terms of Use",
+    "Terms": "Before you start",
+    "TermsOfUse": "Terms of Use",
+    "PrivacyNotice": "Privacy Notice",
     "Settings": "Menu",
     "Preface": "OpenVTI Client",
     "VerificationSteps": "Setup steps",
@@ -181,8 +186,8 @@ const translation = {
     "HelpUsingOpenVTIClient": "Help using OpenVTI Client",
     "GiveFeedback": "Give feedback",
     "ReportAProblem": "Report a problem",
-    "TermsOfUse": "Terms of use",
-    "PrivacyStatement": "Privacy statement",
+    "TermsOfUse": "Terms of Use",
+    "PrivacyStatement": "Privacy Notice",
     "VulnerabilityDisclosurePolicy": "Vulnerability disclosure policy",
     "Accessibility": "Accessibility",
     "IntroductionToTheApp": "Introduction to the app",
@@ -291,7 +296,7 @@ const translation = {
     "RequestedInformation": "They will receive the following information:",
     "FromAccountPrefix": "From your",
     "FromAccount": "Account",
-    "PrivacyNotice": "Privacy notice",
+    "PrivacyNotice": "Privacy Notice",
     "ReportSuspiciousPrefix": "Not you?",
     "ReportSuspicious": "Report Suspicious Activity",
     "NoLoginInstructions": "You will need to go to their website first if you want to log in to it. You can't log in to services directly from this app.",
@@ -300,7 +305,7 @@ const translation = {
     "NotListed": "Services not listed?",
     "NotListedDescription": "Services that are only available to specific people or people in specific professions are not listed above.",
     "NotListedDescriptionContact": "Contact the service to the the link to their website.",
-    "PrivacyPolicy": "Privacy Policy",
+    "PrivacyPolicy": "Privacy Notice",
     "LoginErrorTitle": "Unable to quick login to service"
   },
   "Unified": {
@@ -530,7 +535,7 @@ const translation = {
     "CollectionNoticePart1": "Turning on remote troubleshooting will",
     "CollectionNoticeBold": " record Wallet and Credential usage and any associated personal information",
     "CollectionNoticePart2": " while it is turned on.\n\nRemote troubleshooting turns off after 1 hour. The information collected is deleted after 3 days.\n\nThis information is collected solely for the purpose of customer support and troubleshooting.\n\nFor more information, including who to contact, read the",
-    "CollectionNoticeLink": "Privacy Policy.",
+    "CollectionNoticeLink": "Privacy Notice.",
     "CollectionNoticeWarning": "Only turn on remote troubleshooting if you contacted the support line first and a support agent asked you to turn it on. They will never contact first. You are never required to turn it on.",
     "CheckBoxTitle": "I understand and want to turn on remote troubleshooting.",
     "IAgree": "I Agree",

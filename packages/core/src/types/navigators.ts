@@ -54,6 +54,8 @@ export enum Screens {
   MyProfiles = 'My Profiles',
   TogglePushNotifications = 'Toggle Push Notifications',
   Developer = 'Developer',
+  TermsOfUse = 'Terms of Use',
+  PrivacyNotice = 'Privacy Notice',
   CustomNotification = 'Custom Notification',
   ProofChangeCredential = 'Choose a credential',
   ProofRequests = 'Proof Requests',
@@ -347,6 +349,8 @@ export type SettingStackParams = {
   [Screens.ToggleWitnessing]: undefined
   [Screens.ToggleLocalityConfirmation]: undefined
   [Screens.About]: undefined
+  [Screens.TermsOfUse]: undefined
+  [Screens.PrivacyNotice]: undefined
   [Screens.ExportWallet]: undefined
   [Screens.ImportWallet]: undefined
   // profileId given: edit that profile. Omitted: create a new one.

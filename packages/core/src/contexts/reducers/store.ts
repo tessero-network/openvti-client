@@ -932,6 +932,7 @@ export const reducer = <S extends State>(state: S, action: ReducerAction<Dispatc
       const onboarding: OnboardingState = {
         ...state.onboarding,
         didAgreeToTerms: version ?? true,
+        didAgreeToTermsAt: terms?.DidAgreeToTermsAt ?? state.onboarding.didAgreeToTermsAt,
       }
       const newState = {
         ...state,

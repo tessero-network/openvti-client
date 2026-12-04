@@ -67,6 +67,8 @@ export const SCREEN_TOKENS = {
   SCREEN_TERMS: 'screen.terms',
   SCREEN_ONBOARDING: 'screen.onboarding',
   SCREEN_DEVELOPER: 'screen.developer',
+  SCREEN_TERMS_OF_USE: 'screen.terms-of-use',
+  SCREEN_PRIVACY_NOTICE: 'screen.privacy-notice',
   SCREEN_ONBOARDING_ITEM: 'screen.onboarding.item',
   SCREEN_ONBOARDING_PAGES: 'screen.onboarding.pages',
   SCREEN_SPLASH: 'screen.splash',
@@ -229,6 +231,8 @@ export type TokenMapping = {
   [TOKENS.STACK_ONBOARDING]: React.FC<OnboardingStackProps>
   [TOKENS.SCREEN_TERMS]: { screen: React.FC; version: boolean | string }
   [TOKENS.SCREEN_DEVELOPER]: React.FC
+  [TOKENS.SCREEN_TERMS_OF_USE]: React.FC
+  [TOKENS.SCREEN_PRIVACY_NOTICE]: React.FC
   [TOKENS.SCREEN_ONBOARDING_PAGES]: (onTutorialCompleted: GenericFn, OnboardingTheme: any) => Array<Element>
   [TOKENS.SCREEN_SPLASH]: React.FC<SplashProps>
   [TOKENS.SCREEN_SCAN]: React.FC

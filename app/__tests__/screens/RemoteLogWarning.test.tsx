@@ -1,8 +1,14 @@
-import { render } from '@testing-library/react-native'
+import { fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
 
 import { BasicAppContext } from '../../__mocks__/helpers/app'
 import RemoteLogWarning from '../../src/screens/RemoteLogWarning'
+
+const mockNavigate = jest.fn()
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ navigate: mockNavigate }),
+}))
 
 jest.mock('react-native-splash-screen', () => ({}))
 
@@ -19,5 +25,17 @@ describe('RemoteLogWarning Screen', () => {
     )
 
     expect(tree).toMatchSnapshot()
+  })
+
+  test('links the Privacy Notice in the app, not an external page', () => {
+    const { getByTestId } = render(
+      <BasicAppContext>
+        <RemoteLogWarning onEnablePressed={jest.fn()} onBackPressed={jest.fn()} />
+      </BasicAppContext>
+    )
+
+    fireEvent.press(getByTestId('com.ariesbifold:id/RemoteLogging.CollectionNoticeLink'))
+
+    expect(mockNavigate).toHaveBeenCalledWith('Privacy Notice')
   })
 })

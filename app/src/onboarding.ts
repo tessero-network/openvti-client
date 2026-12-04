@@ -1,6 +1,7 @@
 import { Agent } from '@credo-ts/core'
 import { Config, OnboardingTask, Screens } from '@bifold/core'
 
+import { TERMS_VERSION } from './legal/constants'
 import { BCState } from './store'
 
 export const isPrefaceComplete = (didSeePreface: boolean, showPreface: boolean): OnboardingTask => {
@@ -15,9 +16,16 @@ export const isUpdateCheckComplete = (needsUpdate: boolean, dismissed: boolean):
   return { name: Screens.UpdateAvailable, completed: dismissed || (!dismissed && !needsUpdate) }
 }
 
-export const isTermsComplete = (): OnboardingTask => {
-  // TODO: Re-enable terms screen later once we agree what terms we want to place on the wallet
-  return { name: Screens.Terms, completed: true }
+/**
+ * The first-run notice and Terms: complete only once the person has acknowledged the CURRENT terms version.
+ * A stored value that is not that version (nothing stored, `true` from an older build, an older version string)
+ * is not an acknowledgement, so it shows again after an upgrade or a version bump.
+ */
+export const isTermsComplete = (
+  didAgreeToTerms: boolean | string | undefined,
+  termsVersion: string
+): OnboardingTask => {
+  return { name: Screens.Terms, completed: didAgreeToTerms === termsVersion }
 }
 
 export const isPINCreationComplete = (didCreatePIN: boolean): OnboardingTask => {
@@ -69,6 +77,7 @@ export const generateOnboardingWorkflowSteps = (
   const {
     didSeePreface,
     didCompleteTutorial,
+    didAgreeToTerms,
     didCreatePIN,
     didConsiderBiometry,
     didConsiderPushNotifications,
@@ -86,7 +95,7 @@ export const generateOnboardingWorkflowSteps = (
     isPrefaceComplete(didSeePreface, showPreface ?? false),
     isUpdateCheckComplete(needsUpdate, dismissed),
     isOnboardingTutorialComplete(didCompleteTutorial),
-    isTermsComplete(),
+    isTermsComplete(didAgreeToTerms, TERMS_VERSION),
     isPINCreationComplete(didCreatePIN),
     isBiometryComplete(didConsiderBiometry),
     isPushNotificationComplete(didConsiderPushNotifications, enablePushNotifications),
