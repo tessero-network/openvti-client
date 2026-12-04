@@ -16,7 +16,7 @@
  * closed app shows only generic text when woken (plan §2); this module does
  * not handle wakes.
  */
-import { registerWithGateway, type GatewayWakeHandle, type PushRegistration } from './pushGateway'
+import { registerWithGateway, unregisterPush, type GatewayWakeHandle, type PushRegistration } from './pushGateway'
 
 export interface PushWakeDeps {
   /** The gateway's HTTPS base URL; empty or undefined means push is off. */
@@ -183,5 +183,117 @@ export async function enablePushWake(deps: PushWakeDeps): Promise<PushWakeOutcom
       () => 'failed' as const
     )
   }
+  return outcome
+}
+
+/** The kept handles, as {@link unregisterPushHandles} needs them: look one up, forget it, list whose are kept. */
+export interface UnregisterHandleStore {
+  get(agentDid: string): Promise<KeptWakeHandle | undefined>
+  remove(agentDid: string): Promise<void>
+  agents(): Promise<string[]>
+}
+
+export interface PushUnregisterDeps {
+  /** The gateway's HTTPS base URL; empty or undefined means push is off and nothing is sent. */
+  gatewayUrl?: string
+  handles: UnregisterHandleStore
+  /**
+   * This phone's current platform token, read without starting anything (never minting one): the gateway wants the
+   * token a handle was registered with, and the phone keeps only a fingerprint of it.
+   */
+  currentRegistration(): Promise<PushRegistration | undefined>
+  unregister?: typeof unregisterPush
+  /** Never given a token. */
+  log(message: string, data?: Record<string, unknown>): void
+}
+
+/** Which handles to withdraw: every one this phone holds, or the ones kept for these agents. */
+export type UnregisterScope = 'all' | { agents: string[] }
+
+/**
+ * What a run did. `gone` handles are forgotten here too; `kept` ones stay on the phone for a later try (the gateway
+ * could not be reached or asked, or the token has since changed so the handle cannot be proven).
+ */
+export type PushUnregisterOutcome =
+  | { status: 'off' }
+  | { status: 'ran'; gone: number; kept: number; note?: 'noToken' | 'unsupported' | 'rateLimited' | 'unreachable' }
+
+// One run at a time: a switch turned off and an unlink that land together would otherwise both send the same request.
+let unregisterQueue: Promise<unknown> = Promise.resolve()
+
+/**
+ * Ask the gateway to forget this phone's handles and tokens (`push/unregister/0.2`), then drop the local record of each
+ * one it answered for. The wake channel at the agent (`device/set-wake`, empty) is a separate step the caller keeps.
+ *
+ * Best effort, and never throws or waits long: a person's action (turning notifications off, wiping, unlinking)
+ * never depends on it. Idempotent: a handle is sent only while it is still kept, and the gateway answers the same
+ * whether or not it held it. A failure leaves the record for the next run; the app has no retry queue of its own,
+ * so a later run happens only when one of those actions is taken again (the gateway's idle sweep, when a deployment
+ * sets one, is the backstop). A gateway without the task (`unsupportedType`) is not asked again in the same run.
+ */
+export function unregisterPushHandles(
+  deps: PushUnregisterDeps,
+  scope: UnregisterScope = 'all'
+): Promise<PushUnregisterOutcome> {
+  const run = unregisterQueue.then(() => runUnregister(deps, scope))
+  unregisterQueue = run.catch(() => undefined)
+  return run
+}
+
+async function runUnregister(deps: PushUnregisterDeps, scope: UnregisterScope): Promise<PushUnregisterOutcome> {
+  const gatewayUrl = deps.gatewayUrl?.trim()
+  if (!gatewayUrl) return { status: 'off' }
+  const outcome = { status: 'ran' as const, gone: 0, kept: 0 } as PushUnregisterOutcome & { status: 'ran' }
+  try {
+    const agents = scope === 'all' ? await deps.handles.agents() : scope.agents
+    const pending: { agentDid: string; kept: KeptWakeHandle }[] = []
+    for (const agentDid of agents) {
+      const kept = await deps.handles.get(agentDid).catch(() => undefined)
+      if (kept) pending.push({ agentDid, kept })
+    }
+    if (pending.length === 0) return outcome
+    const registration = await deps.currentRegistration().catch(() => undefined)
+    if (!registration) {
+      outcome.kept = pending.length
+      outcome.note = 'noToken'
+      deps.log('push unregister: no token to prove the handles with', { handles: pending.length })
+      return outcome
+    }
+    const tokenKey = tokenKeyOf(registration)
+    const send = deps.unregister ?? unregisterPush
+    for (const { agentDid, kept } of pending) {
+      if (kept.tokenKey !== tokenKey) {
+        // Registered with another token than this phone holds now: the gateway cannot be given what it asks for.
+        outcome.kept += 1
+        continue
+      }
+      try {
+        const result = await send(gatewayUrl, {
+          handle: kept.handle.handle,
+          platform: registration.platform,
+          token: registration.token,
+        })
+        if (result.status === 'gone') {
+          await deps.handles.remove(agentDid).catch(() => undefined)
+          outcome.gone += 1
+          continue
+        }
+        // The gateway cannot or will not say now: leave this one and the rest for a later run.
+        outcome.kept += pending.length - outcome.gone - outcome.kept
+        outcome.note = result.status
+        break
+      } catch (e) {
+        // Not reachable (or refused as malformed): the same gateway would make every other wait as long.
+        outcome.kept += pending.length - outcome.gone - outcome.kept
+        outcome.note = 'unreachable'
+        deps.log('push unregister: failed', { error: e instanceof Error ? e.message : String(e) })
+        break
+      }
+    }
+  } catch (e) {
+    deps.log('push unregister: failed', { error: e instanceof Error ? e.message : String(e) })
+    outcome.note = 'unreachable'
+  }
+  deps.log('push unregister', { gone: outcome.gone, kept: outcome.kept, note: outcome.note })
   return outcome
 }

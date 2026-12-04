@@ -4,11 +4,11 @@
  * for this agent. It renders nothing, and does nothing in a build that names no
  * push gateway.
  */
-import { useStore, vtaAgent } from '@bifold/core'
+import { useStore, vtaAgent, VTA_UNLINKING_EVENT } from '@bifold/core'
 import { useAgent } from '@bifold/react-hooks'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import React, { useEffect, useRef } from 'react'
-import { AppState } from 'react-native'
+import { AppState, DeviceEventEmitter } from 'react-native'
 import { Config } from 'react-native-config'
 
 import BCLogger from '@/utils/logger'
@@ -20,8 +20,10 @@ import {
   linkedAgentsWithoutWake,
   notificationsAllowedNow,
   showHandleLimit,
+  unregisterPhoneFromGateway,
   whenPlatformTokenArrives,
 } from './pushDefaults'
+import { watchUnlinkForUnregister } from './pushOnUnlink'
 import { watchPushPermission } from './pushPermissionWatch'
 import { enablePushWake } from './pushWake'
 
@@ -54,6 +56,12 @@ const PushLinkListener: React.FC = () => {
       unwakeableAgents: () => linkedAgentsWithoutWake(agent),
     })
   }, [agent])
+
+  // An agent removed from this phone: the gateway forgets the handle kept for it (the agent is told in core).
+  useEffect(() => {
+    if (!Config.PUSH_GATEWAY_URL?.trim()) return
+    return watchUnlinkForUnregister(DeviceEventEmitter, VTA_UNLINKING_EVENT, unregisterPhoneFromGateway)
+  }, [])
 
   useEffect(() => {
     if (!agent || !Config.PUSH_GATEWAY_URL?.trim()) return

@@ -10,7 +10,9 @@
  * - `status` / `setup`: the notification permission, read or requested.
  * - `toggle(true)`: make this phone wakeable by its agent (`enablePushWake`).
  * - `toggle(false)`: stop its agent waking it (`device/set-wake` with no handle),
+ *   ask the push gateway to forget its handles and token (`push/unregister`),
  *   and withdraw this install's token from the platform push service.
+ * - `unregister`: the gateway step alone, for "Wipe this phone".
  */
 import type { Config } from '@bifold/core'
 import type { Agent } from '@credo-ts/core'
@@ -27,6 +29,11 @@ export interface PushConfigDeps {
   requestPermission(): Promise<PermissionState>
   enableWake(agent: Agent): Promise<PushWakeOutcome>
   clearWake(agent: Agent): Promise<unknown>
+  /**
+   * Ask the push gateway to forget this phone's handles and token (`push/unregister`). Best effort: it never throws
+   * into the caller. Runs before {@link stopPlatformPush}, which on Android deletes the token it needs.
+   */
+  unregister(): Promise<unknown>
   /** Withdraw this install's token from the platform push service. */
   stopPlatformPush(): Promise<void>
   log(message: string, data?: Record<string, unknown>): void
@@ -62,6 +69,8 @@ export function pushNotificationsConfig(deps: PushConfigDeps): PushNotifications
       // Not when an approval rule held the change: the agent kept the wake
       // channel, bifold puts the switch back on, and the token must still work.
       if (!state && !held) {
+        // The gateway first: the token it wants is still readable, and the agent's answer does not matter to it.
+        await deps.unregister().catch((e) => deps.log('push unregister: failed', { error: errorText(e) }))
         try {
           await deps.stopPlatformPush()
         } catch (e) {
@@ -71,7 +80,14 @@ export function pushNotificationsConfig(deps: PushConfigDeps): PushNotifications
       // Not known, for now. Explicit, so this also fits bifold's coming toggle type, which reads this value.
       return undefined
     },
+    unregister: async () => {
+      await deps.unregister().catch((e) => deps.log('push unregister: failed', { error: errorText(e) }))
+    },
   }
+}
+
+function errorText(e: unknown): string {
+  return e instanceof Error ? e.message : String(e)
 }
 
 /** The agent held set-wake for an approval (bifold's device refusal `awaitingApproval`). */
