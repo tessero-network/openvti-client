@@ -66,6 +66,9 @@ const translation = {
     "AddFirstCredential": "Add Credential"
   },
   "Onboarding": {
+    // Page 0: Demonstration app
+    "DemoHeading": "Demonstration app",
+    "DemoParagraph": "OpenVTI Client is a demonstration of decentralized identity and credentials, not a production service. Use it for testing only, and don't put real personal, financial or sensitive information in it. Features may change or stop working, and data may be lost.",
     // Page 1: Welcome
     "WelcomeHeading": "Welcome",
     "WelcomeParagraph": "Take control of your digital identity. Receive credentials, build trusted connections, and decide what to share.",

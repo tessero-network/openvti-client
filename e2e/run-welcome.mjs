@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * The welcome slides (wallet #339, 238), on a fresh install before onboarding:
+ * The welcome slides (wallet #339, 238), on a fresh install before onboarding (the first slide is the
+ * demonstration-app notice; the driver taps Next past it to the welcome slide):
  *   welcome-learn-more   the welcome slide's "Learn more about the OpenVTI Client project" link (LearnMoreAboutTheOpenVTIClientProject)
  *                        opens https://www.appliedtechnologylab.org/projects#keyring (Safari comes to the front; on
  *                        Android, a browser package takes the foreground)
@@ -48,6 +49,13 @@ try {
   await d.activateApp(BID);
   await sleep(4000);
 
+  // The carousel opens on the demonstration-app slide; its words are kept for the layout rules, then Next to Welcome.
+  const demoSlide = await d.getPageSource();
+  if (await existsTestId(d, "Next", 45000)) {
+    await tapTestId(d, "Next", 5000);
+    await sleep(1200);
+  }
+
   // The welcome slide's link, by its label-derived testID; tapping it should bring Safari forward. A loaded CI
   // runner shows the first slide late on both platforms: an iOS simulator on a slow host had the link in its tree
   // 19 s after activation (run 38059701844; the failure capture showed it), and an emulator can have System UI's own
@@ -85,8 +93,8 @@ try {
     detail: link ? `the link is there; tapping it brought ${opened} forward${anr}` : `no LearnMoreAboutTheOpenVTIClientProject on the first slide${anr}`,
   }));
 
-  // To the agent slide: Next until its words show (4th of 5). Each slide's page source is kept for the layout rules.
-  const slides = [];
+  // To the agent slide: Next until its words show (5th of 6). Each slide's page source is kept for the layout rules.
+  const slides = [demoSlide];
   let src = await d.getPageSource();
   slides.push(src);
   for (let i = 0; i < 5 && !agentWords(src); i++) {
@@ -100,7 +108,7 @@ try {
   await screenshot(d, "welcome-agent-slide").catch(() => undefined);
   await rows.row("agent-slide-words", () => ({
     ok: /^Not that kind of agent —/.test(words),
-    detail: words ? `"${words.slice(0, 90)}…"` : 'no paragraph beginning "Not that kind of agent" within five slides',
+    detail: words ? `"${words.slice(0, 90)}…"` : 'no paragraph beginning "Not that kind of agent" within the slides',
   }));
 
   // The icon: the one-glyph text (a private-use character) on the slide, measured in points.
@@ -156,7 +164,7 @@ try {
   }
 
   // Back to the first slide for the onboarding that follows.
-  for (let i = 0; i < 5 && (await existsTestId(d, "Back", 1500)); i++) await tapTestId(d, "Back", 5000).catch(() => undefined);
+  for (let i = 0; i < 6 && (await existsTestId(d, "Back", 1500)); i++) await tapTestId(d, "Back", 5000).catch(() => undefined);
 } catch (e) {
   rows.fatal(e);
   if (d) await screenshot(d, "welcome-failure").catch(() => undefined);
