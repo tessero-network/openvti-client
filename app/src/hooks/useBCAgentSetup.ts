@@ -19,6 +19,7 @@ import {
   setTspCarriageEnabled,
   setDidCommV2Enabled,
   openWalletMailbox,
+  acknowledgeAfterStorage,
   vtaAgent,
 } from '@bifold/core'
 import { Agent } from '@credo-ts/core'
@@ -425,6 +426,8 @@ const useBCAgentSetup = () => {
       await migrateRCardTemplateProofs(newAgent)
 
       logger.info(`configuring message pickup for ${mediatorUrl}`)
+      // The mediator deletes what the phone acknowledges: only after the message is stored (pickupAckAfterStore.ts).
+      acknowledgeAfterStorage(newAgent)
       await configureMessagePickup(newAgent)
       // Not awaited: an unreachable mailbox mediator must never hold up start-up (a sign-in is several round trips).
       void openWalletMailboxIfConfigured(newAgent, v2MailboxOn(didcommSwitches))

@@ -138,6 +138,28 @@ exports[`Settings Screen Renders correctly 1`] = `
             "title": "Settings.WalletBackup",
           },
         },
+        Object {
+          "data": Array [
+            Object {
+              "accessibilityLabel": "DeleteMyData.Title",
+              "onPress": [Function],
+              "testID": "com.ariesbifold:id/DeleteMyData",
+              "title": "DeleteMyData.Title",
+            },
+            Object {
+              "accessibilityLabel": "WipePhone.Title",
+              "onPress": [Function],
+              "testID": "com.ariesbifold:id/WipePhone",
+              "title": "WipePhone.Title",
+            },
+          ],
+          "header": Object {
+            "icon": Object {
+              "name": "delete-outline",
+            },
+            "title": "Settings.YourData",
+          },
+        },
       ]
     }
     getItem={[Function]}
@@ -2072,6 +2094,28 @@ exports[`Settings Screen Renders correctly with wallet naming capability enabled
               "name": "backup",
             },
             "title": "Settings.WalletBackup",
+          },
+        },
+        Object {
+          "data": Array [
+            Object {
+              "accessibilityLabel": "DeleteMyData.Title",
+              "onPress": [Function],
+              "testID": "com.ariesbifold:id/DeleteMyData",
+              "title": "DeleteMyData.Title",
+            },
+            Object {
+              "accessibilityLabel": "WipePhone.Title",
+              "onPress": [Function],
+              "testID": "com.ariesbifold:id/WipePhone",
+              "title": "WipePhone.Title",
+            },
+          ],
+          "header": Object {
+            "icon": Object {
+              "name": "delete-outline",
+            },
+            "title": "Settings.YourData",
           },
         },
       ]

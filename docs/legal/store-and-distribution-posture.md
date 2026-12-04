@@ -24,7 +24,7 @@ Territories: restrict storefront availability in each console `[to configure]`. 
 | User content: other user content | Message ciphertext, processed on our servers, not linked to identity we hold | Mailbox |
 | Usage data, diagnostics | Only if remote logging is enabled by the user `[to verify; step F]` | Remote logs |
 | Privacy manifest | `app/ios/PrivacyInfo.xcprivacy` exists with required-reason APIs only; extend in step F | Plan §2.5 |
-| Reviewer notes | No account exists; 5.1.1(v) account deletion: "Delete my data" and wipe `[ships with step C]`; UGC 1.2: block/remove contact; abuse contact `[abuse contact email]` | |
+| Reviewer notes | No account exists; 5.1.1(v) account deletion: "Delete my data on the relay" and "Wipe this phone" (both in Settings); UGC 1.2: block/remove contact; abuse contact `[abuse contact email]` | |
 
 ## 3. Google Data safety (drafted)
 

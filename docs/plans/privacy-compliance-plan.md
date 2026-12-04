@@ -1,6 +1,6 @@
 # Privacy compliance — an honest demo notice, a way to erase your data, and the papers counsel needs
 
-**Status:** Proposed. Draft for counsel and owner review; nothing is built. Step A (this plan and the draft legal documents) is the first PR of the stack.
+**Status:** Proposed. Draft for counsel and owner review; nothing is built. Step A (this plan and the draft legal documents) is the first PR of the stack. Step C (§7.3) is implemented on `feat/privacy-erasure`, not yet run against a live mailbox; see the status under §7.3.
 <!-- plan-format: tiers -->
 **Roadmap epic:** none yet.
 **Scope:** What OpenVTI Client must tell people, let them delete, and document so that running the relay servers (mediator and push gateway) for a bounded demo is defensible under GDPR/UK GDPR, COPPA, ePrivacy and the app-store rules, and which small changes to the app, the gateway and the mediator's operation get there.
@@ -162,7 +162,7 @@ At the v0.53.0 source the following are implemented, and reachable by a phone ac
 
 Also from the research [R], re-checked only for existence above: the Trust Task gates (`recipient` = mediator DID, `issuedAt` within 5 minutes, a Data Integrity proof by a key in the issuer's DID, issuer = authenticated sender, `(sender, id)` claimed once); `account/remove` does not delete messages the account **sent** that sit in others' queues; peer queues, `SESSION:*` (until TTL), the audit log, others' access lists and global counters remain; the DID can re-register; `SESSION:<id>` holds the plaintext DID; Redis AOF keeps appended ciphertext until a rewrite.
 
-The app today sends only `account/update` to the mailbox (`packages/core/src/modules/trust-tasks/module/walletMailbox.ts`, `VtiMediatorTransport.ts`) [R; both files exist, `git ls-files`]. No client call for purge, delete or remove exists [R, by grep]. `messagePickupLifecycle.ts` handles background and foreground transitions and contains no acknowledgement logic [V: file header, lines 1-24]; whether Credo acknowledges delivered mail after storage is checked in step C (§7.3).
+The app today sends only `account/update` to the mailbox (`packages/core/src/modules/trust-tasks/module/walletMailbox.ts`, `VtiMediatorTransport.ts`) [R; both files exist, `git ls-files`]. No client call for purge, delete or remove exists [R, by grep]. `messagePickupLifecycle.ts` handles background and foreground transitions and contains no acknowledgement logic [V: file header, lines 1-24]; whether Credo acknowledges delivered mail after storage was checked in step C: the wallet mailbox session does, Credo's stock Pickup 2.0 handler does not (this plan's §7.3 status; the companion is `2026-12-03-bam-step-c.md`).
 
 ### 2.3 Terms, notices and consent
 
@@ -385,6 +385,15 @@ Acceptance:
 - Wallet wipe removes the wallet, chat media files, the keychain entries the app owns and local settings, and returns the app to first run (the §6.1 notice shows again).
 - Nothing is sent when the mediator URL is unset.
 - The removal clears the stored mailbox identity so that the next start creates a new account.
+
+**Status (step C, 2026-12-03, branch `feat/privacy-erasure`):** implemented; deviations and findings are in `privacy-compliance-plan/2026-12-03-bam-step-c.md`.
+
+- Unit tests, ordering, `recipient`/`issuedAt`/proof, partial and network failure: done (`mailboxErasure.test.ts`; the proofs verify against a real key in `walletMailbox.credo.test.ts`).
+- Lab run against the pinned mailbox image (account and queues gone, DID able to re-register): **not done**; nothing here was run against a live v0.53.0 mailbox.
+- Acknowledgement: checked. The mailbox session acknowledges after storage; Credo's stock Pickup 2.0 handler did not, and is replaced by `acknowledgeAfterStorage` with a test.
+- Wallet wipe (store, chat media, keychain, hardware and approval keys, settings; returns to first run): implemented with existing primitives; **not exercised on a device**.
+- Nothing is sent when `MAILBOX_MEDIATOR_DID` is unset: done (tested).
+- The removal clears the stored mailbox identity: done (tested). The next start mints a new mailbox and signs it up.
 
 ### 7.4 Push gateway: unregister and idle expiry, and the app call (P1)
 

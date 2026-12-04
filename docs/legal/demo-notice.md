@@ -1,7 +1,7 @@
 # First-run demo notice
 
 > **DRAFT FOR COUNSEL REVIEW. Not legal advice.**
-> **Status / open items:** text for the "Before you start" screen (plan §6.1). Needs counsel's approval of the wording, confirmation of the entity name (A1) and the minimum age (A2). The deletion sentence is added only when step C ships.
+> **Status / open items:** text for the "Before you start" screen (plan §6.1). Needs counsel's approval of the wording, confirmation of the entity name (A1) and the minimum age (A2). The deletion sentence (Paragraph 5) ships with step C and is in the app.
 
 ## Text (paste into localization)
 
@@ -15,7 +15,7 @@
 
 **Paragraph 4:** You must be 18 or older to use this app.
 
-**Added when step C ships `[ships with step C]`:** You can erase your data on the relay at any time in Settings.
+**Paragraph 5:** You can erase your data on the relay at any time in Settings.
 
 **Links:** Terms of Use | Privacy Notice
 

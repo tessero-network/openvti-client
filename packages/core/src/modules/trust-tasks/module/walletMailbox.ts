@@ -50,6 +50,10 @@ const FORWARD = 'https://didcomm.org/routing/2.0/forward'
 export const MEDIATOR_ACCOUNT_UPDATE = 'https://trusttasks.org/spec/messaging/account/update/0.1'
 export const MEDIATOR_WAKE_SET = 'https://trusttasks.org/spec/messaging/wake/set/0.1'
 export const MEDIATOR_WAKE_REQUEST = 'https://trusttasks.org/spec/messaging/wake/request/0.1'
+/** The erasure tasks a phone may send for its own account (mailboxErasure.ts), served at v0.53.0. */
+export const MEDIATOR_QUEUE_PURGE = 'https://trusttasks.org/spec/messaging/queue/purge/0.1'
+export const MEDIATOR_MESSAGE_DELETE = 'https://trusttasks.org/spec/messaging/message/delete/0.1'
+export const MEDIATOR_ACCOUNT_REMOVE = 'https://trusttasks.org/spec/messaging/account/remove/0.1'
 /**
  * The ask every task to the mediator carries, a top-level member the spec allows and the proof covers
  * (affinidi-messaging-sdk `ERROR_FORMAT_MEMBER` = `ERROR_FORMAT_DOCUMENT`, which upstream's own clients send from
@@ -147,29 +151,61 @@ async function mailboxDidFor(agent: Agent, mediator: VtiMediatorEndpoints): Prom
 }
 
 /**
+ * The unsigned Trust Task document for the mailbox's mediator: `recipient` (the mediator), `issuedAt` (the mediator
+ * refuses one older than five minutes) and the ask for a `trust-task-error` refusal, which the proof then covers.
+ * `id` and `issuedAt` can be fixed by a test; in the app they are fresh.
+ */
+export function buildMediatorTask(
+  mailbox: Pick<WalletMailbox, 'did' | 'mediatorDid'>,
+  type: string,
+  payload: Record<string, unknown>,
+  fixed: { id?: string; issuedAt?: string } = {}
+): Record<string, unknown> {
+  return {
+    id: fixed.id ?? `urn:uuid:${utils.uuid()}`,
+    type,
+    issuer: mailbox.did,
+    recipient: mailbox.mediatorDid,
+    issuedAt: fixed.issuedAt ?? wireTimestamp(),
+    ...MEDIATOR_ASK_ERROR_FORMAT,
+    payload,
+  }
+}
+
+/**
  * A Trust Task to the mailbox's mediator, signed for the mailbox DID (eddsa-jcs-2022, proof purpose authentication:
  * what the mediator verifies a management task with), asked over the mailbox's session. Returns the answer's body,
  * the mediator's response document, or its `trust-task-error` document when the task is refused: the caller reads
  * which. Rejects with the mediator's words when it answers a problem-report instead (`VtiMediatorSession.ask`).
  */
-async function askMediator(
+export async function askMediator(
   agent: Agent,
   mailbox: WalletMailbox,
   type: string,
   payload: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
-  const document = {
-    id: `urn:uuid:${utils.uuid()}`,
-    type,
-    issuer: mailbox.did,
-    recipient: mailbox.mediatorDid,
-    issuedAt: wireTimestamp(),
-    ...MEDIATOR_ASK_ERROR_FORMAT,
-    payload,
-  }
+  const document = buildMediatorTask(mailbox, type, payload)
   const signed = await signDocumentProof(agent, document, mailbox.did, { proofPurpose: 'authentication' })
   const answer = await mailbox.session.ask(signed)
   return (answer.body ?? {}) as Record<string, unknown>
+}
+
+/** The mailbox DID this phone keeps for `mediatorDid`, if it has minted one. Never mints. */
+export async function keptMailboxDid(agent: Agent, mediatorDid: string): Promise<string | undefined> {
+  const kept = await agent.genericRecords.findAllByQuery({ type: WALLET_MAILBOX_RECORD_TYPE, mediatorDid })
+  const did = kept[0]?.content?.did
+  return typeof did === 'string' && did ? did : undefined
+}
+
+/**
+ * Forget the mailbox DID kept for `mediatorDid`, after the mediator removed its account: the next open mints a new
+ * one, so the app never signs in again as a DID the person erased. The DID's keys stay in the wallet until the wallet
+ * itself is wiped; they open nothing once the record is gone.
+ */
+export async function forgetKeptMailbox(agent: Agent, mediatorDid: string): Promise<void> {
+  const kept = await agent.genericRecords.findAllByQuery({ type: WALLET_MAILBOX_RECORD_TYPE, mediatorDid })
+  for (const record of kept) await agent.genericRecords.delete(record)
+  keptMailboxDids.delete(agent)
 }
 
 /**

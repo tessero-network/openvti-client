@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native'
 import { render, act, fireEvent } from '@testing-library/react-native'
 import React from 'react'
+import { SectionList } from 'react-native'
 import { StoreContext } from '../../src/contexts/store'
 import Settings from '../../src/screens/Settings'
 import { testIdWithKey } from '../../src/utils/testable'
@@ -202,6 +203,28 @@ describe('Settings Screen', () => {
 
     fireEvent.press(profileCard)
     expect(navigate).toHaveBeenCalledWith(Screens.MyProfiles)
+  })
+
+  test('Offers Delete my data on the relay and Wipe this phone, each opening its screen', async () => {
+    const navigate = jest.fn()
+    const tree = render(
+      <StoreContext.Provider value={[testDefaultState, () => undefined]}>
+        <BasicAppContext>
+          <AuthContext.Provider value={authContext}>
+            <Settings navigation={{ ...useNavigation(), navigate } as any} route={{} as any} />
+          </AuthContext.Provider>
+        </BasicAppContext>
+      </StoreContext.Provider>
+    )
+    await act(async () => {})
+    // The list renders lazily, so the rows are read from its sections rather than found on screen.
+    const rows: { testID?: string; onPress?: () => void }[] = tree
+      .UNSAFE_getByType(SectionList)
+      .props.sections.flatMap((section: { data: unknown[] }) => section.data)
+    rows.find((row) => row.testID === testIdWithKey('DeleteMyData'))?.onPress?.()
+    expect(navigate).toHaveBeenCalledWith(Screens.DeleteMyData)
+    rows.find((row) => row.testID === testIdWithKey('WipePhone'))?.onPress?.()
+    expect(navigate).toHaveBeenCalledWith(Screens.WipePhone)
   })
 
   test('Shows no profile card when there is no profile yet', async () => {

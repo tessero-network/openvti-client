@@ -79,6 +79,8 @@ export enum Screens {
   About = 'About',
   ExportWallet = 'Export Wallet',
   ImportWallet = 'Import Wallet',
+  DeleteMyData = 'Delete My Data',
+  WipePhone = 'Wipe This Phone',
   MyAgent = 'My Agent',
   VtiCommunity = 'Community',
   VtiVetting = 'Vetting',
@@ -353,6 +355,8 @@ export type SettingStackParams = {
   [Screens.PrivacyNotice]: undefined
   [Screens.ExportWallet]: undefined
   [Screens.ImportWallet]: undefined
+  [Screens.DeleteMyData]: undefined
+  [Screens.WipePhone]: undefined
   // profileId given: edit that profile. Omitted: create a new one.
   [Screens.EditRCard]: { profileId: string } | undefined
   [Screens.MyProfiles]: undefined

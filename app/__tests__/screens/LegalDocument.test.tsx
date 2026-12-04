@@ -51,9 +51,10 @@ describe('Privacy Notice screen', () => {
     expect(queryByText(/^Legal\./)).toBeNull()
   })
 
-  test('does not promise features that have not shipped (delete my data, push unregister)', () => {
+  test('does not promise features that have not shipped (push unregister); step C is in', () => {
     const { queryByText } = renderIn(<PrivacyNotice />)
-    expect(queryByText(/Delete my data/)).toBeNull()
+    expect(queryByText(/Delete my data on the relay/)).toBeTruthy()
+    expect(queryByText(/unregister/i)).toBeNull()
     expect(queryByText(/ships with step/)).toBeNull()
   })
 })
