@@ -61,6 +61,9 @@ const translation = {
     "AddFirstCredential": "Ajouter votre premier identifiant"
   },
   "Onboarding": {
+    // Page 0: Demonstration app
+    "DemoHeading": "Application de démonstration",
+    "DemoParagraph": "OpenVTI Client est une démonstration d'identité et d'identifiants décentralisés, et non un service de production. Utilisez-le uniquement pour tester, et n'y saisissez aucune information personnelle, financière ou sensible réelle. Les fonctionnalités peuvent changer ou cesser de fonctionner, et des données peuvent être perdues.",
     // Page 1: Welcome
     "WelcomeHeading": "Bienvenue sur OpenVTI Client",
     "WelcomeParagraph": "OpenVTI Client vous donne le contrôle de votre identité numérique. Vous décidez ce que vous partagez et en qui vous avez confiance.\n\nAvec ce portefeuille, vous pouvez:\n• Recevoir et partager des identifiants d'organisations\n• Créer des connexions de confiance avec des personnes que vous connaissez\n• Construire votre propre réseau de relations vérifiées",

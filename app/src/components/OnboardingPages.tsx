@@ -104,6 +104,11 @@ const AgentIcon: React.FC<{ fill?: string; width?: number }> = ({ fill, width = 
   <Icon name="shield-account-outline" size={width} color={fill} />
 )
 
+/** The demonstration slide's icon: an "i" in a circle, drawn at the size and colour of the other slides' icons. */
+const DemoIcon: React.FC<{ fill?: string; width?: number }> = ({ fill, width = ICON_SIZE }) => (
+  <Icon name="information-outline" size={width} color={fill} />
+)
+
 const strokeProps = (viewBoxSize: number, fill: string) => ({
   stroke: fill,
   strokeWidth: 0.8 * (viewBoxSize / ICON_SIZE),
@@ -114,6 +119,8 @@ const strokeProps = (viewBoxSize: number, fill: string) => ({
 export const pages = (_onTutorialCompleted: GenericFn, theme: ITheme['OnboardingTheme']): Array<Element> => {
   const fill = theme.imageDisplayOptions.fill
   return [
+    // First: this is a demonstration, not a production service.
+    CreatePage('Onboarding.DemoHeading', 'Onboarding.DemoParagraph', theme, DemoIcon),
     WelcomePage(theme, strokeProps(512, fill)),
     CreatePage(
       'Onboarding.CredentialsHeading',

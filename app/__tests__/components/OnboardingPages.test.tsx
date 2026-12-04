@@ -26,6 +26,7 @@ describe('the first-run slides', () => {
       </BasicAppContext>
     )
     const headings = [
+      'Onboarding.DemoHeading',
       'Onboarding.WelcomeHeading',
       'Onboarding.CredentialsHeading',
       'Onboarding.ConnectionsHeading',
@@ -33,11 +34,25 @@ describe('the first-run slides', () => {
       'Onboarding.SecurityHeading',
     ]
     const at = headings.map((h) => tree.getByText(h))
-    expect(at).toHaveLength(5)
+    expect(at).toHaveLength(6)
     expect(tree.getByText('Onboarding.AgentParagraph')).toBeTruthy()
     // In order, as the carousel shows them (the query returns tree order).
     const order = tree.getAllByText(/^Onboarding\.[A-Za-z]+Heading$/).map((n) => n.props.children)
     expect(order).toEqual(headings)
+  })
+
+  test('the demonstration slide is defined in every language and opens the carousel', () => {
+    for (const copy of [enCopy, frCopy, ptBrCopy]) {
+      expect(copy.Onboarding.DemoHeading).toBeTruthy()
+      expect(copy.Onboarding.DemoParagraph).toBeTruthy()
+    }
+    expect(enCopy.Onboarding.DemoParagraph).toMatch(/^OpenVTI Client is a demonstration/)
+    const tree = render(
+      <BasicAppContext>
+        <Slides />
+      </BasicAppContext>
+    )
+    expect(tree.UNSAFE_getAllByProps({ name: 'information-outline', size: 88 })).toHaveLength(1)
   })
 
   // Alberto (10-07): the agent slide opens with a wink, "Not that kind of
