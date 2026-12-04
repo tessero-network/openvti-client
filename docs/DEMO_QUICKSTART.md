@@ -15,7 +15,7 @@ If you would rather not install things by hand, one command checks your
 toolchain, installs whatever is missing, and starts the demo:
 
 ```sh
-git clone --recurse-submodules https://github.com/tessero-network/openvti-client.git
+git clone --recurse-submodules https://github.com/tessero-pbc/openvti-client.git
 cd openvti-client-wallet
 yarn quickstart
 ```
@@ -125,7 +125,7 @@ install the iOS simulator when it offers. Then substitute `yarn demo:ios` for
 ## 2. Get the code
 
 ```sh
-git clone --recurse-submodules https://github.com/tessero-network/openvti-client.git
+git clone --recurse-submodules https://github.com/tessero-pbc/openvti-client.git
 cd openvti-client-wallet
 ```
 

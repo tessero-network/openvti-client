@@ -11,7 +11,7 @@ GATE_ENV=${GATE_ENV:-$GATE_HOME/env/farm.env}
 EMU_SH=$REPO/scripts/emu.sh
 VTC_ADMIN=$REPO/tsp-reference/ref-20-local-vetting/vtc-admin.mjs
 BID=asml.bkc.harvard.wallet
-GH_REPO=tessero-network/openvti-client
+GH_REPO=tessero-pbc/openvti-client
 
 # GATE_TARGET=ci: a leg run by .github/workflows/gate-ci.yml on a GitHub-hosted runner, one leg per job. The runner
 # brings its own Android SDK and the emulator (the workflow's emulator step), pnm is the CI build (pnm-linux.yml) with

@@ -33,7 +33,7 @@ credo-ts cuts one.
 | VC 2.0 old-credential migration   | Not needed (~0 users). Bump RCE protocol version so old/new wallets fail cleanly                                                                                                                            |
 | E2E devices                       | Emulators/simulators first; fall back to real devices (user has both) if attestation/biometrics block simulators                                                                                            |
 | Mediator + witness-server for E2E | Already hosted; endpoints configured in `app/.env`                                                                                                                                                          |
-| Bifold sync strategy              | "Branch swap": new branch in `tessero-network/openvti-client` starting from upstream 3.0.16 content, port OpenVTI Client delta onto it. Same repo, no new repo. Gives shared git history with upstream going forward |
+| Bifold sync strategy              | "Branch swap": new branch in `tessero-pbc/openvti-client` starting from upstream 3.0.16 content, port OpenVTI Client delta onto it. Same repo, no new repo. Gives shared git history with upstream going forward |
 | RN upgrade path                   | Two hops: 0.73→0.77 (last React-18 RN) first, then 0.81+React 19 together with bifold 3.x/credo 0.6                                                                                                         |
 
 ## 3. Current versions vs upstream targets
@@ -56,9 +56,9 @@ patch, animo pex + sphereon pex patches (same ones we carry).
 
 ## 4. Repo topology & baselines
 
-- Parent repo: `tessero-network/openvti-client` (this repo). Yarn 4 workspaces: `app`, `packages/*`
+- Parent repo: `tessero-pbc/openvti-client` (this repo). Yarn 4 workspaces: `app`, `packages/*`
   (only `packages/bcsc-core` — to be dropped). `bifold/` is a nested git repo
-  (gitlink in parent) → `tessero-network/openvti-client`.
+  (gitlink in parent) → `tessero-pbc/openvti-client`.
 - `@bifold/*` deps resolve via `portal:bifold/packages/*` in root package.json resolutions.
 - Branches at baseline: parent on `feat/configurable-mediator-v2-batch-pickup`; bifold on
   `fix/disable-native-build-triggers` (1 commit ahead of its origin/main).

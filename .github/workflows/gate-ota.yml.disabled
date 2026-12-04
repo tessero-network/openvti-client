@@ -9,7 +9,7 @@ name: Gate OTA (CI runners)
 # tunnel, then an emulator: embedded bundle, join ring 0, a published bundle applies, a crash-at-load bundle rolls
 # back, a withdrawn bundle returns the app to its embedded bundle. No Farm and no store key. Android first.
 #
-#   gh workflow run gate-ota.yml -R tessero-network/openvti-client --ref <branch>
+#   gh workflow run gate-ota.yml -R tessero-pbc/openvti-client --ref <branch>
 
 on:
   pull_request:

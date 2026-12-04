@@ -10,7 +10,7 @@ body:
 
         **This page is public and its edit history is kept.** Do not paste names, keys, addresses or private messages, and leave out screenshots that show them.
 
-        Found a security problem? Don't file it here. Use the [private security report](https://github.com/tessero-network/openvti-client/security/advisories/new) instead.
+        Found a security problem? Don't file it here. Use the [private security report](https://github.com/tessero-pbc/openvti-client/security/advisories/new) instead.
   - type: textarea
     id: what-happened
     attributes:
@@ -51,4 +51,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        By filing, you agree to follow our [Code of Conduct](https://github.com/tessero-network/openvti-client/blob/main/CODE_OF_CONDUCT.md) and [contributing guide](https://github.com/tessero-network/openvti-client/blob/main/CONTRIBUTING.md).
+        By filing, you agree to follow our [Code of Conduct](https://github.com/tessero-pbc/openvti-client/blob/main/CODE_OF_CONDUCT.md) and [contributing guide](https://github.com/tessero-pbc/openvti-client/blob/main/CONTRIBUTING.md).

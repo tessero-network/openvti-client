@@ -25,8 +25,8 @@ name: Test builds
 # build. Its artifact names end in -real-clocks, so it cannot be taken for the
 # testers' configuration either.
 #
-#   gh workflow run test-builds.yml -R tessero-network/openvti-client --ref <branch>
-#   gh run download <run-id> -R tessero-network/openvti-client
+#   gh workflow run test-builds.yml -R tessero-pbc/openvti-client --ref <branch>
+#   gh run download <run-id> -R tessero-pbc/openvti-client
 #
 # Every artifact is named after the wallet commit and the framework tree it carries (packages/, under the historical bf label),
 # and carries a manifest (commits, bundle SHA-256, native fingerprint), so a

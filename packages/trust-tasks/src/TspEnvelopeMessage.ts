@@ -27,7 +27,7 @@ import { DidCommMessage, DidCommAttachment, DidCommAttachmentData, IsValidMessag
 export const TSP_ENVELOPE_ATTACHMENT_ID = 'tsp-envelope'
 
 /** OpenVTI Client-internal message type — not a registered Trust Tasks framework binding. */
-export const TSP_ENVELOPE_MESSAGE_TYPE = 'https://github.com/tessero-network/openvti-client/tsp-envelope/0.1/task'
+export const TSP_ENVELOPE_MESSAGE_TYPE = 'https://github.com/tessero-pbc/openvti-client/tsp-envelope/0.1/task'
 
 export interface TspEnvelopeMessageOptions {
   id?: string

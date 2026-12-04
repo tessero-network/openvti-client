@@ -9,8 +9,8 @@ name: Gate smoke (CI runners)
 # slides through Appium; the rows that need a Farm runner print SKIP. The leg is e2e/gate/legs/smoke-ci.sh;
 # the helpers under e2e/gate/ci/ pick the simulator, mark the clock and write the report.
 #
-#   gh workflow run gate-smoke.yml -R tessero-network/openvti-client --ref <branch> -f run-id=<test-builds run>
-#   gh workflow run gate-smoke.yml -R tessero-network/openvti-client --ref <branch> -f wallet-sha=<sha> -f platform=ios
+#   gh workflow run gate-smoke.yml -R tessero-pbc/openvti-client --ref <branch> -f run-id=<test-builds run>
+#   gh workflow run gate-smoke.yml -R tessero-pbc/openvti-client --ref <branch> -f wallet-sha=<sha> -f platform=ios
 #
 # With no run id and no sha it takes the newest green push build of main. It also runs by itself after every
 # green push test build of main (not after a dispatched push-on build), and on a pull request that changes the smoke's own files (a workflow_dispatch of a

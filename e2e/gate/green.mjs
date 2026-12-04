@@ -15,7 +15,7 @@
 // `gh` must be authenticated with actions:read on the repository.
 import { execFileSync } from 'node:child_process';
 
-export const REPO = 'tessero-network/openvti-client';
+export const REPO = 'tessero-pbc/openvti-client';
 export const WORKFLOW = 'test-builds.yml';
 
 const newestFirst = (a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''));

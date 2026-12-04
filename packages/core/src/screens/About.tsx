@@ -126,7 +126,7 @@ const About: React.FC = () => {
 
         <Text style={styles.bullet}>
           {'\u2022 '}
-          <Text style={styles.link} onPress={() => openLink('https://github.com/tessero-network/openvti-client')}>
+          <Text style={styles.link} onPress={() => openLink('https://github.com/tessero-pbc/openvti-client')}>
             OpenVTI Client (wallet and framework)
           </Text>
         </Text>

@@ -10,7 +10,7 @@ name: pnm for CI runners
 # narrowest rights (granting and deleting test-phone keys on the Farm runner VTAs), never a person's.
 # The binary is cached by commit and features, so a build happens once per pin.
 #
-#   gh workflow run pnm-linux.yml -R tessero-network/openvti-client -f vti-ref=<commit>
+#   gh workflow run pnm-linux.yml -R tessero-pbc/openvti-client -f vti-ref=<commit>
 #   jobs: uses: ./.github/workflows/pnm-linux.yml   (then download the artifact named in outputs.artifact)
 
 on:

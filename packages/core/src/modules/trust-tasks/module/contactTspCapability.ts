@@ -34,7 +34,7 @@ const LOG_PREFIX = '[TrustTasks:ContactTsp]'
  * through ceremony.ts would otherwise die at import (sharedSessionHolds.test.ts did). contactTspCapability.test.ts
  * pins it equal to TspEnvelopeMessage.type.protocolUri.
  */
-export const TSP_ENVELOPE_PROTOCOL_URI = 'https://github.com/tessero-network/openvti-client/tsp-envelope/0.1'
+export const TSP_ENVELOPE_PROTOCOL_URI = 'https://github.com/tessero-pbc/openvti-client/tsp-envelope/0.1'
 
 /** Where a contact's answer is kept on its connection record. */
 export const TSP_CAPABILITY_METADATA_KEY = 'openvti-client:tspCarriage'

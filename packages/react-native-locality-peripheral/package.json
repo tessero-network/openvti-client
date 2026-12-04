@@ -22,14 +22,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tessero-network/openvti-client.git",
+    "url": "git+https://github.com/tessero-pbc/openvti-client.git",
     "directory": "packages/react-native-locality-peripheral"
   },
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/tessero-network/openvti-client/issues"
+    "url": "https://github.com/tessero-pbc/openvti-client/issues"
   },
-  "homepage": "https://github.com/tessero-network/openvti-client",
+  "homepage": "https://github.com/tessero-pbc/openvti-client",
   "scripts": {
     "test": "jest",
     "typecheck": "tsc --noEmit",

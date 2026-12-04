@@ -152,7 +152,7 @@ testers.
 
 ### Changed
 
-- Staging CI submodule URL updated from `berkmancenter/bifold` to `tessero-network/openvti-client`
+- Staging CI submodule URL updated from `berkmancenter/bifold` to `tessero-pbc/openvti-client`
 
 ### Fixed
 

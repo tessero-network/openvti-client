@@ -7,10 +7,10 @@
   "react-native": "src/index.ts",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tessero-network/openvti-client.git",
+    "url": "git+https://github.com/tessero-pbc/openvti-client.git",
     "directory": "packages/verifier"
   },
-  "homepage": "https://github.com/tessero-network/openvti-client",
+  "homepage": "https://github.com/tessero-pbc/openvti-client",
   "scripts": {
     "test": "TZ=GMT jest",
     "test:watch": "TZ=GMT jest --watch",

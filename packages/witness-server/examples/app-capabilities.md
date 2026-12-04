@@ -120,8 +120,8 @@ OpenVTI Client is Apache 2.0 licensed open source software, built with React Nat
 
 **Source Code:**
 
-- [OpenVTI Client Wallet](https://github.com/tessero-network/openvti-client) – The wallet interface and user experience
-- [OpenVTI Client Bifold](https://github.com/tessero-network/openvti-client) – Core logic and reusable components
+- [OpenVTI Client Wallet](https://github.com/tessero-pbc/openvti-client) – The wallet interface and user experience
+- [OpenVTI Client Bifold](https://github.com/tessero-pbc/openvti-client) – Core logic and reusable components
 
 The application builds on proven open source foundations:
 

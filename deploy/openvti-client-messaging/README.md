@@ -58,7 +58,7 @@ Either option works:
   a GitHub runner and uploads it as an Actions artifact. Nothing is published
   to a registry. Load it with:
   ```sh
-  gh run download <run-id> -R tessero-network/openvti-client -n vti-push-gateway-image-arm64   # or -amd64
+  gh run download <run-id> -R tessero-pbc/openvti-client -n vti-push-gateway-image-arm64   # or -amd64
   docker load -i vti-push-gateway.tar
   ```
 - **Build on the host:** `docker compose build gateway`. The Rust build needs

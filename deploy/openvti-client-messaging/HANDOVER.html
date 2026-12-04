@@ -530,10 +530,10 @@ come from its default for strangers (§7). Narrowing it further cuts them off.</
 </ul>
 <h2 id="4-getting-the-package-and-the-image" tabindex="-1">4. Getting the package and the image</h2>
 <p><strong>The package</strong> is the folder <code>deploy/openvti-client-messaging/</code> in the public
-repository <code>tessero-network/openvti-client</code>. It isn't on <code>main</code> yet: it lives on
+repository <code>tessero-pbc/openvti-client</code>. It isn't on <code>main</code> yet: it lives on
 the branch <code>deploy/push-gateway-test</code> (draft pull request #241). Either clone
 that branch, which needs no GitHub access rights:</p>
-<pre><code class="language-sh">git clone -b deploy/push-gateway-test https://github.com/tessero-network/openvti-client.git
+<pre><code class="language-sh">git clone -b deploy/push-gateway-test https://github.com/tessero-pbc/openvti-client.git
 cd openvti-client-wallet/deploy/openvti-client-messaging
 </code></pre>
 <p>or ask the project lead for a tarball of the folder. It contains:</p>
@@ -611,7 +611,7 @@ Upstream publishes no image, so there are two ways to get one:</p>
 </table></div>
 <p>To load a CI build (<code>gh</code> is GitHub's CLI, logged in with <code>gh auth login</code>; pick
 <code>amd64</code> for most servers):</p>
-<pre><code class="language-sh">gh run download &lt;run-id&gt; -R tessero-network/openvti-client -n vti-push-gateway-image-amd64
+<pre><code class="language-sh">gh run download &lt;run-id&gt; -R tessero-pbc/openvti-client -n vti-push-gateway-image-amd64
 docker load -i vti-push-gateway.tar
 docker image ls openvti-client-messaging/vti-push-gateway
 </code></pre>
@@ -689,7 +689,7 @@ dig +short mediator.example.org
 </code></pre>
 <p>Expected: this server's public IP, twice.</p>
 <p><strong>4. Get the package</strong> (§4) into <code>/opt</code>:</p>
-<pre><code class="language-sh">sudo git clone -b deploy/push-gateway-test https://github.com/tessero-network/openvti-client.git /opt/openvti-client-wallet
+<pre><code class="language-sh">sudo git clone -b deploy/push-gateway-test https://github.com/tessero-pbc/openvti-client.git /opt/openvti-client-wallet
 sudo ln -s /opt/openvti-client-wallet/deploy/openvti-client-messaging /opt/openvti-client-messaging
 cd /opt/openvti-client-messaging &amp;&amp; ls
 </code></pre>

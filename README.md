@@ -34,7 +34,7 @@ specifications.
 
 > **Beta.** OpenVTI Client is in active development and is not ready for production use.
 > Testers get new builds every few days, and data or behaviour may change between
-> builds. See [issues](https://github.com/tessero-network/openvti-client/issues).
+> builds. See [issues](https://github.com/tessero-pbc/openvti-client/issues).
 
 **Getting the app.** OpenVTI Client is available only as a test build. It has no
 public store listing.
@@ -57,7 +57,7 @@ else to the team. It doesn't make decisions or promise dates; the OpenVTI Client
 read everything and decide.
 
 You can also
-[report a problem or ask for a feature](https://github.com/tessero-network/openvti-client/issues/new/choose)
+[report a problem or ask for a feature](https://github.com/tessero-pbc/openvti-client/issues/new/choose)
 on GitHub.
 
 **Just want to see it run?** Follow [`docs/DEMO_QUICKSTART.md`](docs/DEMO_QUICKSTART.md),
@@ -260,7 +260,7 @@ on the `history/bifold` ref, where the paths carry that prefix (`bifold/packages
 ### Install
 
 ```sh
-git clone https://github.com/tessero-network/openvti-client.git
+git clone https://github.com/tessero-pbc/openvti-client.git
 cd openvti-client-wallet
 yarn install
 ```
@@ -437,10 +437,10 @@ We welcome issues and pull requests. Please read
 [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
 - **Report a problem or ask for a feature** with the
-  [issue forms](https://github.com/tessero-network/openvti-client/issues/new/choose),
+  [issue forms](https://github.com/tessero-pbc/openvti-client/issues/new/choose),
   or see [Talk to us](#talk-to-us).
 - **Security problems:** report them
-  [privately](https://github.com/tessero-network/openvti-client/security/advisories/new),
+  [privately](https://github.com/tessero-pbc/openvti-client/security/advisories/new),
   not in a public issue.
 - **Commit messages** follow
   [Conventional Commits](https://www.conventionalcommits.org/) with a lower-case
@@ -499,4 +499,4 @@ Contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md) and
 - [Applied Technology Lab](https://www.appliedtechnologylab.org), Harvard SEAS
 - [Applied Social Media Lab](https://asml.cyber.harvard.edu/)
 - [Advanced Digital Identity Project](https://asml.cyber.harvard.edu/advanced-digital-identity/)
-- [openvti-client-bifold](https://github.com/tessero-network/openvti-client), the framework fork
+- [openvti-client-bifold](https://github.com/tessero-pbc/openvti-client), the framework fork

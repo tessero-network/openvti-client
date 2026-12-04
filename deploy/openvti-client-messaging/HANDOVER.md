@@ -265,12 +265,12 @@ come from its default for strangers (§7). Narrowing it further cuts them off.
 ## 4. Getting the package and the image
 
 **The package** is the folder `deploy/openvti-client-messaging/` in the public
-repository `tessero-network/openvti-client`. It isn't on `main` yet: it lives on
+repository `tessero-pbc/openvti-client`. It isn't on `main` yet: it lives on
 the branch `deploy/push-gateway-test` (draft pull request #241). Either clone
 that branch, which needs no GitHub access rights:
 
 ```sh
-git clone -b deploy/push-gateway-test https://github.com/tessero-network/openvti-client.git
+git clone -b deploy/push-gateway-test https://github.com/tessero-pbc/openvti-client.git
 cd openvti-client-wallet/deploy/openvti-client-messaging
 ```
 
@@ -303,7 +303,7 @@ To load a CI build (`gh` is GitHub's CLI, logged in with `gh auth login`; pick
 `amd64` for most servers):
 
 ```sh
-gh run download <run-id> -R tessero-network/openvti-client -n vti-push-gateway-image-amd64
+gh run download <run-id> -R tessero-pbc/openvti-client -n vti-push-gateway-image-amd64
 docker load -i vti-push-gateway.tar
 docker image ls openvti-client-messaging/vti-push-gateway
 ```
@@ -400,7 +400,7 @@ Expected: this server's public IP, twice.
 **4. Get the package** (§4) into `/opt`:
 
 ```sh
-sudo git clone -b deploy/push-gateway-test https://github.com/tessero-network/openvti-client.git /opt/openvti-client-wallet
+sudo git clone -b deploy/push-gateway-test https://github.com/tessero-pbc/openvti-client.git /opt/openvti-client-wallet
 sudo ln -s /opt/openvti-client-wallet/deploy/openvti-client-messaging /opt/openvti-client-messaging
 cd /opt/openvti-client-messaging && ls
 ```
