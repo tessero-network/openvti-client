@@ -438,6 +438,8 @@ Acceptance:
 - Tests: `report()` sends nothing when remote logging is off; redaction removes DID and token patterns; the strings no longer mention video calls.
 - The Info.plist and manifest changes are built once on iOS and Android by hand (record the result); this step does not change attestation behaviour.
 
+**Status (step F, 2026-12-03, branch `feat/privacy-hygiene`):** implemented without a native build; findings, deviations and the list of native changes that still need a device or CI build are in `privacy-compliance-plan/2026-12-03-bam-step-f.md`. The legacy BC Wallet person-credential flow was not removed (it is wired into the container), only the unreferenced ID-verification and video-call strings.
+
 ## 8. Testing
 
 ### 8.1 Step A (documents)

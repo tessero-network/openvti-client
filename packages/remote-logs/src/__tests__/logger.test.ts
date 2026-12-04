@@ -354,6 +354,8 @@ describe('RemoteLogger', () => {
         }
       })()
 
+      remoteLogger.remoteLoggingEnabled = true
+      mockLokiTransport.mockClear()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       remoteLogger.report(bifoldError as any)
 
@@ -377,7 +379,7 @@ describe('RemoteLogger', () => {
         level: { severity: 3, text: 'error' },
         options: {
           lokiUrl: defaultOptions.lokiUrl,
-          lokiLabels: defaultOptions.lokiLabels,
+          lokiLabels: { ...defaultOptions.lokiLabels, session_id: `${remoteLogger.sessionId}` },
           job: 'incident-report',
         },
       })

@@ -4,6 +4,8 @@ import { Buffer } from 'buffer'
 import { transportFunctionType } from 'react-native-logs'
 import { LogLevel } from '@credo-ts/core'
 
+import { redactValue } from '../redact'
+
 export interface RemoteLoggerOptions {
   lokiUrl?: string
   lokiLabels?: Record<string, string>
@@ -55,7 +57,7 @@ export const lokiTransport: transportFunctionType = (props: LokiTransportProps) 
           level: props.level.text,
           ...lokiLabels,
         },
-        values: [[`${Date.now()}${timestampEndPadding}`, JSON.stringify({ message, data, error })]],
+        values: [[`${Date.now()}${timestampEndPadding}`, JSON.stringify(redactValue({ message, data, error }))]],
       },
     ],
   }
