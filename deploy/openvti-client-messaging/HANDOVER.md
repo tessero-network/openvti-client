@@ -982,7 +982,7 @@ file from the machine where you ran steps 1–3, if that wasn't the server.
 | --- | --- |
 | `data/gateway/gateway-store.json` | The handle registry, with raw push tokens in clear text. Copy it with its 0600 mode, encrypt the backup, and restrict who can read it |
 | `secrets/` | The APNs key, the FCM key, the gateway identity, and in `secrets/mediator/` the mediator's keys and admin identity |
-| `data/redis/` | Optional. Messages waiting for the gateway, and sessions. Losing it loses only wake-ups in flight at that moment |
+| `data/redis/` | Optional. Messages waiting for the gateway, and sessions. Losing it loses only wake-ups in flight at that moment. If you keep a backup, keep none longer than 7 days (the queue lifetime, `message_expiry_seconds = 604800` in `mediator/mediator.toml`): a backup still holds mail the mediator has since deleted. This mediator holds no phone's mail (README), so it is the lowest-risk store here; the wallet mailbox's retention and Redis erasure settings are in `mailbox/README.md` and `PRIVACY-OPERATIONS.md` |
 | `.env` | The configuration: no secret values, but needed to restore |
 | `data/caddy/` | Optional. Certificates are re-issued, but keeping them avoids Let's Encrypt rate limits |
 

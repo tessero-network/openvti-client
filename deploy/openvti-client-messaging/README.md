@@ -13,6 +13,8 @@ OpenVTI Client's mailbox (its DIDComm mediator) is **not** in this package. It k
 running where it runs today. The gateway receives agents' wake-ups through the
 shared VTI DIDComm v2 mediator named in its identity file.
 
+What the wallet mailbox (`mailbox/`) stores and logs, how long, and how to erase a DID from it: [`PRIVACY-OPERATIONS.md`](PRIVACY-OPERATIONS.md).
+
 > **Status: test.** Not deployed anywhere. The image is built by CI
 > (`.github/workflows/push-gateway-image.yml`), which also runs the checks in
 > [First run](#first-run-echo-sender-no-keys). Read
