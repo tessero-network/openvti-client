@@ -223,7 +223,7 @@ ports, and neither container keeps an access log.
   Before each upload the CLI checks objects with HEAD requests on the URLs the
   server returns, and a cache or a rate limiter in between breaks publishes. The
   server answers those requests on the origin the publisher came in on.
-- **Deployed:** the server runs at `https://keyring-ota.asml.berkmancenter.org`,
+- **Deployed:** the previous server ran at `https://keyring-ota.asml.berkmancenter.org`; the new host is `ota.openvti.tessero.network` (set in openvti-infra, not yet applied),
   from the infrastructure repository's `infra/environments/ota-prod`.
 - **Do not delete or rewrite `spike/ota-hot-updater`.** The live server is
   pinned there: ota-prod's `package_branch` is `spike/ota-hot-updater`, and its
